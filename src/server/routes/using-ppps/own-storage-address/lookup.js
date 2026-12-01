@@ -13,10 +13,13 @@ import {
   addressSearchPage,
   addressSelectPage
 } from '#/server/common/helpers/address-lookup-pages.js'
+import { getSession } from '#/server/common/helpers/get-session.js'
 import {
   getUsingPPPsAnswers,
   setUsingPPPsAnswer
 } from '#/server/common/helpers/using-ppps-answers.js'
+
+export const MAX_OWN_STORAGE_ADDRESSES = 20
 
 export const OWN_STORAGE_ADDRESS_HEADING = 'What is the location where you store PPPs?'
 
@@ -46,6 +49,22 @@ export const addOwnStorageAddress = (formSession, address) =>
 export const changeQuery = (request) => (request.query?.change === 'true' ? '?change=true' : '')
 
 export const storageAddressesPage = (request) => `${STORAGE_ADDRESSES_PAGE}${changeQuery(request)}`
+
+export const canAddOwnStorageAddress = (formSession) =>
+  readOwnStorageAddresses(formSession).length < MAX_OWN_STORAGE_ADDRESSES
+
+export const requireRoomForAnotherAddress = {
+  method(request, h) {
+    if (
+      request.query?.address !== undefined ||
+      canAddOwnStorageAddress(getSession(request, 'formSession'))
+    ) {
+      return h.continue
+    }
+
+    return h.redirect(storageAddressesPage(request)).takeover()
+  }
+}
 
 const ownStorageAddressLookup = {
   searchPage: OWN_STORAGE_ADDRESS_PAGE,
