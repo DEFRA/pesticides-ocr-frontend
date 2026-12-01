@@ -290,6 +290,131 @@ describe('#storageAddressesController', () => {
     )
   })
 
+  describe('With the maximum of 20 addresses', () => {
+    const selectUrl = '/using-ppps/own-storage-address/select'
+
+    const twentyAddresses = Array.from({ length: 20 }, (_address, index) => ({
+      ...barnLane,
+      addressLine1: `${index + 1} Barn Lane`
+    }))
+
+    const get = (path, cookie) => server.inject({ method: 'GET', url: path, headers: { cookie } })
+
+    test('Should still ask whether to add another address with 19', async () => {
+      const cookie = await withAddresses(twentyAddresses.slice(0, 19))
+
+      const page = await revisitStep(server, { url, cookie })
+
+      expect(page('legend').text().trim()).toBe('Do you want to add another address?')
+      expect(page('main').text()).not.toEqual(expect.stringContaining('maximum'))
+    })
+
+    test('Should say the maximum is reached instead of asking to add another', async () => {
+      const cookie = await withAddresses(twentyAddresses)
+
+      const page = await revisitStep(server, { url, cookie })
+      const form = page('form:has(input[name="addAnother"])')
+
+      expect(cardsOf(page)).toHaveLength(20)
+      expect(page('input[type="radio"][name="addAnother"]')).toHaveLength(0)
+      expect(page('legend')).toHaveLength(0)
+      expect(form.find('p.govuk-body').text().trim()).toBe(
+        'You have added the maximum of 20 storage addresses.'
+      )
+      expect(form.find('button[type="submit"]').text().trim()).toBe('Continue')
+    })
+
+    test('Should go on to the quantity on Continue', async () => {
+      const cookie = await withAddresses(twentyAddresses)
+
+      const page = await revisitStep(server, { url, cookie })
+      const { headers } = await post(
+        url,
+        { addAnother: page('input[type="hidden"][name="addAnother"]').val() },
+        cookie
+      )
+
+      expect(headers.location).toBe('/using-ppps/quantity')
+    })
+
+    test('Should not add a 21st address entered by hand', async () => {
+      const cookie = await withAddresses(twentyAddresses)
+
+      const { headers } = await post(manualUrl, { ...barnLane, addressLine1: '21 Barn Lane' }, cookie)
+      const page = await revisitStep(server, { url, cookie })
+
+      expect(headers.location).toBe(url)
+      expect(cardsOf(page)).toHaveLength(20)
+      expect(page('main').text()).not.toEqual(expect.stringContaining('21 Barn Lane'))
+    })
+
+    test.each([
+      ['GET', searchUrl, undefined],
+      ['POST', searchUrl, { addressPostcode: 'YO1 7HH' }],
+      ['GET', selectUrl, undefined],
+      ['POST', selectUrl, { address: '0' }],
+      ['GET', manualUrl, undefined]
+    ])('Should send %s %s back to the list', async (method, path, payload) => {
+      const cookie = await withAddresses(twentyAddresses)
+
+      const { statusCode, headers } = await server.inject({
+        method,
+        url: path,
+        payload,
+        headers: { cookie }
+      })
+
+      expect(statusCode).toBe(statusCodes.redirect)
+      expect(headers.location).toBe(url)
+    })
+
+    test('Should send Yes back to the list by way of the search', async () => {
+      const cookie = await withAddresses(twentyAddresses)
+
+      const { headers } = await post(url, { addAnother: 'yes' }, cookie)
+      const search = await get(searchUrl, cookie)
+
+      expect(headers.location).toBe(searchUrl)
+      expect(search.headers.location).toBe(url)
+    })
+
+    test('Should still let an address on the list be changed', async () => {
+      const cookie = await withAddresses(twentyAddresses)
+
+      const page = await revisitStep(server, { url: `${manualUrl}?address=3`, cookie })
+      const { headers } = await post(
+        `${manualUrl}?address=3`,
+        { ...barnLane, addressLine1: '33 Barn Lane' },
+        cookie
+      )
+      const list = await revisitStep(server, { url, cookie })
+
+      expect(page('#addressLine1').val()).toBe('3 Barn Lane')
+      expect(headers.location).toBe(url)
+      expect(cardsOf(list)[2].site).toBe('33 Barn Lane York YO1 7HH England')
+      expect(cardsOf(list)).toHaveLength(20)
+    })
+
+    test('Should keep change mode when sending the search back to the list', async () => {
+      const cookie = await withAddresses(twentyAddresses)
+
+      const { headers } = await get(`${searchUrl}?change=true`, cookie)
+
+      expect(headers.location).toBe(`${url}?change=true`)
+    })
+
+    test('Should ask whether to add another again once an address is removed', async () => {
+      const cookie = await withAddresses(twentyAddresses)
+
+      await post(`${url}/remove`, { address: '1' }, cookie)
+      const page = await revisitStep(server, { url, cookie })
+      const search = await get(searchUrl, cookie)
+
+      expect(page('legend').text().trim()).toBe('Do you want to add another address?')
+      expect(search.statusCode).toBe(statusCodes.ok)
+    })
+  })
+
   describe('From check answers', () => {
     const changing = async () => {
       const cookie = await completeJourney(server)
