@@ -353,7 +353,11 @@ describe('#storageAddressesController', () => {
       ['POST', searchUrl, { addressPostcode: 'YO1 7HH' }],
       ['GET', selectUrl, undefined],
       ['POST', selectUrl, { address: '0' }],
-      ['GET', manualUrl, undefined]
+      ['GET', manualUrl, undefined],
+      ['GET', `${searchUrl}?address=1`, undefined],
+      ['POST', `${searchUrl}?address=1`, { addressPostcode: 'YO1 7HH' }],
+      ['GET', `${selectUrl}?address=1`, undefined],
+      ['POST', `${selectUrl}?address=1`, { address: '0' }]
     ])('Should send %s %s back to the list', async (method, path, payload) => {
       const cookie = await withAddresses(twentyAddresses)
 

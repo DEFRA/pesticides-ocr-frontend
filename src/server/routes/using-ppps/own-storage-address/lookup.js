@@ -53,16 +53,23 @@ export const storageAddressesPage = (request) => `${STORAGE_ADDRESSES_PAGE}${cha
 export const canAddOwnStorageAddress = (formSession) =>
   readOwnStorageAddresses(formSession).length < MAX_OWN_STORAGE_ADDRESSES
 
-export const requireRoomForAnotherAddress = {
+function redirectWhenFull(request, h) {
+  if (canAddOwnStorageAddress(getSession(request, 'formSession'))) {
+    return h.continue
+  }
+
+  return h.redirect(storageAddressesPage(request)).takeover()
+}
+
+export const requireRoomForAnotherAddress = { method: redirectWhenFull }
+
+export const requireRoomUnlessChangingAddress = {
   method(request, h) {
-    if (
-      request.query?.address !== undefined ||
-      canAddOwnStorageAddress(getSession(request, 'formSession'))
-    ) {
+    if (request.query?.address !== undefined) {
       return h.continue
     }
 
-    return h.redirect(storageAddressesPage(request)).takeover()
+    return redirectWhenFull(request, h)
   }
 }
 

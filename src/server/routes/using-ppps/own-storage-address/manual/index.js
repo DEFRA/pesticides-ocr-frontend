@@ -1,7 +1,7 @@
 import { get, post } from './controller.js'
 import { app, validate } from './options.js'
 import { OWN_STORAGE_ADDRESS_MANUAL_PAGE } from '#/server/common/helpers/journey.js'
-import { requireRoomForAnotherAddress } from '../lookup.js'
+import { requireRoomUnlessChangingAddress } from '../lookup.js'
 import { NO_STORE_CACHE } from '#/server/common/constants/cache-control.js'
 
 export const ownStorageAddressManual = {
@@ -15,7 +15,7 @@ export const ownStorageAddressManual = {
           ...get,
           options: {
             cache: NO_STORE_CACHE,
-            pre: [requireRoomForAnotherAddress],
+            pre: [requireRoomUnlessChangingAddress],
             app
           }
         },
@@ -25,7 +25,7 @@ export const ownStorageAddressManual = {
           ...post,
           options: {
             cache: NO_STORE_CACHE,
-            pre: [requireRoomForAnotherAddress],
+            pre: [requireRoomUnlessChangingAddress],
             app,
             validate
           }
