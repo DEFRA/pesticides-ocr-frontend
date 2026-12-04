@@ -44,6 +44,8 @@ export function context(request) {
     breadcrumbs: [],
     account: buildAccount(request),
     navigation: buildNavigation(request),
+    // { <flagName>: boolean } - use as `{% if featureFlags.registerSearch %}`.
+    featureFlags: request?.featureFlags?.all() ?? {},
     pageTitle: request?.route?.settings?.app?.pageTitle,
     items: request?.route?.settings?.app?.items,
     backLink: getBackLink(request),
