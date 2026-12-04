@@ -1,6 +1,7 @@
 import Joi from 'joi'
 import { requiredText } from '#/server/common/helpers/address-fields.js'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
+import { FEATURE_FLAGS } from '#/server/common/constants/feature-flags.js'
 import { VERIFY_EMAIL_PAGE } from '#/server/common/helpers/journey.js'
 
 const ENTER_BUSINESS_NAME_MESSAGE = 'Enter a business name'
@@ -10,8 +11,12 @@ const BUSINESS_NAME_MAX_LENGTH = 200
 
 export const app = {
   pageTitle: 'Business Name',
-  // After check your email, which is outside the journey map.
-  backLink: VERIFY_EMAIL_PAGE
+  // After check your email, which is outside the journey map, or straight after
+  // the contact when email verification is off.
+  backLink: (_formSession, request) =>
+    request?.featureFlags?.isEnabled(FEATURE_FLAGS.EMAIL_VERIFICATION) === false
+      ? '/business-contact'
+      : VERIFY_EMAIL_PAGE
 }
 
 export const validate = {

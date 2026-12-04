@@ -42,11 +42,13 @@
     {# The guidance isn't published yet, so this link has no target. #}
     <p class="govuk-body"><a class="govuk-link" href="#">Read the guidance on plant protection products (PPPs)</a> if you need help deciding whether to register or complete your registration.</p>
 
+    {% if featureFlags.registrationJourney %}
     {{ govukButton({
       text: "Start",
       href: "/start",
       isStartButton: true
     }) }}
+    {% endif %}
 
     <h2 class="govuk-heading-s govuk-!-margin-bottom-1">What happens to your information</h2>
     <p class="govuk-body">The Department for Environment, Food and Rural Affairs (Defra) collects the information you provide.</p>

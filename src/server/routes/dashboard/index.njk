@@ -15,14 +15,18 @@
     <p class="govuk-body">This is a protected case-officer area for the OCR register.</p>
 
     <ul class="govuk-list">
+      {% if featureFlags.registerSearch %}
       <li>
         <a class="govuk-link" href="/search">Search the register</a>
         — find a registered operator by reference.
       </li>
+      {% endif %}
+      {% if featureFlags.serviceMetrics %}
       <li>
         <a class="govuk-link" href="/dashboard/metrics">Service metrics</a>
         — journeys started and finished, and the completion rate.
       </li>
+      {% endif %}
     </ul>
 
   </div>

@@ -5,7 +5,8 @@ import {
   recordJourneyStart,
   recordOncePerSession
 } from '#/server/common/helpers/journey-beacon.js'
-import { UPDATE_REGISTRATION } from './items.js'
+import { FEATURE_FLAGS } from '#/server/common/constants/feature-flags.js'
+import { startItems, UPDATE_REGISTRATION } from './items.js'
 
 const FIRST_REGISTRATION_PAGE = '/business-contact'
 const UPDATE_PAGE = '/update'
@@ -24,6 +25,10 @@ export const get = {
 
     return h.view('qualifying-questions/start/index', {
       values: { registrationChoice: request.yar.get(REGISTRATION_CHOICE_KEY) },
+      // Updating is offered only while its feature is on.
+      items: request.featureFlags.isEnabled(FEATURE_FLAGS.REGISTRATION_UPDATE)
+        ? startItems
+        : startItems.filter((item) => item.value !== UPDATE_REGISTRATION),
       analyticsEvent: started ? analyticsEvents.journeyStart : undefined
     })
   }
