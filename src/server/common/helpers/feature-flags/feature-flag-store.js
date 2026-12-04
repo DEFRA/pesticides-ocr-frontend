@@ -8,8 +8,8 @@ export function createFeatureFlagStore({
   now = Date.now
 }) {
   let values = {}
-  let loadedAt
-  let inFlight
+  let loadedAt = null
+  let inFlight = null
 
   function warnUndeclared(loaded) {
     const undeclared = names.filter((name) => !Object.hasOwn(loaded, name))
@@ -35,12 +35,12 @@ export function createFeatureFlagStore({
       })
       .finally(() => {
         loadedAt = now()
-        inFlight = undefined
+        inFlight = null
       })
     return inFlight
   }
 
-  const isStale = () => loadedAt === undefined || now() - loadedAt >= ttlMs
+  const isStale = () => loadedAt === null || now() - loadedAt >= ttlMs
 
   return {
     refresh,

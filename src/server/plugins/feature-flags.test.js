@@ -49,7 +49,7 @@ describe('feature-flags plugin', () => {
 
   afterEach(async () => {
     await server?.stop({ timeout: 0 })
-    server = undefined
+    server = null
   })
 
   test('loads the flags before start-up and serves a page whose flag is on', async () => {
