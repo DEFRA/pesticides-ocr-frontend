@@ -54,7 +54,7 @@ export function createFeatureFlagStore({
 }
 
 export function createFeatureFlagsView(names, values, fallback = false) {
-  const valueOf = (name) => values[name] ?? fallback
+  const flagValue = (name) => values[name] ?? fallback
 
   const assertKnown = (name) => {
     if (!names.includes(name)) {
@@ -68,9 +68,9 @@ export function createFeatureFlagsView(names, values, fallback = false) {
     assertKnown,
     isEnabled(name) {
       assertKnown(name)
-      return valueOf(name)
+      return flagValue(name)
     },
     all: () =>
-      Object.fromEntries(names.map((name) => [name, valueOf(name)]))
+      Object.fromEntries(names.map((name) => [name, flagValue(name)]))
   })
 }
