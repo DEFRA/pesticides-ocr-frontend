@@ -101,4 +101,27 @@ describe('feature-gated pages', () => {
       .get()
     expect(choices).toEqual(['new'])
   })
+
+  test('a forged update choice is rejected, and the page still offers no update, while updating is off', async () => {
+    server = await startServerWithFlagsOff(FEATURE_FLAGS.REGISTRATION_UPDATE)
+    const { statusCode, result } = await injectWithSession(server, {
+      method: 'POST',
+      url: '/start',
+      payload: { registrationChoice: 'update' }
+    })
+    const page = load(result)
+    expect(statusCode).toBe(statusCodes.ok)
+    expect(page('.govuk-error-summary').text()).toContain('Select what you would like to do')
+    expect(page('input[value="update"]')).toHaveLength(0)
+  })
+
+  test('the start page validation failure offers no update while updating is off', async () => {
+    server = await startServerWithFlagsOff(FEATURE_FLAGS.REGISTRATION_UPDATE)
+    const { result } = await injectWithSession(server, {
+      method: 'POST',
+      url: '/start',
+      payload: {}
+    })
+    expect(load(result)('input[value="update"]')).toHaveLength(0)
+  })
 })
