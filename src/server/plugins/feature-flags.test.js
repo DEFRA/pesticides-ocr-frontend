@@ -28,7 +28,7 @@ function storeWith(values) {
 async function createTestServer(values, routes) {
   const server = hapi.server()
   await server.register({
-    plugin: featureFlags,
+    plugin: featureFlags.plugin,
     options: { store: storeWith(values) }
   })
   // Stands in for Entra sign-in: always rejects, so we can tell whether the
@@ -98,7 +98,7 @@ describe('feature-flags plugin', () => {
   test('fails start-up when a route references an undeclared flag', async () => {
     server = hapi.server()
     await server.register({
-      plugin: featureFlags,
+      plugin: featureFlags.plugin,
       options: { store: storeWith({ newThing: true }) }
     })
     server.route({ ...gatedPage, options: { plugins: { featureFlag: 'typo' } } })
