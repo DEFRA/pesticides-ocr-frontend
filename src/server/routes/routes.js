@@ -1,3 +1,5 @@
+import { FEATURE_FLAGS } from '#/server/common/constants/feature-flags.js'
+import { withFeatureFlag } from '#/server/plugins/feature-flags.js'
 import { home } from './home/index.js'
 import { cookies } from './cookies/index.js'
 import { feedback } from './feedback/index.js'
@@ -33,41 +35,48 @@ import { checkAnswers } from './check-confirm/check-answers/index.js'
 import { confirmation } from './check-confirm/confirmation/index.js'
 import { notEligible } from './qualifying-questions/not-eligible/index.js'
 
+const { REGISTRATION_JOURNEY, EMAIL_VERIFICATION, REGISTRATION_UPDATE } = FEATURE_FLAGS
+
+// Each feature's pages are gated by its flag (owned by the backend; see src/server/common/constants/feature-flags.js).
+// A disabled page answers 404.
+// Always on: home, cookies and the case-officer dashboard landing page, which hide their links to disabled features instead.
 export const routes = [
   home,
   cookies,
-  feedback,
   dashboard,
-  search,
-  serviceMetrics,
-  start,
-  update,
-  businessActivities,
-  businessName,
-  businessAddress,
-  businessAddressSelect,
-  businessAddressManual,
-  businessAddressInternational,
-  businessContact,
-  verifyEmail,
-  whoApplies,
-  contractorAddress,
-  pppSectors,
-  agriSubsectors,
-  amenitySubsectors,
-  hortiSubsectors,
-  memberSchemes,
-  storing,
-  storageLocation,
-  ownStorageAddress,
-  ownStorageAddressSelect,
-  ownStorageAddressManual,
-  storageAddresses,
-  storageContact,
-  usingQuantity,
-  checkAnswers,
-  confirmation,
-  notEligible
+  withFeatureFlag(FEATURE_FLAGS.FEEDBACK, feedback),
+  withFeatureFlag(FEATURE_FLAGS.REGISTER_SEARCH, search),
+  withFeatureFlag(FEATURE_FLAGS.SERVICE_METRICS, serviceMetrics),
+  withFeatureFlag(REGISTRATION_UPDATE, update),
+  withFeatureFlag(EMAIL_VERIFICATION, verifyEmail),
+  ...[
+    start,
+    businessActivities,
+    businessName,
+    businessAddress,
+    businessAddressSelect,
+    businessAddressManual,
+    businessAddressInternational,
+    businessContact,
+    whoApplies,
+    contractorAddress,
+    pppSectors,
+    agriSubsectors,
+    amenitySubsectors,
+    hortiSubsectors,
+    memberSchemes,
+    storing,
+    storageLocation,
+    ownStorageAddress,
+    ownStorageAddressSelect,
+    ownStorageAddressManual,
+    storageAddresses,
+    storageContact,
+    usingQuantity,
+    checkAnswers,
+    confirmation,
+    notEligible
+  ].map((routePlugin) => withFeatureFlag(REGISTRATION_JOURNEY, routePlugin))
 ]
 
 export default routes

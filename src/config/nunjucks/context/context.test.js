@@ -63,6 +63,7 @@ describe('context and cache', () => {
           feedbackSurveyUrl:
             'https://defragroup.eu.qualtrics.com/jfe/form/SV_5zNPlVmqjyQZxye',
           breadcrumbs: [],
+          featureFlags: {},
           getAssetPath: expect.any(Function),
           navigation: [
             {
@@ -159,6 +160,7 @@ describe('context and cache', () => {
           feedbackSurveyUrl:
             'https://defragroup.eu.qualtrics.com/jfe/form/SV_5zNPlVmqjyQZxye',
           breadcrumbs: [],
+          featureFlags: {},
           getAssetPath: expect.any(Function),
           navigation: [
             {

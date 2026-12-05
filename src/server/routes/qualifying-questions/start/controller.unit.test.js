@@ -11,10 +11,11 @@ vi.mock('#/server/common/helpers/journey-beacon.js', () => ({
   recordOncePerSession: vi.fn()
 }))
 
-// Minimal request stand-in with an in-memory yar store.
+// Minimal request stand-in with an in-memory yar store and every feature on.
 function fakeRequest(initial = {}) {
   const store = { ...initial }
   return {
+    featureFlags: { isEnabled: () => true },
     yar: {
       get: (key) => store[key],
       set: (key, value) => {
