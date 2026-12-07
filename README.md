@@ -152,17 +152,18 @@ Flag values belong to [pesticides-ocr-backend](https://github.com/DEFRA/pesticid
 
 Every feature is gated, and every flag is off by default (on `dev` and locally, all are on). The [backend README](https://github.com/DEFRA/pesticides-ocr-backend#feature-flags) lists each flag with its backend routes and frontend pages. Here:
 
-| Flag                  | Pages and links                                                                                        |
-| :-------------------- | :----------------------------------------------------------------------------------------------------- |
-| `emailVerification`   | `/verify-email`; when off, the contact step goes straight on to `/business-name`                       |
-| `feedback`            | `/feedback`, `/feedback/thank-you`, and the feedback links in the phase banner and on the confirmation |
-| `registerExport`      | `/search/export`, and the Export link in search results                                                |
-| `registerSearch`      | `/search`, and its dashboard link                                                                      |
-| `registrationDelete`  | none yet (backend only)                                                                                |
-| `registrationHistory` | none yet (backend only)                                                                                |
-| `registrationJourney` | `/start` to `/check-answers`, `/confirmation`, `/not-eligible`, and the home page's Start button       |
-| `registrationUpdate`  | `/update`, and the start page's update option                                                          |
-| `serviceMetrics`      | `/dashboard/metrics`, and its dashboard link                                                           |
+| Flag                   | Pages and links                                                                                        |
+| :--------------------- | :----------------------------------------------------------------------------------------------------- |
+| `emailVerification`    | `/verify-email`; when off, the contact step goes straight on to `/business-name`                       |
+| `feedback`             | `/feedback`, `/feedback/thank-you`, and the feedback links in the phase banner and on the confirmation |
+| `journeyMetricsEvents` | no pages; `/start` and `/not-eligible` skip their journey metrics beacons when off                     |
+| `registerExport`       | `/search/export`, and the Export link in search results                                                |
+| `registerSearch`       | `/search`, and its dashboard link                                                                      |
+| `registrationDelete`   | none yet (backend only)                                                                                |
+| `registrationHistory`  | none yet (backend only)                                                                                |
+| `registrationJourney`  | `/start` to `/check-answers`, `/confirmation`, `/not-eligible`, and the home page's Start button       |
+| `registrationUpdate`   | `/update`, and the start page's update option                                                          |
+| `serviceMetrics`       | `/dashboard/metrics`, and its dashboard link                                                           |
 
 Home, cookies and the case-officer dashboard landing page are always on, and hide their links to disabled features.
 

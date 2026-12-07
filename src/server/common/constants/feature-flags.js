@@ -9,6 +9,7 @@
 export const FEATURE_FLAGS = Object.freeze({
   EMAIL_VERIFICATION: 'emailVerification',
   FEEDBACK: 'feedback',
+  JOURNEY_METRICS_EVENTS: 'journeyMetricsEvents',
   REGISTER_EXPORT: 'registerExport',
   REGISTER_SEARCH: 'registerSearch',
   REGISTRATION_DELETE: 'registrationDelete',
