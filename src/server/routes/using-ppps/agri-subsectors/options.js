@@ -4,6 +4,7 @@ import { agriSubsectorsItems, agriSubsectorsValues } from './items.js'
 
 const selectSubsectorOrOther = 'Select an agricultural sector or describe your main type of work'
 const otherTooLong = 'Please use 100 characters or fewer'
+const otherIsASector = "Describe work that isn't in the list above"
 
 export const app = {
   pageTitle: 'What agricultural sectors do you apply PPPs in?',
@@ -27,9 +28,16 @@ export const validate = {
         'array.min': selectSubsectorOrOther,
         'array.base': selectSubsectorOrOther
       }),
-    agriSubsectorsOther: Joi.string().trim().max(100).empty('').messages({
-      'string.max': otherTooLong
-    })
+    agriSubsectorsOther: Joi.string()
+      .trim()
+      .max(100)
+      .empty('')
+      .invalid(...agriSubsectorsValues)
+      .insensitive()
+      .messages({
+        'string.max': otherTooLong,
+        'any.invalid': otherIsASector
+      })
   }),
   failAction: viewFailAction('using-ppps/agri-subsectors/index')
 }
