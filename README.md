@@ -154,6 +154,7 @@ Every feature is gated, and every flag is off by default (on `dev` and locally, 
 
 | Flag                   | Pages and links                                                                                        |
 | :--------------------- | :----------------------------------------------------------------------------------------------------- |
+| `adminDashboard`       | `/dashboard`, the case-officer landing page                                                            |
 | `emailVerification`    | `/verify-email`; when off, the contact step goes straight on to `/business-name`                       |
 | `feedback`             | `/feedback`, `/feedback/thank-you`, and the feedback links in the phase banner and on the confirmation |
 | `journeyMetricsEvents` | no pages; `/start` and `/not-eligible` skip their journey metrics beacons when off                     |

@@ -7,6 +7,7 @@
 // CONTRACT: every name here must also be declared in pesticides-ocr-backend src/feature-flags/definitions.js, spelled identically.
 // A name the backend doesn't return is treated as off and logged as a warning.
 export const FEATURE_FLAGS = Object.freeze({
+  ADMIN_DASHBOARD: 'adminDashboard',
   EMAIL_VERIFICATION: 'emailVerification',
   FEEDBACK: 'feedback',
   JOURNEY_METRICS_EVENTS: 'journeyMetricsEvents',

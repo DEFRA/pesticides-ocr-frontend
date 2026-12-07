@@ -39,11 +39,11 @@ const { REGISTRATION_JOURNEY, EMAIL_VERIFICATION, REGISTRATION_UPDATE } = FEATUR
 
 // Each feature's pages are gated by its flag (owned by the backend; see src/server/common/constants/feature-flags.js).
 // A disabled page answers 404.
-// Always on: home, cookies and the case-officer dashboard landing page, which hide their links to disabled features instead.
+// Always on: home and cookies, which hide their links to disabled features instead.
 export const routes = [
   home,
   cookies,
-  dashboard,
+  withFeatureFlag(FEATURE_FLAGS.ADMIN_DASHBOARD, dashboard),
   withFeatureFlag(FEATURE_FLAGS.FEEDBACK, feedback),
   withFeatureFlag(FEATURE_FLAGS.REGISTER_SEARCH, search),
   withFeatureFlag(FEATURE_FLAGS.SERVICE_METRICS, serviceMetrics),
