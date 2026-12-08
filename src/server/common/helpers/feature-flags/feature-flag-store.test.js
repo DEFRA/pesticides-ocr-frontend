@@ -21,7 +21,7 @@ describe('createFeatureFlagStore', () => {
 
   beforeEach(() => {
     clock = 0
-    logger = { warn: vi.fn() }
+    logger = { warn: vi.fn(), error: vi.fn() }
     load = vi.fn().mockResolvedValue({ newThing: true, otherThing: false })
   })
 
@@ -80,6 +80,25 @@ describe('createFeatureFlagStore', () => {
     expect(logger.warn).toHaveBeenCalledWith(
       'Could not load feature flags from the OCR backend, keeping the last known values: backend down'
     )
+  })
+
+  test('retries soon after a failed first load, logging it at error', async () => {
+    load.mockRejectedValueOnce(new Error('backend down'))
+    const store = createStore()
+    await store.refresh()
+    expect(logger.error).toHaveBeenCalledWith(
+      'Could not load feature flags from the OCR backend, gated features are unavailable until it responds: backend down'
+    )
+
+    clock = 4_999
+    store.snapshot()
+    expect(load).toHaveBeenCalledTimes(1)
+
+    clock = 5_000
+    store.snapshot()
+    expect(load).toHaveBeenCalledTimes(2)
+    await store.refresh()
+    expect(store.snapshot().isEnabled('newThing')).toBe(true)
   })
 
   test('refreshes in the background only once the values are older than the TTL', async () => {

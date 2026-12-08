@@ -5,10 +5,12 @@ export function createFeatureFlagStore({
   ttlMs,
   logger,
   fallback = false,
+  retryMs = 5000,
   now = Date.now
 }) {
   let values = {}
   let loadedAt = null
+  let failedAt = null
   let inFlight = null
 
   function warnUndeclared(loaded) {
@@ -27,20 +29,35 @@ export function createFeatureFlagStore({
           warnUndeclared(loaded)
         }
         values = loaded ?? {}
+        loadedAt = now()
+        failedAt = null
       })
       .catch((error) => {
-        logger.warn(
-          `Could not load feature flags from the OCR backend, keeping the last known values: ${error.message}`
-        )
+        failedAt = now()
+        // Without a successful load there are no last-known values, so gated pages fail closed until a retry succeeds
+        if (loadedAt === null) {
+          logger.error(
+            `Could not load feature flags from the OCR backend, gated features are unavailable until it responds: ${error.message}`
+          )
+        } else {
+          logger.warn(
+            `Could not load feature flags from the OCR backend, keeping the last known values: ${error.message}`
+          )
+        }
       })
       .finally(() => {
-        loadedAt = now()
         inFlight = null
       })
     return inFlight
   }
 
-  const isStale = () => loadedAt === null || now() - loadedAt >= ttlMs
+  // A failure does not count as a load: retry after a short delay instead of waiting out the TTL
+  const isStale = () => {
+    if (failedAt !== null && now() - failedAt < retryMs) {
+      return false
+    }
+    return loadedAt === null || now() - loadedAt >= ttlMs
+  }
 
   return {
     refresh,
