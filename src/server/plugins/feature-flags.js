@@ -59,13 +59,16 @@ export const featureFlags = {
       server.ext('onPreStart', async () => {
         const flags = store.snapshot()
         for (const route of server.table()) {
-          routeFlags(route).forEach(flags.assertKnown)
+          for (const name of routeFlags(route)) {
+            flags.assertKnown(name)
+          }
         }
         await store.refresh()
       })
 
       server.ext('onPreAuth', (request, h) => {
-        if (!routeFlags(request.route).every(request.featureFlags.isEnabled)) {
+        const { isEnabled } = request.featureFlags
+        if (!routeFlags(request.route).every((name) => isEnabled(name))) {
           throw Boom.notFound()
         }
         return h.continue
