@@ -68,6 +68,12 @@ describe('feature-gated pages', () => {
     expect((await server.inject('/search/export')).statusCode).toBe(statusCodes.notFound)
   })
 
+  test('export needs the search flag too', async () => {
+    server = await startServerWithFlagsOff(FEATURE_FLAGS.REGISTER_SEARCH)
+    expect((await server.inject('/search')).statusCode).toBe(statusCodes.notFound)
+    expect((await server.inject('/search/export')).statusCode).toBe(statusCodes.notFound)
+  })
+
   describe('with email verification off', () => {
     beforeEach(async () => {
       server = await startServerWithFlagsOff(FEATURE_FLAGS.EMAIL_VERIFICATION)

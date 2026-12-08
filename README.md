@@ -174,7 +174,7 @@ Gate a route plugin's pages where it's registered, in [`src/server/routes/routes
 withFeatureFlag(FEATURE_FLAGS.REGISTER_SEARCH, search)
 ```
 
-A single route can set its own flag, overriding its plugin's, with `options: { plugins: { featureFlag: FEATURE_FLAGS.REGISTER_EXPORT } }`.
+A single route can require a further flag on top of its plugin's (both must be on), with `options: { plugins: { featureFlag: FEATURE_FLAGS.REGISTER_EXPORT } }`.
 
 In handlers, use `request.featureFlags.isEnabled(FEATURE_FLAGS.REGISTER_SEARCH)`. In templates, use `{% if featureFlags.registerSearch %}`, for example to hide a link.
 

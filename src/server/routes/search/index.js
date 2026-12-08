@@ -31,7 +31,7 @@ export const search = {
             app,
             cache,
             validate: validateExport,
-            // Export has its own flag; the rest of search is gated in routes.js.
+            // Export needs its own flag on top of the search flag set in routes.js.
             plugins: { featureFlag: FEATURE_FLAGS.REGISTER_EXPORT },
             pre: [{ method: requireAuthorised }]
           }
