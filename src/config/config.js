@@ -315,9 +315,9 @@ export const config = convict({
       env: 'ENTRA_CASE_OFFICER_ROLE_VALUES'
     },
     postLoginRedirect: {
-      doc: 'Where a signed-in case officer lands after sign-in',
+      doc: 'Where a signed-in case officer lands after sign-in. The default picks the dashboard, search or the home page by which features are on',
       format: String,
-      default: '/dashboard',
+      default: '/auth/landing',
       env: 'ENTRA_POST_LOGIN_REDIRECT'
     },
     postSignOutRedirect: {

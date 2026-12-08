@@ -4,6 +4,7 @@ import { home } from './home/index.js'
 import { cookies } from './cookies/index.js'
 import { feedback } from './feedback/index.js'
 import { dashboard } from './dashboard/index.js'
+import { landing } from './landing/index.js'
 import { search } from './search/index.js'
 import { serviceMetrics } from './service-metrics/index.js'
 import { start } from './qualifying-questions/start/index.js'
@@ -39,10 +40,11 @@ const { REGISTRATION_JOURNEY, EMAIL_VERIFICATION, REGISTRATION_UPDATE } = FEATUR
 
 // Each feature's pages are gated by its flag (owned by the backend; see src/server/common/constants/feature-flags.js).
 // A disabled page answers 404.
-// Always on: home and cookies, which hide their links to disabled features instead.
+// Always on: home, cookies and the sign-in landing redirect, which hide their links to disabled features instead.
 export const routes = [
   home,
   cookies,
+  landing,
   withFeatureFlag(FEATURE_FLAGS.ADMIN_DASHBOARD, dashboard),
   withFeatureFlag(FEATURE_FLAGS.FEEDBACK, feedback),
   withFeatureFlag(FEATURE_FLAGS.REGISTER_SEARCH, search),
