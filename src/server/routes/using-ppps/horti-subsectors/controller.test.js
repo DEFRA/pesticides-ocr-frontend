@@ -170,6 +170,18 @@ describe('#hortiSubsectorsController', () => {
       expect(statusCode).toBe(statusCodes.ok)
       expect(result).toEqual(expect.stringContaining('Please use 100 characters or fewer'))
     })
+
+    test.each(['orchards', 'ORCHARDS'])(
+      'Should show an error when Other is a sector from the list, %s',
+      async (other) => {
+        const { statusCode, result } = await postHortiSubsectors({ hortiSubsectorsOther: other })
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(load(result)('.govuk-error-summary').text()).toContain(
+          "Describe work that isn't in the list above"
+        )
+      }
+    )
   })
 
   describe('Pre-populating from the session', () => {
