@@ -95,6 +95,37 @@ describe('feature-flags plugin', () => {
     expect(result).toEqual({ newThing: true })
   })
 
+  test('starts when the first load fails, 404s gated pages, and recovers on retry', async () => {
+    let clock = 0
+    const load = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('backend down'))
+      .mockResolvedValue({ newThing: true })
+    const store = createFeatureFlagStore({
+      names: ['newThing'],
+      load,
+      ttlMs: 60_000,
+      retryMs: 5000,
+      logger: { warn: vi.fn(), error: vi.fn() },
+      now: () => clock
+    })
+    server = hapi.server()
+    await server.register({ plugin: featureFlags.plugin, options: { store } })
+    server.route(gatedPage)
+    await server.initialize()
+
+    expect((await server.inject('/new-thing')).statusCode).toBe(
+      statusCodes.notFound
+    )
+
+    clock = 5000
+    await server.inject('/new-thing')
+    await store.refresh()
+    expect((await server.inject('/new-thing')).statusCode).toBe(
+      statusCodes.ok
+    )
+  })
+
   test('fails start-up when a route references an undeclared flag', async () => {
     server = hapi.server()
     await server.register({
