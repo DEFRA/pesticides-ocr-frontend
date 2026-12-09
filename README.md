@@ -140,6 +140,55 @@ The backend's case-officer `GET /metrics/journeys` response now exposes
 with the existing `from` / `to` filters. EQ-385 owns their dashboard presentation.
 No feedback events are sent to GA4.
 
+#### Feature flags
+
+Flag values belong to [pesticides-ocr-backend](https://github.com/DEFRA/pesticides-ocr-backend#feature-flags), the single source of truth for both services. The backend sets each flag per tier with `FEATURE_FLAG_<NAME>`, and this service reads the values from the backend's `GET /feature-flags`. The frontend has no flag env vars of its own, so the two services can't disagree.
+
+- [`src/server/common/constants/feature-flags.js`](./src/server/common/constants/feature-flags.js) mirrors the backend's flags. The list must match the backend's `src/feature-flags/definitions.js` exactly.
+- [`src/server/plugins/feature-flags.js`](./src/server/plugins/feature-flags.js) loads the flags before start-up and caches them in memory. After `FEATURE_FLAGS_CACHE_TTL_SECONDS` (default 60) it refreshes them in the background, so a page never waits on the backend.
+- If the backend is unreachable, the last known values are kept. Before the first successful load, and with no `OCR_BACKEND_URL`, every flag is off.
+- A flag declared here that the backend doesn't return is treated as off, and a warning is logged.
+- On the CDP `dev` tier (`ENVIRONMENT=dev`) and locally (`ENVIRONMENT` unset, so `local`, as with `npm run dev` and the tests), every feature is available; both are listed in `ALL_FEATURES_ON_ENVIRONMENTS`. The backend publishes every flag as on, and any flag the backend hasn't supplied (not loaded yet, unreachable, or not declared there) is treated as on instead of off. A value the backend does return is still used as-is.
+
+Every feature is gated, and every flag is off by default (on `dev` and locally, all are on). The [backend README](https://github.com/DEFRA/pesticides-ocr-backend#feature-flags) lists each flag with its backend routes and frontend pages. Here:
+
+| Flag                   | Pages and links                                                                                        |
+| :--------------------- | :----------------------------------------------------------------------------------------------------- |
+| `adminDashboard`       | `/dashboard`; while off, sign-in lands on `/search` (or `/` if search is off too) via `/auth/landing`  |
+| `emailVerification`    | `/verify-email`; when off, the contact step goes straight on to `/business-name`                       |
+| `feedback`             | `/feedback`, `/feedback/thank-you`, and the feedback links in the phase banner and on the confirmation |
+| `journeyMetricsEvents` | no pages; `/start` and `/not-eligible` skip their journey metrics beacons when off                     |
+| `registerExport`       | `/search/export`, and the Export link in search results                                                |
+| `registerSearch`       | `/search`, and its dashboard link                                                                      |
+| `registrationDelete`   | none yet (backend only)                                                                                |
+| `registrationHistory`  | none yet (backend only)                                                                                |
+| `registrationJourney`  | `/start` to `/check-answers`, `/confirmation`, `/not-eligible`, and the home page's Start button       |
+| `registrationUpdate`   | `/update`, and the start page's update option                                                          |
+| `serviceMetrics`       | `/dashboard/metrics`, and its dashboard link                                                           |
+
+Home, cookies and the case-officer dashboard landing page are always on, and hide their links to disabled features.
+
+Gate a route plugin's pages where it's registered, in [`src/server/routes/routes.js`](./src/server/routes/routes.js). A disabled page returns the 404 page, before case-officer sign-in is attempted:
+
+```js
+withFeatureFlag(FEATURE_FLAGS.REGISTER_SEARCH, search)
+```
+
+A single route can require a further flag on top of its plugin's (both must be on), with `options: { plugins: { featureFlag: FEATURE_FLAGS.REGISTER_EXPORT } }`.
+
+In handlers, use `request.featureFlags.isEnabled(FEATURE_FLAGS.REGISTER_SEARCH)`. In templates, use `{% if featureFlags.registerSearch %}`, for example to hide a link.
+
+An unknown name fails loudly. `isEnabled` throws, and a route that references an undeclared flag stops the server from starting.
+
+To add a flag:
+
+1. Declare it in the backend first.
+2. Add the same name to `constants/feature-flags.js`.
+3. Gate the page, link or handler.
+4. Turn it on in the backend's config for the tier.
+
+Locally every feature is on, with or without the backend; a value the backend returns (for example `FEATURE_FLAG_<NAME>=false` on a local backend) still wins. The off state is tested in `src/server/routes/routes.feature-flags.test.js`.
+
 #### Journey events in Google Analytics
 
 To line GA up with the journey metrics (EQ-533), three GTM events are pushed at the same points and with the same once-per-session rule as the server-side counts:

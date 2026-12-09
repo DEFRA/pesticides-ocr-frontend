@@ -146,6 +146,21 @@ describe('#journeyBeacon', () => {
     expect(fetch).not.toHaveBeenCalled()
     expect(request.logger.warn).toHaveBeenCalledTimes(1)
   })
+
+  test.each([
+    ['recordJourneyStart', recordJourneyStart],
+    ['recordJourneyNotEligible', recordJourneyNotEligible]
+  ])(
+    '%s sends nothing when journeyMetricsEvents is off',
+    async (_name, record) => {
+      const isEnabled = vi.fn((name) => name !== 'journeyMetricsEvents')
+
+      await record({ ...request, featureFlags: { isEnabled } })
+
+      expect(isEnabled).toHaveBeenCalledWith('journeyMetricsEvents')
+      expect(fetch).not.toHaveBeenCalled()
+    }
+  )
 })
 
 describe('#recordOncePerSession', () => {

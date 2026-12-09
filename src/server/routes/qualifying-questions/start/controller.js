@@ -5,7 +5,9 @@ import {
   recordJourneyStart,
   recordOncePerSession
 } from '#/server/common/helpers/journey-beacon.js'
-import { UPDATE_REGISTRATION } from './items.js'
+import { buildErrorSummary } from '#/server/common/helpers/build-error-summary.js'
+import { availableStartItems, UPDATE_REGISTRATION } from './items.js'
+import { selectWhatToDo } from './options.js'
 
 const FIRST_REGISTRATION_PAGE = '/business-contact'
 const UPDATE_PAGE = '/update'
@@ -24,6 +26,7 @@ export const get = {
 
     return h.view('qualifying-questions/start/index', {
       values: { registrationChoice: request.yar.get(REGISTRATION_CHOICE_KEY) },
+      items: availableStartItems(request),
       analyticsEvent: started ? analyticsEvents.journeyStart : undefined
     })
   }
@@ -34,6 +37,15 @@ export const get = {
 export const post = {
   handler(request, h) {
     const registrationChoice = request.payload['registrationChoice']
+
+    // A forged update choice while updating is off is treated as no valid choice.
+    if (!availableStartItems(request).some((item) => item.value === registrationChoice)) {
+      return h.view('qualifying-questions/start/index', {
+        ...buildErrorSummary([{ path: ['registrationChoice'], message: selectWhatToDo }]),
+        items: availableStartItems(request),
+        values: request.payload
+      })
+    }
 
     request.yar.set(REGISTRATION_CHOICE_KEY, registrationChoice)
 

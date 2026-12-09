@@ -7,6 +7,7 @@ import { config } from '#/config/config.js'
 export const router = {
   plugin: {
     name: 'router',
+    dependencies: ['feature-flags'],
     async register(server) {
       await server.register([inert])
 

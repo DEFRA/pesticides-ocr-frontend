@@ -82,6 +82,21 @@ export const config = convict({
     format: Boolean,
     default: isTest
   },
+  cdpEnvironment: {
+    doc: 'The CDP environment the app is running in, injected by CDP. With the addition of "local" for local development',
+    format: [
+      'local',
+      'infra-dev',
+      'management',
+      'dev',
+      'test',
+      'perf-test',
+      'ext-test',
+      'prod'
+    ],
+    default: 'local',
+    env: 'ENVIRONMENT'
+  },
   log: {
     enabled: {
       doc: 'Is logging enabled',
@@ -300,9 +315,9 @@ export const config = convict({
       env: 'ENTRA_CASE_OFFICER_ROLE_VALUES'
     },
     postLoginRedirect: {
-      doc: 'Where a signed-in case officer lands after sign-in',
+      doc: 'Where a signed-in case officer lands after sign-in. The default picks the dashboard, search or the home page by which features are on',
       format: String,
-      default: '/dashboard',
+      default: '/auth/landing',
       env: 'ENTRA_POST_LOGIN_REDIRECT'
     },
     postSignOutRedirect: {
@@ -330,6 +345,14 @@ export const config = convict({
       format: String,
       default: '',
       env: 'OCR_BACKEND_URL'
+    }
+  },
+  featureFlags: {
+    cacheTtlSeconds: {
+      doc: 'How long (seconds) the feature flags read from the OCR backend GET /feature-flags are cached before a background refresh. The backend is the source of truth for flag values; set them there (FEATURE_FLAG_<NAME>).',
+      format: 'nat',
+      default: 60,
+      env: 'FEATURE_FLAGS_CACHE_TTL_SECONDS'
     }
   },
   referencePrefix: {

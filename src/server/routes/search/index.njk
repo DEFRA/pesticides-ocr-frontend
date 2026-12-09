@@ -63,7 +63,7 @@
                 text: "Export",
                 visuallyHiddenText: operator.reference
               }
-            ]
+            ] if featureFlags.registerExport else []
           }
         },
         rows: [

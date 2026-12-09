@@ -20,7 +20,7 @@ This file defines shared instructions for AI coding tools working in this reposi
 - Nunjucks setup: `src/config/nunjucks/**`
 - Routes: `src/server/routes/**`, collected in `src/server/routes/routes.js` and
   registered by `src/server/plugins/router.js`
-- Plugins: `src/server/plugins/*.js` (logging, tracing, pulse, session cache, CSP, router)
+- Plugins: `src/server/plugins/*.js` (logging, tracing, pulse, session cache, CSP, feature flags, router)
 - Shared server helpers: `src/server/common/helpers/**`
 - Shared Nunjucks components and layouts: `src/server/common/components/**`,
   `src/server/common/templates/**`
@@ -89,6 +89,11 @@ and `health/` is registered directly by `router.js` rather than via
   `src/server/routes/routes.js`.
 - Use Hapi response toolkit (`h.view(...)`, `h.redirect(...)`) and `@hapi/boom` for HTTP errors.
 - Keep request validation failures explicit (see `src/server/common/helpers/view-fail-action.js`).
+- Gate unreleased pages/links with a feature flag, never an ad-hoc env check: declare the name in
+  `src/server/common/constants/feature-flags.js` (it must also exist in the backend, which owns the
+  values), then gate route plugins with `withFeatureFlag` in `src/server/routes/routes.js`, and use
+  `request.featureFlags.isEnabled(...)` or `featureFlags.<name>` in templates. Every feature is
+  gated and off by default (on in `dev` and locally). See README "Feature flags".
 
 ## Configuration and environment
 
