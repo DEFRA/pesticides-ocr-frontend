@@ -3,7 +3,13 @@ import neostandard from 'neostandard'
 export default [
   ...neostandard({
     env: ['node', 'vitest'],
-    ignores: [...neostandard.resolveIgnoresFromGitignore(), '**/.public/**'],
+    ignores: [
+      ...neostandard.resolveIgnoresFromGitignore(),
+      '**/.public/**',
+      '**/docxs/**',
+      '**/confluence-export/**',
+      '**/compose/**'
+    ],
     noJsx: true,
     noStyle: false
   }),
