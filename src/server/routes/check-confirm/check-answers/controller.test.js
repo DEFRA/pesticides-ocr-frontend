@@ -670,6 +670,46 @@ describe('#checkAnswersController', () => {
       expect(body).not.toHaveProperty('quantity')
     })
 
+    describe('With answers to pages the journey no longer has', () => {
+      beforeAll(() => {
+        server.route({
+          method: 'POST',
+          path: '/test/stale-answers',
+          handler(request) {
+            const formSession = request.yar.get('formSession')
+
+            request.yar.set('formSession', {
+              ...formSession,
+              mainCustomer: 'farmers',
+              addressActivities: ['storing'],
+              usingPPPs: { ...formSession.usingPPPs, retiredAnswer: 'stale' }
+            })
+
+            return null
+          }
+        })
+      })
+
+      test('Should send only the answers to pages the journey still has', async () => {
+        const fetchSpy = stubBackend(created())
+        const { cookie } = await completeUsingJourney()
+        await server.inject({ method: 'POST', url: '/test/stale-answers', headers: { cookie } })
+
+        const { headers } = await submit(cookie)
+
+        const [, options] = registerCalls(fetchSpy).at(-1)
+        const body = JSON.parse(options.body)
+
+        expect(headers.location).toBe('/confirmation')
+        expect(body).not.toHaveProperty('mainCustomer')
+        expect(body).not.toHaveProperty('addressActivities')
+        expect(body.usingPPPs).not.toHaveProperty('retiredAnswer')
+        expect(body.usingPPPs).toEqual(
+          expect.objectContaining({ storing: ['no'], quantity: '60-149' })
+        )
+      })
+    })
+
     test('Should clear the answers once the registration is submitted', async () => {
       stubBackend(created())
       const cookie = await completeJourney(server)

@@ -3,7 +3,12 @@ import { statusCodes } from '#/server/common/constants/status-codes.js'
 import Boom from '@hapi/boom'
 import { config } from '#/config/config.js'
 import { getSession } from '#/server/common/helpers/get-session.js'
-import { CHECK_ANSWERS_PAGE, findFirstMissingPage } from '#/server/common/helpers/journey.js'
+import {
+  CHECK_ANSWERS_PAGE,
+  currentJourneyAnswers,
+  findFirstMissingPage,
+  removeSkippedAnswers
+} from '#/server/common/helpers/journey.js'
 import {
   ADDRESS_SEARCH_KEY,
   OWN_STORAGE_ADDRESS_SEARCH_KEY
@@ -29,13 +34,16 @@ export const post = {
       return h.redirect(`${missingPage}?change=true`)
     }
 
+    // Only the answers to pages the journey still has, on the route these
+    // answers take, are sent.
+    const answers = removeSkippedAnswers(currentJourneyAnswers(formSession))
     const url = `${config.get('ocrBackend.url')}/register`
     const postOptions = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(formSession)
+      body: JSON.stringify(answers)
     }
 
     let response

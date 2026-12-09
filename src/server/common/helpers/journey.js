@@ -271,6 +271,29 @@ function withoutUsingPPPsKeys(formSession, keys) {
     : withoutKeys(formSession, new Set([USING_PPPS_KEY]))
 }
 
+const onlyKeys = (answers, keys) =>
+  Object.fromEntries(Object.entries(answers).filter(([key]) => keys.has(key)))
+
+// Keeps only the answers to pages in the journey map, unchanged. A session
+// started before a page was removed can still hold its answer (for example
+// mainCustomer or addressActivities), which mustn't be sent on.
+export function currentJourneyAnswers(formSession) {
+  const answers = onlyKeys(
+    formSession,
+    new Set([...keysIn(JOURNEY_PAGES, false), USING_PPPS_KEY])
+  )
+
+  if (!answers[USING_PPPS_KEY]) {
+    return answers
+  }
+
+  const usingPPPs = onlyKeys(answers[USING_PPPS_KEY], keysIn(JOURNEY_PAGES, true))
+
+  return Object.keys(usingPPPs).length
+    ? { ...answers, [USING_PPPS_KEY]: usingPPPs }
+    : withoutKeys(answers, new Set([USING_PPPS_KEY]))
+}
+
 export function removeSkippedAnswers(formSession) {
   const { answeredPages, stoppedAt } = followRoute(formSession)
   const skippedPages = JOURNEY_PAGES.slice(0, routeEnd(stoppedAt)).filter(
