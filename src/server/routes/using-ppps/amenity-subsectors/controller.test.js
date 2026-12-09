@@ -10,12 +10,20 @@ import {
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { getSessionCookie, injectWithSession } from '#/test-helpers/session-helpers.js'
 import { USING } from '#/server/routes/qualifying-questions/business-activities/items.js'
+import { mockEmailVerification } from '#/test-helpers/email-verification-helpers.js'
+
+// The journey confirms the email address with the backend, which these tests don't call.
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
 const url = '/using-ppps/amenity-subsectors'
 const question = 'What amenity sectors do you apply PPPs in?'
 const selectSubsectorOrOther = 'Select an amenity sector or describe your main type of work'
 
 describe('#amenitySubsectorsController', () => {
+  beforeEach(() => {
+    mockEmailVerification()
+  })
+
   let server
 
   beforeAll(async () => {
@@ -81,6 +89,8 @@ describe('#amenitySubsectorsController', () => {
         contactTelephone: '01234 567890',
         contactEmail: 'jo@example.com'
       })
+
+      await answer('/check-your-email')
       await answer('/business-name', { businessName: 'Pesticides Ltd' })
       await answer('/business-address/manual', MANUAL_BUSINESS_ADDRESS)
       await answer('/business-activities', { businessActivities: [USING] })

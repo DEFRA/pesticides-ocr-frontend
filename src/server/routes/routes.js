@@ -13,6 +13,7 @@ import { businessAddressSelect } from './qualifying-questions/business-address/s
 import { businessAddressManual } from './qualifying-questions/business-address/manual/index.js'
 import { businessAddressInternational } from './qualifying-questions/business-address/international/index.js'
 import { businessContact } from './qualifying-questions/business-contact/index.js'
+import { checkYourEmail } from './qualifying-questions/check-your-email/index.js'
 import { verifyEmail } from './qualifying-questions/verify-email/index.js'
 import { whoApplies } from './using-ppps/who-applies/index.js'
 import { contractorAddress } from './using-ppps/contractor-address/index.js'
@@ -49,6 +50,7 @@ export const routes = [
   businessAddressManual,
   businessAddressInternational,
   businessContact,
+  checkYourEmail,
   verifyEmail,
   whoApplies,
   contractorAddress,

@@ -4,20 +4,20 @@
 {% block content %}
 
 <div class="govuk-grid-row">
-  <div class="govuk-grid-column-full">
+  <div class="govuk-grid-column-two-thirds">
 
-    <h1 class="govuk-heading-l">Check your email</h1>
+    <h1 class="govuk-heading-l">{{ heading }}</h1>
 
-    <p class="govuk-body">Email verification isn't live yet, so no email has been sent to <strong>{{ contactEmail }}</strong>.</p>
+    {% for paragraph in paragraphs %}
+      <p class="govuk-body">{{ paragraph }}</p>
+    {% endfor %}
 
-    {# Temporary: lets people carry on until email verification exists. Removed in EQ-802. #}
-    {{ govukButton({
-      text: "I have already verified",
-      href: continueLink,
-      classes: "govuk-button--secondary"
-    }) }}
+    {% if action %}
+      <form method="post" action="{{ action.action }}" novalidate{% if action.ajax %} data-verify-email-ajax{% endif %}>
+        {{ govukButton({ text: action.text }) }}
+      </form>
+    {% endif %}
 
   </div>
 </div>
-
 {% endblock %}

@@ -1,5 +1,11 @@
-export const app = {
-  pageTitle: 'Check Your Email',
-  // Outside the journey map, so the back link can't be worked out from the answers.
-  backLink: '/business-contact'
+import { NO_STORE_CACHE } from '#/server/common/constants/cache-control.js'
+
+// The link puts the token in the URL, so no page here passes its address on.
+export const options = {
+  cache: NO_STORE_CACHE,
+  security: { referrer: 'no-referrer' },
+  app: {
+    pageTitle: 'Confirm your email address',
+    hideBackLink: true
+  }
 }

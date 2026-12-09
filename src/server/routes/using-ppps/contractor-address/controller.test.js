@@ -16,8 +16,16 @@ import {
 } from '#/test-helpers/session-helpers.js'
 import { post } from './controller.js'
 import { USING } from '#/server/routes/qualifying-questions/business-activities/items.js'
+import { mockEmailVerification } from '#/test-helpers/email-verification-helpers.js'
+
+// The journey confirms the email address with the backend, which these tests don't call.
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
 describe('#contractorAddressController', () => {
+  beforeEach(() => {
+    mockEmailVerification()
+  })
+
   let server
 
   beforeAll(async () => {
@@ -54,6 +62,8 @@ describe('#contractorAddressController', () => {
       contactTelephone: '01234 567890',
       contactEmail: 'jo@example.com'
     })
+
+    await answer('/check-your-email')
     await answer('/business-name', { businessName: 'Pesticides Ltd' })
     await answer('/business-address/manual', MANUAL_BUSINESS_ADDRESS)
     await answer('/business-activities', { businessActivities: [USING] })

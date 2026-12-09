@@ -6,6 +6,10 @@ import {
   signInCaseOfficer
 } from '#/test-helpers/session-helpers.js'
 import { completeJourney } from '#/test-helpers/journey-helpers.js'
+import { mockEmailVerification } from '#/test-helpers/email-verification-helpers.js'
+
+// The journey confirms the email address with the backend, which these tests don't call.
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
 vi.mock(import('#/config/config.js'), async (importOriginal) => {
   const originalModule = await importOriginal()
@@ -14,6 +18,8 @@ vi.mock(import('#/config/config.js'), async (importOriginal) => {
       ...originalModule.config,
       get(key) {
         if (key === 'analytics.enabled') return true
+        // /register fails closed without a journey token.
+        if (key === 'journeyToken.secret') return 'test-journey-secret'
         return originalModule.config.get(key)
       }
     }
@@ -97,6 +103,10 @@ describe('#pageLayout analytics', () => {
 
   describe('journey events (EQ-533)', () => {
     const event = (html) => html.match(/data-event="([^"]+)"/)?.[1]
+
+    beforeEach(() => {
+      mockEmailVerification()
+    })
 
     afterEach(() => {
       vi.restoreAllMocks()

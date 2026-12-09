@@ -3,6 +3,10 @@ import { vi } from 'vitest'
 import { createServer } from '#/server/server.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { completeJourney } from '#/test-helpers/journey-helpers.js'
+import { mockEmailVerification, useJourneyTokenSecret } from '#/test-helpers/email-verification-helpers.js'
+
+// The journey confirms the email address with the backend, which these tests don't call.
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
 describe('#confirmationController', () => {
   let server
@@ -14,6 +18,13 @@ describe('#confirmationController', () => {
 
   afterAll(async () => {
     await server.stop({ timeout: 0 })
+  })
+
+  // /register fails closed without a journey token.
+  useJourneyTokenSecret()
+
+  beforeEach(() => {
+    mockEmailVerification()
   })
 
   afterEach(() => {

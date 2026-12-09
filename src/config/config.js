@@ -346,7 +346,7 @@ export const config = convict({
   },
   journeyToken: {
     secret: {
-      doc: 'Shared HMAC secret for signing journey-tracking beacon tokens (EQ-472). Set via CDP Secrets — the SAME value as the backend JOURNEY_TOKEN_SECRET, per tier; never committed. Empty = beacons are sent unsigned (local/unconfigured tiers).',
+      doc: 'Shared HMAC secret for signing the per-session journey token sent with journey-tracking beacons (EQ-472) and email verification calls. Set via CDP Secrets — the SAME value as the backend JOURNEY_TOKEN_SECRET, per tier; never committed. Empty = beacons are sent unsigned, and email verification shows the error page, so the applicant journey cannot get past the email address.',
       format: String,
       default: '',
       env: 'JOURNEY_TOKEN_SECRET',

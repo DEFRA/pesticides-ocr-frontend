@@ -1,8 +1,16 @@
-import { createServer } from '#/server/server.js'
-import { answerStep, revisitStep } from '#/test-helpers/journey-helpers.js'
-import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { vi } from 'vitest'
+import { load } from 'cheerio'
 
-const url = '/verify-email'
+import { createServer } from '#/server/server.js'
+import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { getSessionCookie } from '#/test-helpers/session-helpers.js'
+import { verifyEmailToken } from '#/server/common/helpers/email-verification-client.js'
+import { backendError } from '#/server/common/helpers/ocr-backend-client.js'
+import { linkRejected, linkVerified, mockEmailVerification } from '#/test-helpers/email-verification-helpers.js'
+
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
+
+const TOKEN = 'dGhpcy1pcy1hLTQzLWNoYXJhY3Rlci10b2tlbl9fX18'
 
 describe('#verifyEmailController', () => {
   let server
@@ -16,106 +24,328 @@ describe('#verifyEmailController', () => {
     await server.stop({ timeout: 0 })
   })
 
-  const answerContact = () =>
-    answerStep(server, {
-      url: '/business-contact',
-      payload: {
-        contactName: 'Jo Bloggs',
-        contactTelephone: '01234 567890',
-        contactEmail: 'jo@example.com'
-      }
-    })
+  beforeEach(() => {
+    vi.mocked(verifyEmailToken).mockReset()
+    mockEmailVerification({ status: 'pending' })
+  })
 
-  describe('GET /verify-email', () => {
-    test('Should send someone with no contact email back to the business contact page', async () => {
-      const { statusCode, headers } = await server.inject({ method: 'GET', url })
+  const contact = {
+    contactName: 'Jo Bloggs',
+    contactTelephone: '01234 567890',
+    contactEmail: 'jo@example.com'
+  }
+
+  const visit = (cookie, url = '/verify-email') => server.inject({ method: 'GET', url, headers: { cookie } })
+
+  const post = (cookie, url = '/verify-email', payload) =>
+    server.inject({ method: 'POST', url, headers: { cookie }, payload })
+
+  // The browser where the applicant entered their email address.
+  const journeyBrowser = async () => {
+    const cookie = await getSessionCookie(server, '/business-contact')
+    await post(cookie, '/business-contact', contact)
+    return cookie
+  }
+
+  // Any other browser, such as a phone, or an email scanner.
+  const otherBrowser = () => getSessionCookie(server, '/business-contact')
+
+  const openLink = async (cookie) => {
+    await visit(cookie, `/verify-email?token=${TOKEN}`)
+    return cookie
+  }
+
+  const confirm = async (cookie, result) => {
+    vi.mocked(verifyEmailToken).mockResolvedValueOnce(result)
+    await post(cookie)
+    return visit(cookie)
+  }
+
+  const pageOf = ({ result }) => {
+    const page = load(result)
+    return {
+      heading: page('h1').text().trim(),
+      text: page('main').text(),
+      forms: page('main form')
+        .map((_index, form) => ({
+          action: form.attribs.action,
+          method: form.attribs.method,
+          button: page(form).find('button').text().trim()
+        }))
+        .get()
+    }
+  }
+
+  describe('GET /verify-email?token=…', () => {
+    test('Should move the token out of the address bar without using it up', async () => {
+      const cookie = await otherBrowser()
+
+      const { statusCode, headers } = await visit(cookie, `/verify-email?token=${TOKEN}`)
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-contact')
+      expect(headers.location).toBe('/verify-email')
+      expect(headers['referrer-policy']).toBe('no-referrer')
+      expect(verifyEmailToken).not.toHaveBeenCalled()
     })
 
-    test('Should return view with its title', async () => {
-      const cookie = await answerContact()
+    test('Should keep the token for a browser with no session yet', async () => {
+      const opened = await server.inject({ method: 'GET', url: `/verify-email?token=${TOKEN}` })
+      const cookie = opened.headers['set-cookie'][0].split(';')[0]
 
-      const { result, statusCode } = await server.inject({ method: 'GET', url, headers: { cookie } })
-
-      expect(statusCode).toBe(statusCodes.ok)
-      expect(result).toEqual(expect.stringContaining('Check Your Email |'))
+      expect(pageOf(await visit(cookie)).heading).toBe('Confirm your email address')
+      expect(verifyEmailToken).not.toHaveBeenCalled()
     })
 
-    test('Should say that no email has been sent while verification is not live', async () => {
-      const cookie = await answerContact()
+    test('Should never use up the token however often the link is opened', async () => {
+      const cookie = await openLink(await otherBrowser())
 
-      const page = await revisitStep(server, { url, cookie })
+      await visit(cookie)
+      await visit(cookie, `/verify-email?token=${TOKEN}`)
+      await visit(cookie)
 
-      expect(page('h1').text().trim()).toBe('Check your email')
-      expect(page('main strong').text().trim()).toBe('jo@example.com')
-      expect(page('main p.govuk-body').text().replace(/\s+/g, ' ').trim()).toBe(
-        "Email verification isn't live yet, so no email has been sent to jo@example.com."
-      )
-      expect(page('.govuk-details')).toHaveLength(0)
-      expect(page('main a[href="/verify-email"]')).toHaveLength(0)
-    })
-
-    test('Should offer a temporary button to carry on to the business name', async () => {
-      const cookie = await answerContact()
-
-      const page = await revisitStep(server, { url, cookie })
-      const button = page('a.govuk-button')
-
-      expect(button.text().trim()).toBe('I have already verified')
-      expect(button.attr('href')).toBe('/business-name')
-      expect(button.hasClass('govuk-button--secondary')).toBe(true)
-    })
-
-    test('Should take the button and back link to check answers when changing an answer', async () => {
-      const cookie = await answerContact()
-
-      const page = await revisitStep(server, { url: `${url}?change=true`, cookie })
-
-      expect(page('a.govuk-button').attr('href')).toBe('/check-answers')
-      expect(page('.govuk-back-link').attr('href')).toBe('/check-answers')
-    })
-
-    test('Should link back to the business contact page', async () => {
-      const cookie = await answerContact()
-
-      const page = await revisitStep(server, { url, cookie })
-
-      expect(page('.govuk-back-link').attr('href')).toBe('/business-contact')
-    })
-
-    test('Should be where the business name page links back to', async () => {
-      const cookie = await answerContact()
-
-      const page = await revisitStep(server, { url: '/business-name', cookie })
-
-      expect(page('.govuk-back-link').attr('href')).toBe(url)
-    })
-
-    test('Should tell the browser not to store the page', async () => {
-      const cookie = await answerContact()
-
-      const { headers } = await server.inject({ method: 'GET', url, headers: { cookie } })
-
-      expect(headers['cache-control']).toBe('no-store')
+      expect(verifyEmailToken).not.toHaveBeenCalled()
     })
   })
 
-  test('Should be where the business contact page goes, keeping change mode', async () => {
-    const cookie = await answerContact()
+  describe('GET /verify-email', () => {
+    test('Should ask the applicant to confirm their email address', async () => {
+      const cookie = await openLink(await otherBrowser())
 
-    const { headers } = await server.inject({
-      method: 'POST',
-      url: '/business-contact?change=true',
-      headers: { cookie },
-      payload: {
-        contactName: 'Jo Bloggs',
-        contactTelephone: '01234 567890',
-        contactEmail: 'new@example.com'
-      }
+      const response = await visit(cookie)
+      const { heading, text, forms } = pageOf(response)
+
+      expect(response.statusCode).toBe(statusCodes.ok)
+      expect(response.headers['cache-control']).toBe('no-store')
+      expect(response.headers['referrer-policy']).toBe('no-referrer')
+      expect(response.headers['strict-transport-security']).toEqual(expect.stringContaining('max-age=31536000'))
+      expect(response.result).toEqual(expect.stringContaining('Confirm your email address |'))
+      expect(response.result).not.toEqual(expect.stringContaining(TOKEN))
+      expect(heading).toBe('Confirm your email address')
+      expect(text).toEqual(expect.stringContaining('Select the button to confirm this is your email address.'))
+      expect(forms).toEqual([{ action: '/verify-email', method: 'post', button: 'Confirm email address' }])
+      expect(load(response.result)('.govuk-back-link')).toHaveLength(0)
+      expect(load(response.result)('form[data-verify-email-ajax]')).toHaveLength(1)
     })
 
-    expect(headers.location).toBe(`${url}?change=true`)
+    test.each(['/verify-email', '/verify-email?token=', '/verify-email?token=a&token=b'])(
+      'Should say the link is not valid for %s',
+      async (url) => {
+        const cookie = await otherBrowser()
+
+        const response = await visit(cookie, url)
+        const page = pageOf(response.statusCode === statusCodes.redirect ? await visit(cookie) : response)
+
+        expect(page.heading).toBe('This link is not valid')
+        expect(verifyEmailToken).not.toHaveBeenCalled()
+      }
+    )
+  })
+
+  describe('POST /verify-email', () => {
+    test('Should send the token to the backend only when the applicant confirms', async () => {
+      const cookie = await openLink(await journeyBrowser())
+      vi.mocked(verifyEmailToken).mockResolvedValueOnce(linkVerified())
+
+      const { statusCode, headers } = await post(cookie)
+
+      expect(statusCode).toBe(statusCodes.redirect)
+      expect(headers.location).toBe('/verify-email')
+      expect(headers['referrer-policy']).toBe('no-referrer')
+      expect(verifyEmailToken).toHaveBeenCalledTimes(1)
+      expect(verifyEmailToken).toHaveBeenCalledWith(expect.objectContaining({ path: '/verify-email' }), TOKEN)
+    })
+
+    test('Should clear the token so it is only sent once', async () => {
+      const cookie = await openLink(await journeyBrowser())
+      vi.mocked(verifyEmailToken).mockResolvedValueOnce(linkVerified())
+
+      await post(cookie)
+      const again = await post(cookie)
+
+      expect(again.headers.location).toBe('/verify-email')
+      expect(verifyEmailToken).toHaveBeenCalledTimes(1)
+    })
+
+    test('Should show the error page and clear the token when the backend fails', async () => {
+      const cookie = await openLink(await journeyBrowser())
+      vi.mocked(verifyEmailToken).mockRejectedValueOnce(
+        backendError(statusCodes.badGateway, 'OCR backend email verification returned 500 VERIFICATION_FAILED')
+      )
+
+      const failed = await post(cookie)
+      const after = pageOf(await visit(cookie))
+
+      expect(failed.statusCode).toBe(statusCodes.badGateway)
+      expect(failed.result).toEqual(expect.stringContaining('Something went wrong'))
+      expect(after.heading).toBe('This link is not valid')
+    })
+
+    test('Should not call the backend without a token', async () => {
+      const cookie = await otherBrowser()
+
+      const { headers } = await post(cookie)
+
+      expect(headers.location).toBe('/verify-email')
+      expect(verifyEmailToken).not.toHaveBeenCalled()
+    })
+
+    test('Should return the outcome as JSON for the progressive-enhancement script (Option 3)', async () => {
+      const cookie = await openLink(await journeyBrowser())
+      vi.mocked(verifyEmailToken).mockResolvedValueOnce(linkVerified({ sameJourney: true }))
+
+      const response = await server.inject({
+        method: 'POST',
+        url: '/verify-email',
+        headers: { cookie, accept: 'application/json' }
+      })
+
+      expect(response.statusCode).toBe(statusCodes.ok)
+      expect(response.result).toMatchObject({
+        heading: 'Email address confirmed',
+        action: { text: 'Continue', action: '/check-your-email' }
+      })
+      // The session-backed outcome is still recorded, so a plain reload
+      // (non-JS fallback) shows the same result.
+      expect(pageOf(await visit(cookie)).heading).toBe('Email address confirmed')
+    })
+
+    test('Should return the current outcome as JSON when posting without a token', async () => {
+      const cookie = await otherBrowser()
+
+      const response = await server.inject({
+        method: 'POST',
+        url: '/verify-email',
+        headers: { cookie, accept: 'application/json' }
+      })
+
+      expect(response.statusCode).toBe(statusCodes.ok)
+      expect(response.result).toMatchObject({ heading: 'This link is not valid' })
+      expect(verifyEmailToken).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('Outcomes', () => {
+    test('Should confirm the address and continue the journey in the same browser', async () => {
+      const cookie = await openLink(await journeyBrowser())
+
+      const response = await confirm(cookie, linkVerified({ sameJourney: true }))
+      const { heading, text, forms } = pageOf(response)
+      const next = await post(cookie, forms[0].action)
+
+      expect(response.statusCode).toBe(statusCodes.ok)
+      expect(response.result).toEqual(expect.stringContaining('Email address confirmed |'))
+      expect(heading).toBe('Email address confirmed')
+      expect(text).toEqual(expect.stringContaining('Your email address has been confirmed.'))
+      expect(text).not.toEqual(expect.stringContaining('Go back to the browser'))
+      expect(forms).toEqual([{ action: '/check-your-email', method: 'post', button: 'Continue' }])
+      expect(next.headers.location).toBe('/business-name')
+      expect((await visit(cookie, '/business-name')).statusCode).toBe(statusCodes.ok)
+    })
+
+    test('Should send the applicant back to the browser where they started', async () => {
+      const cookie = await openLink(await otherBrowser())
+
+      const { heading, text, forms } = pageOf(await confirm(cookie, linkVerified({ sameJourney: false })))
+
+      expect(heading).toBe('Email address confirmed')
+      expect(text).toEqual(expect.stringContaining('Go back to the browser where you started to continue.'))
+      expect(forms).toEqual([])
+    })
+
+    test('Should not continue a journey the backend says is not this one', async () => {
+      const cookie = await openLink(await journeyBrowser())
+
+      const { text, forms } = pageOf(await confirm(cookie, linkVerified({ sameJourney: false })))
+
+      expect(text).toEqual(expect.stringContaining('Go back to the browser where you started to continue.'))
+      expect(forms).toEqual([])
+      expect((await visit(cookie, '/using-ppps/who-applies')).headers.location).toBe('/check-your-email')
+    })
+
+    test('Should offer a new link for an expired link in the browser where the applicant started', async () => {
+      const cookie = await openLink(await journeyBrowser())
+
+      const { heading, text, forms } = pageOf(await confirm(cookie, linkRejected('TOKEN_EXPIRED')))
+
+      expect(heading).toBe('This link has expired')
+      expect(text).toEqual(expect.stringContaining('Links work for 15 minutes.'))
+      expect(forms).toEqual([{ action: '/check-your-email/resend', method: 'post', button: 'Send a new link' }])
+    })
+
+    test('Should send the applicant back to their first browser for a new link', async () => {
+      const cookie = await openLink(await otherBrowser())
+
+      const { heading, text, forms } = pageOf(await confirm(cookie, linkRejected('TOKEN_EXPIRED')))
+
+      expect(heading).toBe('This link has expired')
+      expect(text).toEqual(expect.stringContaining('Go back to the browser where you started to request a new link.'))
+      expect(forms).toEqual([])
+    })
+
+    test('Should say the link is not valid', async () => {
+      const cookie = await openLink(await journeyBrowser())
+
+      const { heading, text, forms } = pageOf(await confirm(cookie, linkRejected('TOKEN_INVALID')))
+
+      expect(heading).toBe('This link is not valid')
+      expect(text).toEqual(
+        expect.stringContaining('Check you used the full link from the most recent email, or request a new one.')
+      )
+      expect(forms).toEqual([{ action: '/check-your-email/resend', method: 'post', button: 'Send a new link' }])
+    })
+
+    test('Should point to the most recent email for a replaced link', async () => {
+      const cookie = await openLink(await journeyBrowser())
+
+      const { heading, text, forms } = pageOf(await confirm(cookie, linkRejected('TOKEN_SUPERSEDED')))
+
+      expect(heading).toBe('This link has been replaced by a newer one')
+      expect(text).toEqual(expect.stringContaining('Use the link in the most recent email we sent you.'))
+      expect(forms).toEqual([])
+    })
+
+    test('Should continue when the link was already used in the same journey', async () => {
+      const cookie = await openLink(await journeyBrowser())
+
+      const { heading, text, forms } = pageOf(
+        await confirm(cookie, linkRejected('TOKEN_ALREADY_USED', { sameJourney: true }))
+      )
+
+      expect(heading).toBe('Email address already confirmed')
+      expect(text).toEqual(expect.stringContaining('This email address has already been confirmed.'))
+      expect(forms).toEqual([{ action: '/check-your-email', method: 'post', button: 'Continue' }])
+      expect((await visit(cookie, '/business-name')).statusCode).toBe(statusCodes.ok)
+    })
+
+    test('Should send the applicant back to their first browser when the link was already used', async () => {
+      const cookie = await openLink(await otherBrowser())
+
+      const { heading, text, forms } = pageOf(
+        await confirm(cookie, linkRejected('TOKEN_ALREADY_USED', { sameJourney: false }))
+      )
+
+      expect(heading).toBe('Email address already confirmed')
+      expect(text).toEqual(expect.stringContaining('Go back to the browser where you started to continue.'))
+      expect(forms).toEqual([])
+    })
+
+    test('Should keep showing the outcome on refresh without sending the token again', async () => {
+      const cookie = await openLink(await journeyBrowser())
+      await confirm(cookie, linkVerified())
+
+      const { heading } = pageOf(await visit(cookie))
+
+      expect(heading).toBe('Email address confirmed')
+      expect(verifyEmailToken).toHaveBeenCalledTimes(1)
+    })
+
+    test('Should ask for confirmation again when a new link is opened', async () => {
+      const cookie = await openLink(await journeyBrowser())
+      await confirm(cookie, linkRejected('TOKEN_EXPIRED'))
+
+      await openLink(cookie)
+
+      expect(pageOf(await visit(cookie)).heading).toBe('Confirm your email address')
+    })
   })
 })

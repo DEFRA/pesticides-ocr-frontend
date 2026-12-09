@@ -6,6 +6,10 @@ import {
 } from '#/test-helpers/journey-helpers.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { injectWithSession } from '#/test-helpers/session-helpers.js'
+import { mockEmailVerification } from '#/test-helpers/email-verification-helpers.js'
+
+// The journey confirms the email address with the backend, which these tests don't call.
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
 const url = '/using-ppps/third-party-storage-contact'
 const question = 'Who stores PPPs on your behalf?'
@@ -23,6 +27,10 @@ const emailOfLength = (length) =>
   `${'a'.repeat(64)}@${'b'.repeat(length - 193)}.${'c'.repeat(61)}.${'d'.repeat(61)}.com`
 
 describe('#storageContactController', () => {
+  beforeEach(() => {
+    mockEmailVerification()
+  })
+
   let server
 
   beforeAll(async () => {
