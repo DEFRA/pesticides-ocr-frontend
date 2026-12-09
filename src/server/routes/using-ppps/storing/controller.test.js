@@ -24,7 +24,7 @@ describe('#storingController', () => {
     test('Should return view', async () => {
       const { result, statusCode } = await server.inject({
         method: 'GET',
-        url: '/using-ppps/storing'
+        url: '/using-ppps/storing/en'
       })
 
       expect(result).toEqual(expect.stringContaining('Where Are The Products Stored |'))
@@ -32,7 +32,7 @@ describe('#storingController', () => {
     })
 
     test('Should show the question, the hint and every option', async () => {
-      const page = await revisitStep(server, { url: '/using-ppps/storing' })
+      const page = await revisitStep(server, { url: '/using-ppps/storing/en' })
       const labelFor = (value) => page(`input[value="${value}"]`).next('label').text().trim()
 
       expect(page('h1').text().trim()).toBe('Where are the products stored?')
@@ -50,20 +50,20 @@ describe('#storingController', () => {
     test('Should link back to the PPP sectors once the route up to it is answered', async () => {
       const cookie = await answerUpToStoring(server)
 
-      const page = await revisitStep(server, { url: '/using-ppps/storing', cookie })
+      const page = await revisitStep(server, { url: '/using-ppps/storing/en', cookie })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/using-ppps/ppp-sectors')
+      expect(page('.govuk-back-link').attr('href')).toBe('/using-ppps/ppp-sectors/en')
     })
   })
 
   describe('POST /storing', () => {
     const postStoring = (payload) =>
-      injectWithSession(server, { method: 'POST', url: '/using-ppps/storing', payload })
+      injectWithSession(server, { method: 'POST', url: '/using-ppps/storing/en', payload })
 
     test('Should not error when the session has expired', async () => {
       const { statusCode } = await server.inject({
         method: 'POST',
-        url: '/using-ppps/storing',
+        url: '/using-ppps/storing/en',
         payload: { storing: 'no' }
       })
 
@@ -71,10 +71,10 @@ describe('#storingController', () => {
     })
 
     test.each([
-      ['own', '/using-ppps/storage-location'],
-      ['third-party', '/using-ppps/third-party-storage-contact'],
-      ['no', '/using-ppps/quantity'],
-      [['own', 'third-party'], '/using-ppps/storage-location']
+      ['own', '/using-ppps/storage-location/en'],
+      ['third-party', '/using-ppps/third-party-storage-contact/en'],
+      ['no', '/using-ppps/quantity/en'],
+      [['own', 'third-party'], '/using-ppps/storage-location/en']
     ])('Should redirect %o to %s', async (storing, location) => {
       const { statusCode, headers } = await postStoring({ storing })
 
@@ -107,7 +107,7 @@ describe('#storingController', () => {
   })
 
   describe('Pre-populating from the session', () => {
-    const url = '/using-ppps/storing'
+    const url = '/using-ppps/storing/en'
 
     test('Should check the options held in the session', async () => {
       const cookie = await answerStep(server, { url, payload: { storing: ['own', 'third-party'] } })

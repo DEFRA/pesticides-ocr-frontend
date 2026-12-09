@@ -1,0 +1,13 @@
+{
+  "heading": "Cookies on OCR Register",
+  "essential": "We use some essential cookies to make this service work.",
+  "analytics": "We’d also like to use analytics cookies so we can understand how you use the service and make improvements.",
+  "accepted": "You’ve accepted analytics cookies.",
+  "rejected": "You’ve rejected analytics cookies.",
+  "changeSettings": "You can {link} at any time.",
+  "changeSettingsLink": "change your cookie settings",
+  "accept": "Accept analytics cookies",
+  "reject": "Reject analytics cookies",
+  "viewCookies": "View cookies",
+  "hide": "Hide cookie message"
+}

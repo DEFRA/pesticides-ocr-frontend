@@ -21,10 +21,10 @@ import {
 
 export const MAX_OWN_STORAGE_ADDRESSES = 20
 
-export const OWN_STORAGE_ADDRESS_HEADING = 'What is the location where you store PPPs?'
+// Keys into the locale files.
+export const OWN_STORAGE_ADDRESS_HEADING = 'usingPpps.ownStorageAddress.heading'
 
-const OWN_STORAGE_ADDRESS_INTRO =
-  "If PPPs are stored at a location without its own postcode, use the nearest associated postcode. You'll be able to enter the address details manually if needed."
+const OWN_STORAGE_ADDRESS_INTRO = 'usingPpps.ownStorageAddress.intro'
 
 // The own storage addresses are a list, added to one at a time by this lookup
 // (or the manual page) and shown on the storage addresses page.
@@ -84,7 +84,7 @@ const ownStorageAddressLookup = {
     search: OWN_STORAGE_ADDRESS_HEADING,
     select: OWN_STORAGE_ADDRESS_HEADING,
     confirm: OWN_STORAGE_ADDRESS_HEADING,
-    noResults: 'No Address Found'
+    noResults: 'components.addressLookup.noResultsPageTitle'
   },
   views: {
     search: 'using-ppps/own-storage-address/index',

@@ -1,16 +1,17 @@
 import Joi from 'joi'
 import { regionValues } from '#/server/common/constants/regions.js'
 
-const ENTER_POSTCODE_MESSAGE = 'Enter a postcode'
-const ENTER_REAL_POSTCODE_MESSAGE = 'Enter a real postcode'
-const ENTER_TOWN_MESSAGE = 'Enter town or city'
-const SELECT_REGION_MESSAGE = 'Select a country'
+// Messages are keys into the locale files (see helpers/i18n.js).
+const ENTER_POSTCODE_MESSAGE = 'components.addressFields.errors.enterPostcode'
+const ENTER_REAL_POSTCODE_MESSAGE = 'components.addressFields.errors.enterRealPostcode'
+const ENTER_TOWN_MESSAGE = 'components.addressFields.errors.enterTown'
+const SELECT_REGION_MESSAGE = 'components.addressFields.errors.selectCountry'
 
 // The backend's limit, so long input gets an error here rather than failing at submit.
 const ADDRESS_MAX_LENGTH = 100
-const ADDRESS_LINE_1_TOO_LONG_MESSAGE = 'Address line 1 must be 100 characters or less'
-const ADDRESS_LINE_2_TOO_LONG_MESSAGE = 'Address line 2 must be 100 characters or less'
-const TOWN_TOO_LONG_MESSAGE = 'Town or city must be 100 characters or less'
+const ADDRESS_LINE_1_TOO_LONG_MESSAGE = 'components.addressFields.errors.addressLine1TooLong'
+const ADDRESS_LINE_2_TOO_LONG_MESSAGE = 'components.addressFields.errors.addressLine2TooLong'
+const TOWN_TOO_LONG_MESSAGE = 'components.addressFields.errors.townTooLong'
 
 // A full UK postcode, with or without the space, in any case.
 const UK_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i

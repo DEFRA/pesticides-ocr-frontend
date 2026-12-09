@@ -8,49 +8,49 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
 
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
-    <h1 class="govuk-heading-xl">Service metrics</h1>
+    <h1 class="govuk-heading-xl">{{ t("serviceMetrics.heading") }}</h1>
 
-    <p class="govuk-body">Journeys through the online registration, counted for every applicant whether or not they accept analytics cookies.</p>
+    <p class="govuk-body">{{ t("serviceMetrics.intro") }}</p>
 
     {% if rows %}
     {{ govukTable({
-      caption: "Registration journeys",
+      caption: t("serviceMetrics.tableCaption"),
       captionClasses: "govuk-visually-hidden",
       firstCellIsHeader: true,
       head: [
-        { text: "Period" },
-        { text: "Starts", format: "numeric" },
-        { text: "Registrations", format: "numeric" },
-        { text: "Not eligible", format: "numeric" },
-        { text: "Finished", format: "numeric" },
-        { text: "Drop-outs", format: "numeric" },
-        { text: "Completion rate", format: "numeric" },
-        { text: "Feedback started", format: "numeric" },
-        { text: "Feedback returned", format: "numeric" }
+        { text: t("serviceMetrics.columns.period") },
+        { text: t("serviceMetrics.columns.starts"), format: "numeric" },
+        { text: t("serviceMetrics.columns.registrations"), format: "numeric" },
+        { text: t("serviceMetrics.columns.notEligible"), format: "numeric" },
+        { text: t("serviceMetrics.columns.finished"), format: "numeric" },
+        { text: t("serviceMetrics.columns.dropOuts"), format: "numeric" },
+        { text: t("serviceMetrics.columns.completionRate"), format: "numeric" },
+        { text: t("serviceMetrics.columns.feedbackStarted"), format: "numeric" },
+        { text: t("serviceMetrics.columns.feedbackReturned"), format: "numeric" }
       ],
       rows: rows
     }) }}
 
-    <h2 class="govuk-heading-m">What the figures mean</h2>
+    <h2 class="govuk-heading-m">{{ t("serviceMetrics.definitions.heading") }}</h2>
     {{ govukSummaryList({
       classes: "govuk-summary-list--no-border",
       rows: [
-        { key: { text: "Starts" }, value: { text: "Journeys that reached the first question, after Start now." } },
-        { key: { text: "Registrations" }, value: { text: "Journeys that ended in a registration." } },
-        { key: { text: "Not eligible" }, value: { text: "Journeys that ended on the ‘You do not need to use this service’ page." } },
-        { key: { text: "Finished" }, value: { text: "Registrations plus not eligible." } },
-        { key: { text: "Drop-outs" }, value: { text: "Starts that have not finished." } },
-        { key: { text: "Completion rate" }, value: { text: "Finished as a percentage of starts." } },
-        { key: { text: "Feedback started" }, value: { text: "Applicants sent to the feedback survey." } },
-        { key: { text: "Feedback returned" }, value: { text: "Applicants who came back from the survey to the thank-you page. This is not a verified survey completion." } }
+        { key: { text: t("serviceMetrics.columns.starts") }, value: { text: t("serviceMetrics.definitions.starts") } },
+        { key: { text: t("serviceMetrics.columns.registrations") }, value: { text: t("serviceMetrics.definitions.registrations") } },
+        { key: { text: t("serviceMetrics.columns.notEligible") }, value: { text: t("serviceMetrics.definitions.notEligible") } },
+        { key: { text: t("serviceMetrics.columns.finished") }, value: { text: t("serviceMetrics.definitions.finished") } },
+        { key: { text: t("serviceMetrics.columns.dropOuts") }, value: { text: t("serviceMetrics.definitions.dropOuts") } },
+        { key: { text: t("serviceMetrics.columns.completionRate") }, value: { text: t("serviceMetrics.definitions.completionRate") } },
+        { key: { text: t("serviceMetrics.columns.feedbackStarted") }, value: { text: t("serviceMetrics.definitions.feedbackStarted") } },
+        { key: { text: t("serviceMetrics.columns.feedbackReturned") }, value: { text: t("serviceMetrics.definitions.feedbackReturned") } }
       ]
     }) }}
-    <p class="govuk-body">Each browser session counts once. A journey can start in one month and finish in the next, and a few starts may not be recorded, so the figures are approximate.</p>
+    <p class="govuk-body">{{ t("serviceMetrics.approximate") }}</p>
     {% endif %}
 
-    <p class="govuk-body"><a class="govuk-link" href="/dashboard">Back to the dashboard</a></p>
+    <p class="govuk-body"><a class="govuk-link" href="{{ langUrl('/dashboard') }}">{{ t("serviceMetrics.backToDashboard") }}</a></p>
 
   </div>
 </div>

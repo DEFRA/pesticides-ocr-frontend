@@ -2,31 +2,29 @@
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <h1 class="govuk-heading-xl">OCR Register dashboard</h1>
+      <h1 class="govuk-heading-xl">{{ t("dashboard.heading") }}</h1>
       {% if account %}
         <p class="govuk-body">
-          You are signed in as
-          <strong>{{ account.name }}</strong>
-          {% if account.roleLabel %}
-            ({{ account.roleLabel }}){% endif %}.
+          {% set nameHtml %}<strong>{{ account.name }}</strong>{% if account.roleLabel %} ({{ account.roleLabel }}){% endif %}{% endset %}
+          {{ tHtml("dashboard.signedIn", { name: nameHtml | safe }) }}
         </p>
       {% endif %}
-      <p class="govuk-body">This is a protected case-officer area for the OCR register.</p>
+      <p class="govuk-body">{{ t("dashboard.intro") }}</p>
       {% if not (featureFlags.registerSearch or featureFlags.serviceMetrics) %}
-        <p class="govuk-body">No case-officer features are currently available.</p>
+        <p class="govuk-body">{{ t("dashboard.noFeatures") }}</p>
       {% endif %}
 
       <ul class="govuk-list">
         {% if featureFlags.registerSearch %}
           <li>
-            <a class="govuk-link" href="/search">Search the register</a>
-            — find a registered operator by reference.
+            <a class="govuk-link" href="{{ langUrl('/search') }}">{{ t("dashboard.searchLink") }}</a>
+            {{ t("dashboard.searchDescription") }}
           </li>
         {% endif %}
         {% if featureFlags.serviceMetrics %}
           <li>
-            <a class="govuk-link" href="/dashboard/metrics">Service metrics</a>
-            — journeys started and finished, and the completion rate.
+            <a class="govuk-link" href="{{ langUrl('/dashboard/metrics') }}">{{ t("dashboard.metricsLink") }}</a>
+            {{ t("dashboard.metricsDescription") }}
           </li>
         {% endif %}
       </ul>

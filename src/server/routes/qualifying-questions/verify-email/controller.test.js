@@ -2,7 +2,7 @@ import { createServer } from '#/server/server.js'
 import { answerStep, revisitStep } from '#/test-helpers/journey-helpers.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 
-const url = '/verify-email'
+const url = '/verify-email/en'
 
 describe('#verifyEmailController', () => {
   let server
@@ -18,7 +18,7 @@ describe('#verifyEmailController', () => {
 
   const answerContact = () =>
     answerStep(server, {
-      url: '/business-contact',
+      url: '/business-contact/en',
       payload: {
         contactName: 'Jo Bloggs',
         contactTelephone: '01234 567890',
@@ -31,7 +31,7 @@ describe('#verifyEmailController', () => {
       const { statusCode, headers } = await server.inject({ method: 'GET', url })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-contact')
+      expect(headers.location).toBe('/business-contact/en')
     })
 
     test('Should return view with its title', async () => {
@@ -54,7 +54,7 @@ describe('#verifyEmailController', () => {
         "Email verification isn't live yet, so no email has been sent to jo@example.com."
       )
       expect(page('.govuk-details')).toHaveLength(0)
-      expect(page('main a[href="/verify-email"]')).toHaveLength(0)
+      expect(page('main a[href="/verify-email/en"]')).toHaveLength(0)
     })
 
     test('Should offer a temporary button to carry on to the business name', async () => {
@@ -64,7 +64,7 @@ describe('#verifyEmailController', () => {
       const button = page('a.govuk-button')
 
       expect(button.text().trim()).toBe('I have already verified')
-      expect(button.attr('href')).toBe('/business-name')
+      expect(button.attr('href')).toBe('/business-name/en')
       expect(button.hasClass('govuk-button--secondary')).toBe(true)
     })
 
@@ -73,8 +73,8 @@ describe('#verifyEmailController', () => {
 
       const page = await revisitStep(server, { url: `${url}?change=true`, cookie })
 
-      expect(page('a.govuk-button').attr('href')).toBe('/check-answers')
-      expect(page('.govuk-back-link').attr('href')).toBe('/check-answers')
+      expect(page('a.govuk-button').attr('href')).toBe('/check-answers/en')
+      expect(page('.govuk-back-link').attr('href')).toBe('/check-answers/en')
     })
 
     test('Should link back to the business contact page', async () => {
@@ -82,13 +82,13 @@ describe('#verifyEmailController', () => {
 
       const page = await revisitStep(server, { url, cookie })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/business-contact')
+      expect(page('.govuk-back-link').attr('href')).toBe('/business-contact/en')
     })
 
     test('Should be where the business name page links back to', async () => {
       const cookie = await answerContact()
 
-      const page = await revisitStep(server, { url: '/business-name', cookie })
+      const page = await revisitStep(server, { url: '/business-name/en', cookie })
 
       expect(page('.govuk-back-link').attr('href')).toBe(url)
     })
@@ -107,7 +107,7 @@ describe('#verifyEmailController', () => {
 
     const { headers } = await server.inject({
       method: 'POST',
-      url: '/business-contact?change=true',
+      url: '/business-contact/en?change=true',
       headers: { cookie },
       payload: {
         contactName: 'Jo Bloggs',

@@ -3,6 +3,7 @@ import { load } from 'cheerio'
 import { createServer } from '#/server/server.js'
 import { answerStep, MANUAL_BUSINESS_ADDRESS, revisitStep } from '#/test-helpers/journey-helpers.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { injectWithSession } from '#/test-helpers/session-helpers.js'
 
 describe('#businessAddressController', () => {
@@ -21,7 +22,7 @@ describe('#businessAddressController', () => {
     test('Should return view', async () => {
       const { result, statusCode } = await server.inject({
         method: 'GET',
-        url: '/business-address'
+        url: '/business-address/en'
       })
 
       expect(result).toEqual(expect.stringContaining('Business Address |'))
@@ -29,7 +30,7 @@ describe('#businessAddressController', () => {
     })
 
     test('Should ask for a postcode and building to find the address', async () => {
-      const page = await revisitStep(server, { url: '/business-address' })
+      const page = await revisitStep(server, { url: '/business-address/en' })
 
       expect(page('h1').text()).toBe('What is the main address for your business or organisation?')
       expect(page('h1 + p').text().trim()).toBe(
@@ -45,7 +46,7 @@ describe('#businessAddressController', () => {
     })
 
     test('Should offer to enter an address manually next to the button', async () => {
-      const page = await revisitStep(server, { url: '/business-address' })
+      const page = await revisitStep(server, { url: '/business-address/en' })
       const group = page('form .govuk-button-group')
 
       expect(group.find('button[type="submit"]').text().trim()).toBe('Find an address')
@@ -53,14 +54,14 @@ describe('#businessAddressController', () => {
         'or enter an address manually'
       )
       expect(group.find('a').text()).toBe('enter an address manually')
-      expect(group.find('a').attr('href')).toBe('/business-address/manual')
+      expect(group.find('a').attr('href')).toBe('/business-address/manual/en')
     })
 
     test('Should keep change mode on the manual entry link', async () => {
-      const page = await revisitStep(server, { url: '/business-address?change=true' })
+      const page = await revisitStep(server, { url: '/business-address/en?change=true' })
 
       expect(page('a:contains("enter an address manually")').attr('href')).toBe(
-        '/business-address/manual?change=true'
+        '/business-address/manual/en?change=true'
       )
     })
   })
@@ -141,22 +142,22 @@ describe('#businessAddressController', () => {
   describe('Without an address lookup', () => {
     test('Should find no address and send the user on to manual entry', async () => {
       const cookie = await answerStep(server, {
-        url: '/business-address',
+        url: '/business-address/en',
         payload: { addressPostcode: 'AA3 1AB' }
       })
 
-      const page = await revisitStep(server, { url: '/business-address/select', cookie })
+      const page = await revisitStep(server, { url: '/business-address/select/en', cookie })
 
       expect(page('h1').text()).toBe('No address found')
       expect(page('select')).toHaveLength(0)
       expect(page('a:contains("enter an address manually")').attr('href')).toBe(
-        '/business-address/manual'
+        '/business-address/manual/en'
       )
     })
 
     test('Should carry on to business activities once the address is entered by hand', async () => {
       const cookie = await answerStep(server, {
-        url: '/business-address',
+        url: '/business-address/en',
         payload: { addressPostcode: 'AA3 1AB' }
       })
 
@@ -203,7 +204,7 @@ describe('#businessAddressController', () => {
     })
 
     test('Should tell the browser not to store the page', async () => {
-      const { headers } = await server.inject({ method: 'GET', url })
+      const { headers } = await server.inject({ method: 'GET', url: withLanguage(url, 'en') })
 
       expect(headers['cache-control']).toBe('no-store')
     })

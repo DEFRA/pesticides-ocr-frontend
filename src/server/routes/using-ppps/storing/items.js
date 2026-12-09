@@ -2,18 +2,19 @@ export const STORES_OWN = 'own'
 export const STORES_THIRD_PARTY = 'third-party'
 export const STORES_NOTHING = 'no'
 
+// `text` holds keys into the locale files (see common/helpers/i18n.js).
 export const storingItems = [
   {
     value: STORES_OWN,
-    text: 'At sites we own'
+    text: 'usingPpps.storing.items.own'
   },
   {
     value: STORES_THIRD_PARTY,
-    text: 'By a third party on our behalf'
+    text: 'usingPpps.storing.items.thirdParty'
   },
   {
     value: STORES_NOTHING,
-    text: 'We do not store PPPs',
+    text: 'usingPpps.storing.items.no',
     behaviour: 'exclusive'
   }
 ]

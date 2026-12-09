@@ -26,7 +26,7 @@ describe('#usingQuantityController', () => {
     test('Should return view', async () => {
       const { result, statusCode } = await server.inject({
         method: 'GET',
-        url: '/using-ppps/quantity'
+        url: '/using-ppps/quantity/en'
       })
 
       expect(result).toEqual(expect.stringContaining(`${question} |`))
@@ -34,7 +34,7 @@ describe('#usingQuantityController', () => {
     })
 
     test('Should show the question, the hint and every band', async () => {
-      const page = await revisitStep(server, { url: '/using-ppps/quantity' })
+      const page = await revisitStep(server, { url: '/using-ppps/quantity/en' })
       const labels = page('input[name="quantity"]')
         .map((_index, input) => page(input).next('label').text().trim())
         .get()
@@ -48,22 +48,22 @@ describe('#usingQuantityController', () => {
 
     test('Should link back to storing products once the route up to it is answered', async () => {
       const cookie = await answerUpToStoring(server)
-      await answerStep(server, { url: '/using-ppps/storing', cookie, payload: { storing: 'no' } })
+      await answerStep(server, { url: '/using-ppps/storing/en', cookie, payload: { storing: 'no' } })
 
-      const page = await revisitStep(server, { url: '/using-ppps/quantity', cookie })
+      const page = await revisitStep(server, { url: '/using-ppps/quantity/en', cookie })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/using-ppps/storing')
+      expect(page('.govuk-back-link').attr('href')).toBe('/using-ppps/storing/en')
     })
   })
 
   describe('POST /using-ppps/quantity', () => {
     const postQuantity = (payload) =>
-      injectWithSession(server, { method: 'POST', url: '/using-ppps/quantity', payload })
+      injectWithSession(server, { method: 'POST', url: '/using-ppps/quantity/en', payload })
 
     test('Should not error when the session has expired', async () => {
       const { statusCode } = await server.inject({
         method: 'POST',
-        url: '/using-ppps/quantity',
+        url: '/using-ppps/quantity/en',
         payload: { quantity: '1-29' }
       })
 
@@ -76,7 +76,7 @@ describe('#usingQuantityController', () => {
         const { statusCode, headers } = await postQuantity({ quantity })
 
         expect(statusCode).toBe(statusCodes.redirect)
-        expect(headers.location).toBe('/check-answers')
+        expect(headers.location).toBe('/check-answers/en')
       }
     )
 
@@ -96,7 +96,7 @@ describe('#usingQuantityController', () => {
   })
 
   describe('Pre-populating from the session', () => {
-    const url = '/using-ppps/quantity'
+    const url = '/using-ppps/quantity/en'
 
     test('Should check the band held in the session', async () => {
       const cookie = await answerStep(server, { url, payload: { quantity: '150-399' } })

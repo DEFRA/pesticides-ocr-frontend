@@ -5,11 +5,17 @@
 {% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
 {% from "govuk/components/service-navigation/macro.njk" import govukServiceNavigation %}
 {% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/language-navigation/macro.njk" import govukLanguageNavigation %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+{% from "govuk/components/skip-link/macro.njk" import govukSkipLink %}
 
 {# Import custom components globally #}
 {% from "heading/macro.njk" import appHeading %}
 
 {% set mainClasses = "app-main-wrapper" %}
+
+{# The layout uses appText, not t: the sign-in plugin's pages extend this layout
+   and pass their own `t`. #}
 
 {% block headIcons %}
   <link rel="icon" sizes="48x48" href="{{ getAssetPath("node_modules/govuk-frontend/dist/govuk/assets/images/favicon.ico") }}">
@@ -20,6 +26,10 @@
 
 {% block head %}
   <link href="{{ getAssetPath('src/client/stylesheets/application.scss') }}" rel="stylesheet">
+{% endblock %}
+
+{% block skipLink %}
+  {{ govukSkipLink({ href: "#main-content", text: appText("layout.skipLink") }) }}
 {% endblock %}
 
 {% block bodyStart %}
@@ -56,24 +66,28 @@
         {# Sign-out is POST-only (CSRF) in @defra/hapi-oidc-auth 0.3.0; submit
            via a form, not a GET link. #}
         <form class="app-account-nav__signout-form" method="post" action="{{ account.signOutUrl }}">
-          <button type="submit" class="app-account-nav__signout" data-testid="header-sign-out">Sign out</button>
+          <button type="submit" class="app-account-nav__signout" data-testid="header-sign-out">{{ appText("layout.signOut") }}</button>
         </form>
       </div>
     {% endif %}
   </div>
 
   {{ govukServiceNavigation({
-    serviceName: "OCR Register",
-    serviceUrl: serviceUrl
+    ariaLabel: appText("layout.serviceNavigation"),
+    serviceName: appText("layout.serviceName"),
+    serviceUrl: langUrl(serviceUrl)
   }) }}
 
+  {% set feedbackLinkHtml -%}
+    <a class="govuk-link" href="{{ langUrl("/feedback") }}" target="_blank" rel="noopener noreferrer">{{ appText("layout.phaseBanner.feedbackLink") }}</a>
+  {%- endset %}
   {% set phaseBannerHtml -%}
-    This is a new service.
-    {%- if feedbackSurveyUrl and featureFlags.feedback %} Help us improve it and <a class="govuk-link" href="/feedback" target="_blank" rel="noopener noreferrer">give your feedback (opens in new tab)</a>.{% endif %}
+    {{ appText("layout.phaseBanner.text") }}
+    {%- if feedbackSurveyUrl and featureFlags.feedback %} {{ tHtml("layout.phaseBanner.feedback", { link: feedbackLinkHtml | safe }) }}{% endif %}
   {%- endset %}
   {{ govukPhaseBanner({
     tag: {
-    text: "Alpha"
+    text: appText("layout.phaseBanner.tag")
     },
     html: phaseBannerHtml
   }) }}
@@ -81,12 +95,28 @@
 {% endblock %}
 
 {% block pageTitle %}
-  {{ pageTitle }} | {{ serviceName }}
+  {{ appText(pageTitle) }} | {{ appText("layout.serviceName") }}
 {% endblock %}
 
 {% block beforeContent %}
-  {% if backLink %}
-    {{ govukBackLink({ href: backLink }) }}
+  {# Temporary: shows the page's language (en or cy) until the Welsh text arrives.
+     Only on pages that can be switched, so not the sign-in pages. #}
+  {% if languageNavigation %}
+    {{ govukTag({ text: htmlLang, attributes: { "data-testid": "language-label" } }) }}
+  {% endif %}
+  {# Back link on the left and the language navigation on the right, below the
+     phase banner, as in aqie-front-end. #}
+  {% if backLink or languageNavigation %}
+    <div class="app-top-nav">
+      {% if backLink %}
+        {{ govukBackLink({ href: langUrl(backLink), text: appText("common.back") }) }}
+      {% endif %}
+      {% if languageNavigation %}
+        <div class="app-top-nav__language">
+          {{ govukLanguageNavigation(languageNavigation) }}
+        </div>
+      {% endif %}
+    </div>
   {% endif %}
   {% if breadcrumbs.length > 1 %}
     {{ govukBreadcrumbs({
@@ -98,20 +128,26 @@
 {% block content %}{% endblock %}
 
 {% block footer %}
+  {% set licenceLinkHtml -%}
+    <a class="govuk-footer__link" href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="license">{{ appText("layout.footer.licenceLink") }}</a>
+  {%- endset %}
   {{ govukFooter({
+    contentLicence: { html: tHtml("layout.footer.licence", { link: licenceLinkHtml | safe }) },
+    copyright: { text: appText("layout.footer.copyright") },
     meta: {
+      visuallyHiddenTitle: appText("layout.footer.supportLinks"),
       items: [
         {
           href: "https://www.gov.uk/help/privacy-notice",
-          text: "Privacy"
+          text: appText("layout.footer.privacy")
         },
         {
           href: "https://www.gov.uk/help/cookies",
-          text: "Cookies"
+          text: appText("layout.footer.cookies")
         },
         {
           href: "https://www.gov.uk/help/accessibility-statement",
-          text: "Accessibility statement"
+          text: appText("layout.footer.accessibilityStatement")
         }
       ]
     }

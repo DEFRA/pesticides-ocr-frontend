@@ -3,9 +3,10 @@ import { FEATURE_FLAGS } from '#/server/common/constants/feature-flags.js'
 export const NEW_REGISTRATION = 'new'
 export const UPDATE_REGISTRATION = 'update'
 
+// `text` is a key into the locale files (see common/helpers/i18n.js).
 export const startItems = [
-  { value: NEW_REGISTRATION, text: 'Register for the first time' },
-  { value: UPDATE_REGISTRATION, text: 'Update an existing registration' }
+  { value: NEW_REGISTRATION, text: 'qualifyingQuestions.start.items.new' },
+  { value: UPDATE_REGISTRATION, text: 'qualifyingQuestions.start.items.update' }
 ]
 
 // Updating is offered only while its feature flag is on.

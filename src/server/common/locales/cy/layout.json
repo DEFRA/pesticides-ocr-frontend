@@ -1,0 +1,21 @@
+{
+  "serviceName": "OCR Register",
+  "skipLink": "Skip to main content",
+  "serviceNavigation": "Service information",
+  "signOut": "Sign out",
+  "phaseBanner": {
+    "tag": "Alpha",
+    "text": "This is a new service.",
+    "feedback": "Help us improve it and {link}.",
+    "feedbackLink": "give your feedback (opens in new tab)"
+  },
+  "footer": {
+    "privacy": "Privacy",
+    "cookies": "Cookies",
+    "accessibilityStatement": "Accessibility statement",
+    "supportLinks": "Support links",
+    "licence": "All content is available under the {link}, except where otherwise stated",
+    "licenceLink": "Open Government Licence v3.0",
+    "copyright": "© Crown copyright"
+  }
+}

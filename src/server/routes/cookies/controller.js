@@ -42,7 +42,7 @@ function originHost(origin) {
 export const getCookies = {
   handler(request, h) {
     return h.view('cookies/index', {
-      pageTitle: 'Cookies',
+      pageTitle: 'cookies.pageTitle',
       saved: request.query.saved === 'true',
       analyticsAccepted: currentAnalyticsChoice(request)
     })

@@ -17,6 +17,7 @@ import {
   toLines
 } from '#/server/common/helpers/answer-lines.js'
 import { INTERNATIONAL_ADDRESS_PAGE } from '#/server/common/constants/address-pages.js'
+import { english } from '#/server/common/helpers/i18n.js'
 
 function hasValue(value) {
   return Array.isArray(value) ? value.length > 0 : value !== undefined
@@ -28,25 +29,30 @@ function withValues(answers) {
   )
 }
 
-function memberSchemeLines(memberSchemes) {
+function memberSchemeLines(memberSchemes, t) {
   if (memberSchemes === undefined) {
     return []
   }
 
-  const labels = labelsFor(memberSchemesItems, memberSchemes)
+  const labels = labelsFor(memberSchemesItems, memberSchemes, t)
 
-  return labels.length > 0 ? labels : ['None']
+  return labels.length > 0 ? labels : [t('checkConfirm.checkAnswers.noSchemes')]
 }
 
 // Each place PPPs are stored, in the order the pages ask about them: the main
 // business address, each other address, then the third party storing them.
-function storeLocations(usingPPPs) {
+function storeLocations(usingPPPs, t) {
   const contact = usingPPPs.storageContact
   const mainAddress = [usingPPPs['storageLocation'] ?? []].flat().includes(MAIN_ADDRESS)
-    ? [{ lines: ['At the main business address'], href: '/using-ppps/storage-location?change=true' }]
+    ? [
+        {
+          lines: [t('checkConfirm.checkAnswers.atMainAddress')],
+          href: '/using-ppps/storage-location?change=true'
+        }
+      ]
     : []
   const otherAddresses = (usingPPPs['ownStorageAddresses'] ?? []).map((address) => ({
-    lines: addressLines(address),
+    lines: addressLines(address, t),
     href: '/using-ppps/storage-addresses?change=true'
   }))
   const thirdParty = contact
@@ -67,30 +73,31 @@ function storeLocations(usingPPPs) {
   return [...mainAddress, ...otherAddresses, ...thirdParty]
 }
 
-export function buildAnswers(formData = {}) {
+// t gives the page's text for the answers' labels (items hold keys).
+export function buildAnswers(formData = {}, t = english) {
   const contact = formData['primaryContact'] ?? {}
   const usingPPPs = getUsingPPPsAnswers(formData)
 
   return withValues({
-    businessActivities: labelsFor(businessActivityItems, formData['businessActivities']),
+    businessActivities: labelsFor(businessActivityItems, formData['businessActivities'], t),
     businessName: toLines(formData['businessName']),
-    address: businessAddressLines(formData.address),
+    address: businessAddressLines(formData.address, t),
     // Change goes back to the page the address was given on.
     addressChangePage: isInternationalAddress(formData.address) ? INTERNATIONAL_ADDRESS_PAGE : undefined,
     contactName: toLines(contact['contactName']),
     contactJobTitle: toLines(contact['contactJobTitle']),
     contactTelephone: toLines(contact['contactTelephone']),
     contactEmail: toLines(contact['contactEmail']),
-    whoApplies: labelsFor(whoAppliesItems, usingPPPs['whoApplies']),
+    whoApplies: labelsFor(whoAppliesItems, usingPPPs['whoApplies'], t),
     contractorName: toLines(usingPPPs.contractor?.['contractorName']),
-    contractorAddress: addressLines(usingPPPs.contractor?.address),
-    professionalSectors: labelsFor(pppSectorsItems, usingPPPs['professionalSectors']),
-    agriSubsectors: labelsFor(agriSubsectorsItems, usingPPPs['agriSubsectors']),
-    amenitySubsectors: labelsFor(amenitySubsectorsItems, usingPPPs['amenitySubsectors']),
-    hortiSubsectors: labelsFor(hortiSubsectorsItems, usingPPPs['hortiSubsectors']),
-    memberSchemes: memberSchemeLines(usingPPPs['memberSchemes']),
-    storing: labelsFor(storingItems, usingPPPs['storing']),
-    storeLocations: storeLocations(usingPPPs),
-    usingQuantity: toLines(usingQuantityText(usingPPPs['quantity']))
+    contractorAddress: addressLines(usingPPPs.contractor?.address, t),
+    professionalSectors: labelsFor(pppSectorsItems, usingPPPs['professionalSectors'], t),
+    agriSubsectors: labelsFor(agriSubsectorsItems, usingPPPs['agriSubsectors'], t),
+    amenitySubsectors: labelsFor(amenitySubsectorsItems, usingPPPs['amenitySubsectors'], t),
+    hortiSubsectors: labelsFor(hortiSubsectorsItems, usingPPPs['hortiSubsectors'], t),
+    memberSchemes: memberSchemeLines(usingPPPs['memberSchemes'], t),
+    storing: labelsFor(storingItems, usingPPPs['storing'], t),
+    storeLocations: storeLocations(usingPPPs, t),
+    usingQuantity: toLines(usingQuantityText(usingPPPs['quantity'], t))
   })
 }

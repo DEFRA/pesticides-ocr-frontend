@@ -1,0 +1,35 @@
+{
+  "pageTitle": "Service metrics",
+  "heading": "Service metrics",
+  "intro": "Journeys through the online registration, counted for every applicant whether or not they accept analytics cookies.",
+  "tableCaption": "Registration journeys",
+  "allTime": "All time",
+  "noStarts": "No starts",
+  "columns": {
+    "period": "Period",
+    "starts": "Starts",
+    "registrations": "Registrations",
+    "notEligible": "Not eligible",
+    "finished": "Finished",
+    "dropOuts": "Drop-outs",
+    "completionRate": "Completion rate",
+    "feedbackStarted": "Feedback started",
+    "feedbackReturned": "Feedback returned"
+  },
+  "definitions": {
+    "heading": "What the figures mean",
+    "starts": "Journeys that reached the first question, after Start now.",
+    "registrations": "Journeys that ended in a registration.",
+    "notEligible": "Journeys that ended on the ‘You do not need to use this service’ page.",
+    "finished": "Registrations plus not eligible.",
+    "dropOuts": "Starts that have not finished.",
+    "completionRate": "Finished as a percentage of starts.",
+    "feedbackStarted": "Applicants sent to the feedback survey.",
+    "feedbackReturned": "Applicants who came back from the survey to the thank-you page. This is not a verified survey completion."
+  },
+  "approximate": "Each browser session counts once. A journey can start in one month and finish in the next, and a few starts may not be recorded, so the figures are approximate.",
+  "backToDashboard": "Back to the dashboard",
+  "errors": {
+    "forbidden": "You do not have permission to view the service metrics"
+  }
+}

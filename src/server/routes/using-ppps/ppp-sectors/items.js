@@ -1,50 +1,51 @@
+// `text` and `hint.text` hold keys into the locale files (see common/helpers/i18n.js).
 export const pppSectorsItems = [
   {
     value: 'agriculture',
-    text: 'Agriculture',
+    text: 'usingPpps.pppSectors.items.agriculture',
     hint: {
-      text: 'This includes arable, outdoor vegetables, grasslands and fodder crops.'
+      text: 'usingPpps.pppSectors.itemHints.agriculture'
     }
   },
   {
     value: 'amenity',
-    text: 'Amenity',
+    text: 'usingPpps.pppSectors.items.amenity',
     hint: {
-      text: 'This includes managing public spaces, parks, sports grounds, golf courses, school fields, railway tracks, roadsides and industrial estates.'
+      text: 'usingPpps.pppSectors.itemHints.amenity'
     }
   },
   {
     value: 'business-premises',
-    text: 'Business premises',
+    text: 'usingPpps.pppSectors.items.businessPremises',
     hint: {
-      text: 'This includes property maintenance and Caretaking.'
+      text: 'usingPpps.pppSectors.itemHints.businessPremises'
     }
   },
   {
     value: 'forestry',
-    text: 'Forestry',
+    text: 'usingPpps.pppSectors.items.forestry',
     hint: {
-      text: 'This includes managing woodlands, commercial timber forests, tree plantations and commercial woodland nurseries.'
+      text: 'usingPpps.pppSectors.itemHints.forestry'
     }
   },
   {
     value: 'horticulture',
-    text: 'Horticulture',
+    text: 'usingPpps.pppSectors.items.horticulture',
     hint: {
-      text: 'This includes edible protected crops, orchards and soft fruit, and ornamentals.'
+      text: 'usingPpps.pppSectors.itemHints.horticulture'
     }
   },
   {
     value: 'public-services',
-    text: 'Public Services and Local Authorities'
+    text: 'usingPpps.pppSectors.items.publicServices'
   },
   {
     value: 'schools-universities',
-    text: 'Schools and universities'
+    text: 'usingPpps.pppSectors.items.schoolsUniversities'
   },
   {
     value: 'sports-clubs',
-    text: 'Sports Clubs and Facilities'
+    text: 'usingPpps.pppSectors.items.sportsClubs'
   }
 ]
 

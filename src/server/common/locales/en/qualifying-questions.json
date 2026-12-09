@@ -1,0 +1,95 @@
+{
+  "businessAddress": {
+    "pageTitle": "Business Address",
+    "heading": "What is the main address for your business or organisation?",
+    "intro": "This is the address most relevant to the PPP activities you are responsible for.",
+    "select": {
+      "pageTitle": "Select Address",
+      "confirmPageTitle": "Confirm Address"
+    },
+    "manual": {
+      "pageTitle": "Main Business Address",
+      "heading": "Main business address",
+      "intro": "This is the address most relevant to the PPP activities you are responsible for.",
+      "internationalLink": "Our main business address is outside of Great Britain",
+      "errors": {
+        "enterAddressLine1": "Enter the first line of your business' address"
+      }
+    },
+    "international": {
+      "pageTitle": "What Is Your Main Business Address",
+      "heading": "What is your main business address?",
+      "intro": "If your main business address is outside Great Britain, enter the details below.",
+      "label": "Enter your business address",
+      "errors": {
+        "enterAddress": "Enter your main business address",
+        "addressTooLong": "Business address must be 500 characters or less"
+      }
+    }
+  },
+  "businessName": {
+    "pageTitle": "Business Name",
+    "heading": "What is your business or organisation name?",
+    "label": "Enter your business or organisation name",
+    "errors": {
+      "enterName": "Enter a business name",
+      "nameTooLong": "Business or organisation name must be 200 characters or less"
+    }
+  },
+  "businessActivities": {
+    "pageTitle": "Business Activities",
+    "heading": "Which activities does your organisation carry out?",
+    "intro": "These activities must be carried out in Great Britain (England, Scotland or Wales).",
+    "hint": "Select all that apply.",
+    "items": {
+      "using": "Using PPPs as part of your work",
+      "selling": "Seller of amateur plant protection products"
+    },
+    "notEligibleLink": "I only use plant protection products (PPPs) in my own home or garden",
+    "errors": {
+      "selectAtLeastOne": "Select at least one business activity"
+    }
+  },
+  "businessContact": {
+    "pageTitle": "Business Contact",
+    "heading": "Who should we contact about your PPP activities?",
+    "intro": "We may need to contact someone about your organisation's PPP activities. This should be a person with knowledge of these activities.",
+    "labels": {
+      "contactName": "Contact name",
+      "contactJobTitle": "Job title or role (optional)",
+      "contactTelephone": "Telephone number",
+      "contactEmail": "Email address"
+    },
+    "inset": "If these contact details change in the future they must be updated"
+  },
+  "start": {
+    "pageTitle": "What Would You Like To Do",
+    "heading": "What would you like to do?",
+    "items": {
+      "new": "Register for the first time",
+      "update": "Update an existing registration"
+    },
+    "errors": {
+      "selectWhatToDo": "Select what you would like to do"
+    }
+  },
+  "update": {
+    "pageTitle": "Update Registration",
+    "heading": "This feature has not been built yet"
+  },
+  "verifyEmail": {
+    "pageTitle": "Check Your Email",
+    "heading": "Check your email",
+    "noEmailSent": "Email verification isn't live yet, so no email has been sent to {email}.",
+    "alreadyVerified": "I have already verified"
+  },
+  "notEligible": {
+    "pageTitle": "Not Eligible",
+    "heading": "You do not need to register",
+    "professionalOnly": "This service is for organisations and people carrying out professional PPP activities.",
+    "homeOrGarden": "You do not need to register if you only use products such as weedkillers, slug pellets or garden sprays in your own home or garden.",
+    "moreInformation": "More information",
+    "guidanceLink": "Guidance on using pesticides safely in your home and garden",
+    "databaseLink": "Search the database of authorised amateur garden products"
+  }
+}

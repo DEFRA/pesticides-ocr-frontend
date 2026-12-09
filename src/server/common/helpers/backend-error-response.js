@@ -2,9 +2,6 @@ import { PAGE_PATHS } from '@defra/hapi-oidc-auth'
 
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 
-export const UNAVAILABLE_MESSAGE =
-  'Sorry, there is a problem with the service. Try again later.'
-
 // A 401 means the officer's token has expired, so they sign in again. Other API
 // errors render on the page, keeping a 5xx; errors without a status are bugs.
 export function backendErrorResponse(err, request, h, { render, label }) {

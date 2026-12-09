@@ -3,9 +3,9 @@
 {% block content %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
-    <h1 class="govuk-heading-l">Thank you for your feedback</h1>
-    <p class="govuk-body">Your feedback helps us improve this service.</p>
-    <p class="govuk-body"><a class="govuk-link" href="/">Return to the service start page</a></p>
+    <h1 class="govuk-heading-l">{{ t("feedback.heading") }}</h1>
+    <p class="govuk-body">{{ t("feedback.text") }}</p>
+    <p class="govuk-body"><a class="govuk-link" href="{{ langUrl('/') }}">{{ t("feedback.returnLink") }}</a></p>
   </div>
 </div>
 {% endblock %}

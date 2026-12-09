@@ -11,40 +11,40 @@
       <div class="js-cookies-page-success" {% if not saved %}hidden{% endif %}>
         {{ govukNotificationBanner({
           type: "success",
-          titleText: "Success",
-          text: "You’ve set your cookie preferences."
+          titleText: t("cookies.success.title"),
+          text: t("cookies.success.text")
         }) }}
       </div>
 
-      <h1 class="govuk-heading-xl">Cookies</h1>
-      <p class="govuk-body">Cookies are small files saved on your phone, tablet or computer when you visit a website.</p>
-      <p class="govuk-body">We use cookies to make this service work and to measure how you use it.</p>
+      <h1 class="govuk-heading-xl">{{ t("cookies.heading") }}</h1>
+      <p class="govuk-body">{{ t("cookies.intro.whatCookiesAre") }}</p>
+      <p class="govuk-body">{{ t("cookies.intro.howWeUseThem") }}</p>
 
-      <h2 class="govuk-heading-l">Essential cookies</h2>
-      <p class="govuk-body">Essential cookies keep your information secure while you use this service. We do not need to ask permission to use them.</p>
+      <h2 class="govuk-heading-l">{{ t("cookies.essential.heading") }}</h2>
+      <p class="govuk-body">{{ t("cookies.essential.text") }}</p>
 
-      <h2 class="govuk-heading-l">Analytics cookies (optional)</h2>
-      <p class="govuk-body">With your permission, we use Google Analytics to collect information about how you use this service. This helps us to improve it.</p>
+      <h2 class="govuk-heading-l">{{ t("cookies.analytics.heading") }}</h2>
+      <p class="govuk-body">{{ t("cookies.analytics.text") }}</p>
 
-      <form class="js-cookies-page-form" method="post" action="/cookies" novalidate>
+      <form class="js-cookies-page-form" method="post" action="{{ langUrl('/cookies') }}" novalidate>
         <div class="js-cookies-page-form-fieldset" data-cookie-type="analytics">
           {{ govukRadios({
             name: "cookies[analytics]",
             fieldset: {
               legend: {
-                text: "Do you want to accept analytics cookies?",
+                text: t("cookies.analytics.question"),
                 classes: "govuk-fieldset__legend--m"
               }
             },
             items: [
-              { value: "yes", text: "Yes", checked: analyticsAccepted },
-              { value: "no", text: "No", checked: not analyticsAccepted }
+              { value: "yes", text: t("cookies.analytics.yes"), checked: analyticsAccepted },
+              { value: "no", text: t("cookies.analytics.no"), checked: not analyticsAccepted }
             ]
           }) }}
         </div>
 
         {{ govukButton({
-          text: "Save cookie settings",
+          text: t("cookies.save"),
           classes: "js-cookies-form-button"
         }) }}
       </form>

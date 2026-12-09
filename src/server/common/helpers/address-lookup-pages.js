@@ -8,6 +8,7 @@
 //                 until an address is chosen or entered by hand
 //   heading       the question both pages ask
 //   titles        { search, select, confirm, noResults } page titles
+//                 (heading, intro and titles are keys into the locale files)
 //   views         { search, select } view paths
 //   readAddress(formSession) / saveAddress(formSession, address)
 //                 where the chosen address lives in formSession
@@ -30,12 +31,13 @@ import { buildErrorSummary } from './build-error-summary.js'
 import { getSession } from './get-session.js'
 import { redirectToNextPage } from './journey-navigation.js'
 import { getNextPage } from './journey.js'
+import { getTranslator } from './i18n.js'
 import { formatPostcode } from './postcode.js'
 import { viewFailAction } from './view-fail-action.js'
 
 const BUILDING_MAX_LENGTH = 100
-const BUILDING_TOO_LONG_MESSAGE = 'Building name or number must be 100 characters or less'
-const SELECT_ADDRESS_MESSAGE = 'Select an address'
+const BUILDING_TOO_LONG_MESSAGE = 'components.addressLookup.errors.buildingTooLong'
+const SELECT_ADDRESS_MESSAGE = 'components.addressLookup.errors.selectAddress'
 
 const ADDRESS_FIELDS = [
   'addressLine1',
@@ -52,7 +54,8 @@ const withQuery = (page, request) => `${page}${request.url.search}`
 const isSameAddress = (address, other = {}) =>
   ADDRESS_FIELDS.every((field) => (address[field] ?? '') === (other[field] ?? ''))
 
-const addressesFound = (count) => `${count} ${count === 1 ? 'address' : 'addresses'} found`
+const addressesFound = (count, t) =>
+  t(count === 1 ? 'components.addressLookup.oneAddressFound' : 'components.addressLookup.addressesFound', { count })
 
 // The dropdown values are positions in this list, so the chosen address is
 // always looked up again rather than taken from the form.
@@ -106,6 +109,7 @@ export function addressSearchPage(lookup) {
 const redirectToSearch = (lookup, request, h) => h.redirect(withQuery(lookup.searchPage, request))
 
 function renderSelectPage(lookup, request, h, { addressSearch, addresses, selected, errorSummary }) {
+  const t = getTranslator(request)
   const searchPage = withQuery(lookup.searchPage, request)
   const titles = {
     0: lookup.titles.noResults,
@@ -120,15 +124,15 @@ function renderSelectPage(lookup, request, h, { addressSearch, addresses, select
     // The first option only says how many were found. Its empty value fails
     // validation, so it can't be submitted as an answer.
     addressItems: [
-      { value: '', text: addressesFound(addresses.length) },
+      { value: '', text: addressesFound(addresses.length, t) },
       ...addresses.map((address, index) => ({
         value: String(index),
-        text: addressLines(address).join(', '),
+        text: addressLines(address, t).join(', '),
         selected: String(index) === selected
       }))
     ],
     // With one address there's nothing to choose, so the page only asks to confirm it.
-    foundAddressLines: addresses.length === 1 ? addressLines(addresses[0]) : [],
+    foundAddressLines: addresses.length === 1 ? addressLines(addresses[0], t) : [],
     postcode: formatPostcode(addressSearch['addressPostcode']),
     building: addressSearch['addressBuilding'],
     searchPage,
@@ -152,7 +156,7 @@ function selectFailAction(lookup) {
     return renderSelectPage(lookup, request, h, {
       addressSearch,
       addresses,
-      errorSummary: buildErrorSummary(error)
+      errorSummary: buildErrorSummary(error, getTranslator(request))
     }).takeover()
   }
 }
@@ -216,7 +220,10 @@ export function addressSelectPage(lookup) {
           return renderSelectPage(lookup, request, h, {
             addressSearch,
             addresses,
-            errorSummary: buildErrorSummary([{ path: ['address'], message: SELECT_ADDRESS_MESSAGE }])
+            errorSummary: buildErrorSummary(
+              [{ path: ['address'], message: SELECT_ADDRESS_MESSAGE }],
+              getTranslator(request)
+            )
           })
         }
 

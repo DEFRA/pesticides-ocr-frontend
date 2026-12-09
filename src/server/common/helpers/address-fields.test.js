@@ -1,6 +1,7 @@
 import Joi from 'joi'
 
 import { addressFields, requiredText, ukPostcode } from './address-fields.js'
+import { english } from './i18n.js'
 
 describe('#addressFields', () => {
   const schema = Joi.object(addressFields({ addressLine1Message: 'Enter the first line' }))
@@ -16,7 +17,8 @@ describe('#addressFields', () => {
   const messagesFor = (payload) =>
     (schema.validate(payload, { abortEarly: false }).error?.details ?? []).map(({ path, message }) => [
       path.join('.'),
-      message
+      // Messages are keys into the locale files; english gives the text shown.
+      english(message)
     ])
 
   test('Should accept a full address, trimming the text', () => {
@@ -53,7 +55,7 @@ describe('#addressFields', () => {
   })
 
   test.each(['', 'france'])('Should ask for a country given the region %o', (addressRegion) => {
-    expect(schema.validate({ ...address, addressRegion }).error.message).toBe('Select a country')
+    expect(english(schema.validate({ ...address, addressRegion }).error.message)).toBe('Select a country')
   })
 })
 
@@ -68,7 +70,7 @@ describe('#ukPostcode', () => {
     ['not a postcode', 'Enter a real postcode'],
     ['AA3', 'Enter a real postcode']
   ])('Should reject %o with %o', (postcode, message) => {
-    expect(ukPostcode.validate(postcode).error.message).toBe(message)
+    expect(english(ukPostcode.validate(postcode).error.message)).toBe(message)
   })
 })
 

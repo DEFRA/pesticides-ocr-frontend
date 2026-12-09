@@ -1,9 +1,33 @@
+import nunjucks from 'nunjucks'
+
+import { english } from '#/server/common/helpers/i18n.js'
+import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { SEARCH_FIELD } from './options.js'
 
-export const pageHref = (search, page) =>
-  `/search?${new URLSearchParams({ [SEARCH_FIELD]: search, page })}`
+export const pageHref = (search, page, lang) =>
+  withLanguage(
+    `/search?${new URLSearchParams({ [SEARCH_FIELD]: search, page })}`,
+    lang
+  )
 
-export function buildPagination(search, { page, totalPages }) {
+const escape = (text) => String(nunjucks.lib.escape(text))
+
+// "Previous" or "Next", with "page" for screen readers (as GOV.UK's default).
+const arrowLink = (t, direction, href) => {
+  const label = escape(t('search.pagination.' + direction))
+  const hidden = escape(t('search.pagination.pageVisuallyHidden'))
+
+  return {
+    href,
+    html: `${label}<span class="govuk-visually-hidden"> ${hidden}</span>`
+  }
+}
+
+export function buildPagination(
+  search,
+  { page, totalPages },
+  { t = english, lang } = {}
+) {
   if (totalPages <= 1) {
     return null
   }
@@ -17,8 +41,9 @@ export function buildPagination(search, { page, totalPages }) {
 
   const pageItem = (number) => ({
     number,
-    href: pageHref(search, number),
-    current: number === page
+    href: pageHref(search, number, lang),
+    current: number === page,
+    visuallyHiddenText: t('search.pagination.pageNumber', { number })
   })
 
   const items = pageNumbers.flatMap((number, index) => {
@@ -33,10 +58,17 @@ export function buildPagination(search, { page, totalPages }) {
   })
 
   return {
+    landmarkLabel: t('search.pagination.landmark'),
     ...(page > 1 && {
-      previous: { href: pageHref(search, Math.min(page - 1, totalPages)) }
+      previous: arrowLink(
+        t,
+        'previous',
+        pageHref(search, Math.min(page - 1, totalPages), lang)
+      )
     }),
-    ...(page < totalPages && { next: { href: pageHref(search, page + 1) } }),
+    ...(page < totalPages && {
+      next: arrowLink(t, 'next', pageHref(search, page + 1, lang))
+    }),
     items
   }
 }

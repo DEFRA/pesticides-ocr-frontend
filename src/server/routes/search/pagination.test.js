@@ -18,12 +18,45 @@ describe('buildPagination', () => {
     })
 
     expect(pagination.items).toEqual([
-      { number: 1, href: '/search?search=green+acres&page=1', current: true },
-      { number: 2, href: '/search?search=green+acres&page=2', current: false }
+      {
+        number: 1,
+        href: '/search?search=green+acres&page=1',
+        current: true,
+        visuallyHiddenText: 'Page 1'
+      },
+      {
+        number: 2,
+        href: '/search?search=green+acres&page=2',
+        current: false,
+        visuallyHiddenText: 'Page 2'
+      }
     ])
     expect(pagination.next).toEqual({
-      href: '/search?search=green+acres&page=2'
+      href: '/search?search=green+acres&page=2',
+      html: 'Next<span class="govuk-visually-hidden"> page</span>'
     })
+  })
+
+  test("links and labels follow the page's language", () => {
+    const t = (key, params) => `cy:${key}${params ? `:${params.number}` : ''}`
+    const pagination = buildPagination(
+      'green acres',
+      { page: 2, totalPages: 3 },
+      { t, lang: 'cy' }
+    )
+
+    expect(pagination.items[0]).toEqual({
+      number: 1,
+      href: '/search/cy?search=green+acres&page=1',
+      current: false,
+      visuallyHiddenText: 'cy:search.pagination.pageNumber:1'
+    })
+    expect(pagination.landmarkLabel).toBe('cy:search.pagination.landmark')
+    expect(pagination.previous).toEqual({
+      href: '/search/cy?search=green+acres&page=1',
+      html: 'cy:search.pagination.previous<span class="govuk-visually-hidden"> cy:search.pagination.pageVisuallyHidden</span>'
+    })
+    expect(pagination.next.href).toBe('/search/cy?search=green+acres&page=3')
   })
 
   test('has no previous link on the first page, nor next on the last', () => {

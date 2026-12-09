@@ -9,7 +9,7 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
 
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
     <form method="post" action="{{ formAction }}" novalidate>
 
@@ -18,13 +18,13 @@
         values: values["memberSchemes"] | asList if values,
         fieldset: {
           legend: {
-            text: "Are you a member of any assurance schemes? (optional)",
+            text: t("usingPpps.memberSchemes.heading"),
             isPageHeading: true,
             classes: "govuk-fieldset__legend--l govuk-!-margin-bottom-6"
           }
         },
         hint: {
-          text: "Select all that apply.",
+          text: t("usingPpps.memberSchemes.hint"),
           classes: "govuk-!-margin-bottom-6"
         },
         errorMessage: errors["memberSchemes"] if errors["memberSchemes"],
@@ -37,17 +37,17 @@
         value: values["memberSchemesOther"] if values,
         id: "memberSchemesOther",
         label: {
-          text: "Other",
+          text: t("usingPpps.memberSchemes.otherLabel"),
           classes: "govuk-!-margin-bottom-3"
         },
         hint: {
-          text: "Enter the names of any assurance schemes not listed."
+          text: t("usingPpps.memberSchemes.otherHint")
         },
         errorMessage: errors["memberSchemesOther"] if errors["memberSchemesOther"]
       }) }}
 
       {{ govukButton({
-        text: "Continue",
+        text: t("common.continue"),
         type: "submit"
       }) }}
 

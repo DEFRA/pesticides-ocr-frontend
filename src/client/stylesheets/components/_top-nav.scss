@@ -1,0 +1,17 @@
+@use "govuk-frontend" as *;
+
+// Back link on the left, language navigation on the right (as aqie-front-end).
+.app-top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.app-top-nav__language {
+  margin-left: auto;
+  padding-top: govuk-spacing(3);
+
+  .govuk-language-navigation {
+    margin-bottom: govuk-spacing(3);
+  }
+}

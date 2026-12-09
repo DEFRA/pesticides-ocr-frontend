@@ -1,30 +1,31 @@
+// `text` and `hint.text` hold keys into the locale files (see common/helpers/i18n.js).
 export const memberSchemesItems = [
   {
     value: 'red-tractor',
-    text: 'Red Tractor',
+    text: 'usingPpps.memberSchemes.items.redTractor',
     hint: {
-      text: 'This includes Red Tractor Assurance for crops, fresh produce, sugar beet or salads.'
+      text: 'usingPpps.memberSchemes.itemHints.redTractor'
     }
   },
   {
     value: 'leaf',
-    text: 'LEAF Marque',
+    text: 'usingPpps.memberSchemes.items.leaf',
     hint: {
-      text: 'Linking Environment And Farming certification.'
+      text: 'usingPpps.memberSchemes.itemHints.leaf'
     }
   },
   {
     value: 'soil-association-organic',
-    text: 'Soil Association Organic',
+    text: 'usingPpps.memberSchemes.items.soilAssociationOrganic',
     hint: {
-      text: 'This includes certified organic farming, growing or processing schemes.'
+      text: 'usingPpps.memberSchemes.itemHints.soilAssociationOrganic'
     }
   },
   {
     value: 'sqc',
-    text: 'Scottish Quality Crops (SQC)',
+    text: 'usingPpps.memberSchemes.items.sqc',
     hint: {
-      text: 'For businesses operating under Scottish quality crop assurance guidelines.'
+      text: 'usingPpps.memberSchemes.itemHints.sqc'
     }
   }
 ]

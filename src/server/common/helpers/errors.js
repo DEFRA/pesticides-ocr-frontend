@@ -1,17 +1,19 @@
 import { statusCodes } from '../constants/status-codes.js'
+import { getTranslator } from './i18n.js'
 
+// Keys into the locale files.
 function statusCodeMessage(statusCode) {
   switch (statusCode) {
     case statusCodes.notFound:
-      return 'Page not found'
+      return 'error.notFound'
     case statusCodes.forbidden:
-      return 'Forbidden'
+      return 'error.forbidden'
     case statusCodes.unauthorized:
-      return 'Unauthorized'
+      return 'error.unauthorized'
     case statusCodes.badRequest:
-      return 'Bad Request'
+      return 'error.badRequest'
     default:
-      return 'Something went wrong'
+      return 'error.somethingWentWrong'
   }
 }
 
@@ -60,7 +62,7 @@ export function catchAll(request, h) {
     Number.isInteger(thrown) &&
     thrown >= statusCodes.badRequest
   const statusCode = isRecoveredStatus ? thrown : boomStatus
-  const errorMessage = statusCodeMessage(statusCode)
+  const errorMessage = getTranslator(request)(statusCodeMessage(statusCode))
 
   if (statusCode >= statusCodes.internalServerError) {
     request.logger.error(response?.stack)

@@ -1,0 +1,24 @@
+{
+  "pageTitle": "Cookies",
+  "success": {
+    "title": "Success",
+    "text": "You’ve set your cookie preferences."
+  },
+  "heading": "Cookies",
+  "intro": {
+    "whatCookiesAre": "Cookies are small files saved on your phone, tablet or computer when you visit a website.",
+    "howWeUseThem": "We use cookies to make this service work and to measure how you use it."
+  },
+  "essential": {
+    "heading": "Essential cookies",
+    "text": "Essential cookies keep your information secure while you use this service. We do not need to ask permission to use them."
+  },
+  "analytics": {
+    "heading": "Analytics cookies (optional)",
+    "text": "With your permission, we use Google Analytics to collect information about how you use this service. This helps us to improve it.",
+    "question": "Do you want to accept analytics cookies?",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "save": "Save cookie settings"
+}

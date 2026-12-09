@@ -5,6 +5,7 @@ import {
   getUsingPPPsAnswers,
   setUsingPPPsAnswer
 } from '#/server/common/helpers/using-ppps-answers.js'
+import { getTranslator } from '#/server/common/helpers/i18n.js'
 import { storageLocationItemsFor } from './items.js'
 
 export const get = {
@@ -14,7 +15,7 @@ export const get = {
     const formSession = getSession(request, 'formSession')
 
     return h.view('using-ppps/storage-location/index', {
-      items: storageLocationItemsFor(formSession),
+      items: storageLocationItemsFor(formSession, getTranslator(request)),
       values: { storageLocation: getUsingPPPsAnswers(formSession)['storageLocation'] }
     })
   }

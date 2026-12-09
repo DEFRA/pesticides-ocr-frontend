@@ -9,7 +9,7 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
 
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
     <form method="post" action="{{ formAction }}" novalidate>
 
@@ -18,13 +18,13 @@
         values: values["amenitySubsectors"] | asList if values,
         fieldset: {
           legend: {
-            text: "What amenity sectors do you apply PPPs in?",
+            text: t("usingPpps.amenitySubsectors.heading"),
             isPageHeading: true,
             classes: "govuk-fieldset__legend--l"
           }
         },
         hint: {
-          text: "Select all that apply",
+          text: t("usingPpps.amenitySubsectors.hint"),
           classes: "govuk-!-margin-bottom-6"
         },
         errorMessage: errors["amenitySubsectors"] if errors["amenitySubsectors"],
@@ -37,17 +37,17 @@
         value: values["amenitySubsectorsOther"] if values,
         id: "amenitySubsectorsOther",
         label: {
-          text: "Other",
+          text: t("usingPpps.amenitySubsectors.otherLabel"),
           classes: "govuk-!-margin-bottom-3"
         },
         hint: {
-          text: "Describe your main type of work in a few words"
+          text: t("usingPpps.amenitySubsectors.otherHint")
         },
         errorMessage: errors["amenitySubsectorsOther"] if errors["amenitySubsectorsOther"]
       }) }}
 
       {{ govukButton({
-        text: "Continue",
+        text: t("common.continue"),
         type: "submit"
       }) }}
 

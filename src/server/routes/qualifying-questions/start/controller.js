@@ -6,6 +6,7 @@ import {
   recordOncePerSession
 } from '#/server/common/helpers/journey-beacon.js'
 import { buildErrorSummary } from '#/server/common/helpers/build-error-summary.js'
+import { getTranslator, translateItems } from '#/server/common/helpers/i18n.js'
 import { availableStartItems, UPDATE_REGISTRATION } from './items.js'
 import { selectWhatToDo } from './options.js'
 
@@ -26,7 +27,7 @@ export const get = {
 
     return h.view('qualifying-questions/start/index', {
       values: { registrationChoice: request.yar.get(REGISTRATION_CHOICE_KEY) },
-      items: availableStartItems(request),
+      items: translateItems(availableStartItems(request), getTranslator(request)),
       analyticsEvent: started ? analyticsEvents.journeyStart : undefined
     })
   }
@@ -40,9 +41,11 @@ export const post = {
 
     // A forged update choice while updating is off is treated as no valid choice.
     if (!availableStartItems(request).some((item) => item.value === registrationChoice)) {
+      const t = getTranslator(request)
+
       return h.view('qualifying-questions/start/index', {
-        ...buildErrorSummary([{ path: ['registrationChoice'], message: selectWhatToDo }]),
-        items: availableStartItems(request),
+        ...buildErrorSummary([{ path: ['registrationChoice'], message: selectWhatToDo }], t),
+        items: translateItems(availableStartItems(request), t),
         values: request.payload
       })
     }

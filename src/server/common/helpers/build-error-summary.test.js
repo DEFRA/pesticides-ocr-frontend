@@ -17,8 +17,8 @@ describe('#buildErrorSummary', () => {
     const result = buildErrorSummary(error)
 
     expect(result.errors).toEqual({
-      name: { text: 'Enter your name' },
-      'address.postcode': { text: 'Enter a postcode' }
+      name: { text: 'Enter your name', visuallyHiddenText: 'Error' },
+      'address.postcode': { text: 'Enter a postcode', visuallyHiddenText: 'Error' }
     })
     expect(result.errorList).toEqual([
       { text: 'Enter your name', href: '#name' },
@@ -31,7 +31,7 @@ describe('#buildErrorSummary', () => {
 
     const result = buildErrorSummary(error)
 
-    expect(result.errors).toEqual({ field: { text: 'Required' } })
+    expect(result.errors).toEqual({ field: { text: 'Required', visuallyHiddenText: 'Error' } })
     expect(result.errorList).toEqual([{ text: 'Required', href: '#field' }])
   })
 
@@ -45,7 +45,7 @@ describe('#buildErrorSummary', () => {
 
     const result = buildErrorSummary(error)
 
-    expect(result.errors).toEqual({ field: { text: 'First message' } })
+    expect(result.errors).toEqual({ field: { text: 'First message', visuallyHiddenText: 'Error' } })
     expect(result.errorList).toEqual([{ text: 'First message', href: '#field' }])
   })
 })
