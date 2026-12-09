@@ -180,6 +180,18 @@ describe('#pppSectorsController', () => {
       expect(result).toEqual(expect.stringContaining('Please use 100 characters or fewer'))
     })
 
+    test.each(['agriculture', 'AGRICULTURE'])(
+      'Should show an error when Other is a sector from the list, %s',
+      async (other) => {
+        const { statusCode, result } = await postSectors({ professionalSectorsOther: other })
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(load(result)('.govuk-error-summary').text()).toContain(
+          "Describe work that isn't in the list above"
+        )
+      }
+    )
+
     test('Should accept Other at exactly 100 characters', async () => {
       const { statusCode, headers } = await postSectors({
         professionalSectorsOther: 'x'.repeat(100)

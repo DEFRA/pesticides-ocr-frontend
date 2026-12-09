@@ -9,6 +9,7 @@ export const app = {
 
 const selectSchemeOrOther =
   'Select a member scheme or describe your main type of work'
+const otherIsAScheme = "Describe work that isn't in the list above"
 
 export const validate = {
   payload: Joi.object({
@@ -25,8 +26,11 @@ export const validate = {
       .trim()
       .max(100)
       .empty('')
+      .invalid(...memberSchemesValues)
+      .insensitive()
       .messages({
-        'string.max': 'Please use 100 characters or fewer'
+        'string.max': 'Please use 100 characters or fewer',
+        'any.invalid': otherIsAScheme
       })
   }),
   failAction: viewFailAction('using-ppps/member-schemes/index')

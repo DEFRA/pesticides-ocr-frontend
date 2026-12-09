@@ -166,6 +166,18 @@ describe('#memberSchemesController', () => {
         expect.stringContaining('Please use 100 characters or fewer')
       )
     })
+
+    test.each(['leaf', 'LEAF'])(
+      'Should show an error when Other is a scheme from the list, %s',
+      async (other) => {
+        const { statusCode, result } = await postSchemes({ memberSchemesOther: other })
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(load(result)('.govuk-error-summary').text()).toContain(
+          "Describe work that isn't in the list above"
+        )
+      }
+    )
   })
 
   describe('Pre-populating from the session', () => {

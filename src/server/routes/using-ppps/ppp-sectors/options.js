@@ -4,6 +4,7 @@ import { pppSectorsItems, pppSectorsValues } from './items.js'
 
 const selectSectorOrOther = 'Select a sector or describe your main type of work'
 const otherTooLong = 'Please use 100 characters or fewer'
+const otherIsASector = "Describe work that isn't in the list above"
 
 export const app = {
   pageTitle: 'Which sector are your PPP activities in?',
@@ -27,9 +28,16 @@ export const validate = {
         'array.min': selectSectorOrOther,
         'array.base': selectSectorOrOther
       }),
-    professionalSectorsOther: Joi.string().trim().max(100).empty('').messages({
-      'string.max': otherTooLong
-    })
+    professionalSectorsOther: Joi.string()
+      .trim()
+      .max(100)
+      .empty('')
+      .invalid(...pppSectorsValues)
+      .insensitive()
+      .messages({
+        'string.max': otherTooLong,
+        'any.invalid': otherIsASector
+      })
   }),
   failAction: viewFailAction('using-ppps/ppp-sectors/index')
 }
