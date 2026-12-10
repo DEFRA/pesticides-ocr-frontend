@@ -10,22 +10,20 @@ const GO_BACK = 'Go back to the browser where you started to continue.'
 // page, so nothing here changes the no-JS/D5 behaviour.
 const continueJourney = { text: 'Continue', action: CHECK_YOUR_EMAIL_PAGE, auto: true }
 
-// Only the browser that started the journey can send another link to it.
-const newLink = (canRequestLink) =>
-  canRequestLink
-    ? { action: { text: 'Request a new verification link', action: RESEND_PATH } }
-    : { paragraphs: ['Go back to the browser where you started to request a new link.'] }
-
 const confirmed = (heading, paragraph) => ({ continueHere }) => ({
   heading,
   paragraphs: [paragraph, ...(continueHere ? [] : [GO_BACK])],
   ...(continueHere && { action: continueJourney })
 })
 
-const unusable = (heading, paragraph) => ({ canRequestLink }) => {
-  const { paragraphs = [], action } = newLink(canRequestLink)
-  return { heading, paragraphs: [paragraph, ...paragraphs], action }
-}
+// Always offer a new link (Figma). Only the browser that started the journey
+// holds the email, so anywhere else the resend sends the applicant back to the
+// start of the journey instead.
+const unusable = (heading, paragraph) => () => ({
+  heading,
+  paragraphs: [paragraph],
+  action: { text: 'Request a new verification link', action: RESEND_PATH }
+})
 
 const superseded = () => ({
   heading: 'This link has been replaced by a newer one',

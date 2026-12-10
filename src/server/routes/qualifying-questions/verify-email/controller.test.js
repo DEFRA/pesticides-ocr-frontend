@@ -275,11 +275,10 @@ describe('#verifyEmailController', () => {
     test('Should send the applicant back to their first browser for a new link', async () => {
       const cookie = await openLink(await otherBrowser())
 
-      const { heading, text, forms } = pageOf(await confirm(cookie, linkRejected('TOKEN_EXPIRED')))
+      const { heading, forms } = pageOf(await confirm(cookie, linkRejected('TOKEN_EXPIRED')))
 
       expect(heading).toBe('The verification link has expired')
-      expect(text).toEqual(expect.stringContaining('Go back to the browser where you started to request a new link.'))
-      expect(forms).toEqual([])
+      expect(forms).toEqual([{ action: '/check-your-email/resend', method: 'post', button: 'Request a new verification link' }])
     })
 
     test('Should say the link is not valid', async () => {
@@ -330,8 +329,7 @@ describe('#verifyEmailController', () => {
           'Your email could not be verified as the link has expired. Links work once and expire 15 minutes after being sent.'
         )
       )
-      expect(text).toEqual(expect.stringContaining('Go back to the browser where you started to request a new link.'))
-      expect(forms).toEqual([])
+      expect(forms).toEqual([{ action: '/check-your-email/resend', method: 'post', button: 'Request a new verification link' }])
     })
 
     test('Should offer a new link when the link was already used but this journey cannot continue', async () => {
