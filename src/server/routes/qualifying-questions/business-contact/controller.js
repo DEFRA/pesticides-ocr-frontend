@@ -1,6 +1,7 @@
 import { getSession } from '#/server/common/helpers/get-session.js'
+import { FEATURE_FLAGS } from '#/server/common/constants/feature-flags.js'
 import { redirectToNextPage } from '#/server/common/helpers/journey-navigation.js'
-import { getNextPage } from '#/server/common/helpers/journey.js'
+import { CHECK_ANSWERS_PAGE, getNextPage } from '#/server/common/helpers/journey.js'
 import { buildErrorSummary } from '#/server/common/helpers/build-error-summary.js'
 import { requestEmailVerification } from '#/server/common/helpers/email-verification-client.js'
 import {
@@ -41,6 +42,10 @@ export const post = {
 
     formSession['primaryContact'] = payload
     request.yar.set('formSession', formSession)
+
+    if (!request.featureFlags.isEnabled(FEATURE_FLAGS.EMAIL_VERIFICATION)) {
+      return h.redirect(request.query?.change === 'true' ? CHECK_ANSWERS_PAGE : '/business-name')
+    }
 
     if (!isVerificationFor(request, payload.contactEmail)) {
       clearEmailVerification(request)

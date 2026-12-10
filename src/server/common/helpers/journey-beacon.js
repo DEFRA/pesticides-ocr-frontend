@@ -12,6 +12,7 @@
 import { randomUUID, createHmac } from 'node:crypto'
 
 import { config } from '#/config/config.js'
+import { FEATURE_FLAGS } from '#/server/common/constants/feature-flags.js'
 
 const BEACON_TIMEOUT_MS = 2000
 export const TOKEN_HEADER = 'x-journey-token'
@@ -78,11 +79,22 @@ async function fireBeacon(request, path) {
   }
 }
 
+// The backend 404s these when journeyMetricsEvents is off, so don't send them.
+function journeyMetricsEventsEnabled(request) {
+  return request?.featureFlags?.isEnabled(FEATURE_FLAGS.JOURNEY_METRICS_EVENTS) !== false
+}
+
 export function recordJourneyStart(request) {
+  if (!journeyMetricsEventsEnabled(request)) {
+    return Promise.resolve()
+  }
   return fireBeacon(request, '/metrics/journey-starts')
 }
 
 export function recordJourneyNotEligible(request) {
+  if (!journeyMetricsEventsEnabled(request)) {
+    return Promise.resolve()
+  }
   return fireBeacon(request, '/metrics/journey-not-eligible')
 }
 

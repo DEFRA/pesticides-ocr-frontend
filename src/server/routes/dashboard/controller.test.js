@@ -37,4 +37,11 @@ describe('#dashboardController (protected)', () => {
     expect(result).toEqual(expect.stringContaining('OCR Register dashboard'))
     expect(result).toEqual(expect.stringContaining('href="/dashboard/metrics"'))
   })
+
+  test('sign-in lands on the dashboard when it is on', async () => {
+    const { statusCode, headers } = await server.inject('/auth/landing')
+
+    expect(statusCode).toBe(statusCodes.redirect)
+    expect(headers.location).toBe('/dashboard')
+  })
 })

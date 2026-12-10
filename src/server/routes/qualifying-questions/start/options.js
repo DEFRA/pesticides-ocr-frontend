@@ -1,8 +1,8 @@
 import Joi from 'joi'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
-import { startItems, startValues } from './items.js'
+import { availableStartItems, startItems, startValues } from './items.js'
 
-const selectWhatToDo = 'Select what you would like to do'
+export const selectWhatToDo = 'Select what you would like to do'
 
 export const app = {
   pageTitle: 'What Would You Like To Do',
@@ -23,5 +23,7 @@ export const validate = {
         'string.empty': selectWhatToDo
       })
   }),
-  failAction: viewFailAction('qualifying-questions/start/index')
+  failAction: viewFailAction('qualifying-questions/start/index', (request) => ({
+    items: availableStartItems(request)
+  }))
 }

@@ -43,7 +43,7 @@ export function getBackLink(request) {
   const formSession = hasSession(request) ? getSession(request, 'formSession') : {}
 
   if (typeof app.backLink === 'function') {
-    return app.backLink(formSession)
+    return app.backLink(formSession, request)
   }
 
   return app.backLink ?? getPreviousPage(request?.path, formSession)

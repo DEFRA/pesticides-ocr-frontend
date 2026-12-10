@@ -57,18 +57,23 @@
 
     <form method="post" action="{{ formAction }}" novalidate>
 
-      {{ govukRadios({
-        name: "addAnother",
-        value: values["addAnother"] if values,
-        fieldset: {
-          legend: {
-            text: "Do you want to add another address?",
-            classes: "govuk-fieldset__legend--m"
-          }
-        },
-        errorMessage: errors["addAnother"] if errors["addAnother"],
-        items: items
-      }) }}
+      {% if canAddAnother %}
+        {{ govukRadios({
+          name: "addAnother",
+          value: values["addAnother"] if values,
+          fieldset: {
+            legend: {
+              text: "Do you want to add another address?",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          errorMessage: errors["addAnother"] if errors["addAnother"],
+          items: items
+        }) }}
+      {% else %}
+        <p class="govuk-body">You have added the maximum of {{ maxAddresses }} storage addresses.</p>
+        <input type="hidden" name="addAnother" value="no">
+      {% endif %}
 
       {{ govukButton({
         text: "Continue",
