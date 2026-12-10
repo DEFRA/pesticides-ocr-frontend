@@ -79,9 +79,10 @@ export const post = {
     // which the applicant can't fix, so it is a server error.
     if (response.status === statusCodes.unauthorized) {
       const { code } = await errorBody(response)
+      const codeSuffix = code ? ` ${code}` : ''
       throw backendError(
         statusCodes.badGateway,
-        `OCR backend registration returned ${response.status}${code ? ` ${code}` : ''}`
+        `OCR backend registration returned ${response.status}${codeSuffix}`
       )
     }
 

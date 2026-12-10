@@ -3,15 +3,15 @@ import {
   CHECK_ANSWERS_PAGE,
   CHECK_YOUR_EMAIL_PAGE,
   JOURNEY,
-  OWN_STORAGE_ADDRESS_PAGE,
-  VERIFY_EMAIL_PAGE
+  OWN_STORAGE_ADDRESS_PAGE
 } from './journey.js'
 
 // Kept out of formSession, which is what gets posted to /register.
 const SESSION_KEY = 'emailVerification'
 
 export const EMAIL_PAGE = '/business-contact'
-export { CHECK_YOUR_EMAIL_PAGE, VERIFY_EMAIL_PAGE }
+export { VERIFY_EMAIL_PAGE } from './journey.js'
+export { CHECK_YOUR_EMAIL_PAGE }
 
 // Set when /register says the address is no longer verified, so the email
 // page can say why the applicant is back there.
@@ -62,17 +62,28 @@ export function hasUnexpiredLink(request) {
 
 const plural = (count, unit) => `${count} ${unit}${count === 1 ? '' : 's'}`
 
+const validationError = () => 'Enter an email address in the correct format, like name@example.com'
+
+const resendCooldown = (seconds) =>
+  seconds > 0
+    ? `Wait ${plural(seconds, 'second')} before requesting another email`
+    : 'Wait a minute before requesting another email'
+
+const rateLimited = (seconds) => {
+  if (!(seconds > 0)) {
+    return 'You have requested too many emails. Try again later.'
+  }
+  const minutes = plural(Math.ceil(seconds / SECONDS_PER_MINUTE), 'minute')
+  return `You have requested too many emails. Try again in ${minutes}.`
+}
+
+const emailSendFailed = () => 'We could not send the email. Check the address is correct and try again.'
+
 const ERROR_MESSAGES = {
-  VALIDATION_ERROR: () => 'Enter an email address in the correct format, like name@example.com',
-  RESEND_COOLDOWN: (seconds) =>
-    seconds > 0
-      ? `Wait ${plural(seconds, 'second')} before requesting another email`
-      : 'Wait a minute before requesting another email',
-  RATE_LIMITED: (seconds) =>
-    seconds > 0
-      ? `You have requested too many emails. Try again in ${plural(Math.ceil(seconds / SECONDS_PER_MINUTE), 'minute')}.`
-      : 'You have requested too many emails. Try again later.',
-  EMAIL_SEND_FAILED: () => 'We could not send the email. Check the address is correct and try again.'
+  VALIDATION_ERROR: validationError,
+  RESEND_COOLDOWN: resendCooldown,
+  RATE_LIMITED: rateLimited,
+  EMAIL_SEND_FAILED: emailSendFailed
 }
 
 export const verificationErrorMessage = ({ code, retryAfterSeconds }) =>

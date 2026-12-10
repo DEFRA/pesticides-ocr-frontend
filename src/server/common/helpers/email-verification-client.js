@@ -41,10 +41,8 @@ function unexpectedResponse(response, code, context) {
     response.status === statusCodes.serviceUnavailable
       ? statusCodes.serviceUnavailable
       : statusCodes.badGateway
-  return backendError(
-    statusCode,
-    `OCR backend ${context} returned ${response.status}${code ? ` ${code}` : ''}`
-  )
+  const codeSuffix = code ? ` ${code}` : ''
+  return backendError(statusCode, `OCR backend ${context} returned ${response.status}${codeSuffix}`)
 }
 
 async function callBackend(request, path, options = {}, { journeyTokenOptional = false } = {}) {
@@ -149,11 +147,14 @@ export async function verifyEmailToken(request, token) {
   )
 
   if (response.status === statusCodes.ok) {
-    const { outcome, sameJourney } = await parseJson(response, context)
-    if (outcome !== 'VERIFIED') {
-      throw backendError(statusCodes.badGateway, `OCR backend ${context} returned an unknown outcome: ${outcome}`)
+    const body = await parseJson(response, context)
+    if (body.outcome !== 'VERIFIED') {
+      throw backendError(
+        statusCodes.badGateway,
+        `OCR backend ${context} returned an unknown outcome: ${body.outcome}`
+      )
     }
-    return { sameJourney: sameJourney === true }
+    return { sameJourney: body.sameJourney === true }
   }
 
   const { code, sameJourney } = await errorBody(response)

@@ -27,6 +27,11 @@ const unusable = (heading, paragraph) => ({ canRequestLink }) => {
   return { heading, paragraphs: [paragraph, ...paragraphs], action }
 }
 
+const superseded = () => ({
+  heading: 'This link has been replaced by a newer one',
+  paragraphs: ['Use the link in the most recent email we sent you.']
+})
+
 const OUTCOMES = {
   VERIFIED: confirmed('Email address confirmed', 'Your email address has been confirmed.'),
   TOKEN_ALREADY_USED: confirmed(
@@ -38,10 +43,7 @@ const OUTCOMES = {
     'This link is not valid',
     'Check you used the full link from the most recent email, or request a new one.'
   ),
-  TOKEN_SUPERSEDED: () => ({
-    heading: 'This link has been replaced by a newer one',
-    paragraphs: ['Use the link in the most recent email we sent you.']
-  })
+  TOKEN_SUPERSEDED: superseded
 }
 
 export const INVALID_LINK = { code: 'TOKEN_INVALID' }
