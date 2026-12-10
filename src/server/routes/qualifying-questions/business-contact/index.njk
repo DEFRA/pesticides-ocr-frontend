@@ -3,6 +3,7 @@
 {% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 
 {% block content %}
 
@@ -10,6 +11,8 @@
   <div class="govuk-grid-column-full">
 
     {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+
+    {% if emailNotVerifiedMessage %}{{ govukNotificationBanner({ text: emailNotVerifiedMessage }) }}{% endif %}
 
     <h1 class="govuk-heading-l">Who should we contact about your PPP activities?</h1>
 

@@ -17,6 +17,10 @@ import {
   OWN_STORAGE_ADDRESS_SELECT_PAGE
 } from '#/server/common/helpers/journey.js'
 import { SELLING, USING } from '#/server/routes/qualifying-questions/business-activities/items.js'
+import { mockEmailVerification, useJourneyTokenSecret } from '#/test-helpers/email-verification-helpers.js'
+
+// The journey confirms the email address with the backend, which these tests don't call.
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
 describe('#checkAnswersController', () => {
   let server
@@ -28,6 +32,13 @@ describe('#checkAnswersController', () => {
 
   afterAll(async () => {
     await server.stop({ timeout: 0 })
+  })
+
+  // /register fails closed without a journey token.
+  useJourneyTokenSecret()
+
+  beforeEach(() => {
+    mockEmailVerification()
   })
 
   const loadAnswers = (cookie) =>
@@ -61,8 +72,11 @@ describe('#checkAnswersController', () => {
     const cookie = await getSessionCookie(server, '/business-contact')
     const answer = answerAs(cookie)
 
+    const contact = await answer('/business-contact', sellerContact)
+    await answer('/check-your-email')
+
     const responses = [
-      await answer('/business-contact', sellerContact),
+      contact,
       await answer('/business-name', { businessName: 'Pesticides Ltd' }),
       await answer('/business-address/manual', MANUAL_BUSINESS_ADDRESS),
       await answer('/business-activities', { businessActivities: [SELLING] })
@@ -561,7 +575,10 @@ describe('#checkAnswersController', () => {
 
       expect(url).toBe(`${backendUrl}/register`)
       expect(options.method).toBe('POST')
-      expect(options.headers).toEqual({ 'Content-Type': 'application/json' })
+      expect(options.headers).toEqual({
+        'Content-Type': 'application/json',
+        'x-journey-token': expect.stringMatching(/^[\w-]+\.[0-9a-f]{64}$/)
+      })
       expect(JSON.parse(options.body)).toEqual(
         expect.objectContaining({
           businessActivities: ['selling'],
@@ -626,11 +643,73 @@ describe('#checkAnswersController', () => {
       expect(confirmation.statusCode).toBe(statusCodes.badData)
     })
 
+    describe('When the backend refuses the registration', () => {
+      const refusal = (status, code) => ({
+        status,
+        statusText: 'Refused',
+        json: async () => (code ? { code } : {})
+      })
+
+      test('Should send the applicant back to confirm the email address again when it is not verified', async () => {
+        stubBackend(refusal(statusCodes.forbidden, 'EMAIL_NOT_VERIFIED'))
+        const cookie = await completeJourney(server)
+
+        const { statusCode, headers } = await submit(cookie)
+
+        expect(statusCode).toBe(statusCodes.redirect)
+        expect(headers.location).toBe('/business-contact?change=true')
+      })
+
+      test('Should pass on any other 403 from the backend', async () => {
+        stubBackend(refusal(statusCodes.forbidden, 'SOMETHING_ELSE'))
+        const cookie = await completeJourney(server)
+
+        const { statusCode } = await submit(cookie)
+
+        expect(statusCode).toBe(statusCodes.forbidden)
+      })
+
+      test('Should show a server error when the backend rejects the journey token', async () => {
+        stubBackend(refusal(statusCodes.unauthorized, 'JOURNEY_TOKEN_INVALID'))
+        const cookie = await completeJourney(server)
+
+        const { statusCode } = await submit(cookie)
+
+        expect(statusCode).toBe(statusCodes.badGateway)
+      })
+
+      test('Should show a service unavailable error when the backend is not configured', async () => {
+        stubBackend(refusal(statusCodes.serviceUnavailable))
+        const cookie = await completeJourney(server)
+
+        const { statusCode } = await submit(cookie)
+
+        expect(statusCode).toBe(statusCodes.serviceUnavailable)
+      })
+
+      test('Should not call the backend without a journey token secret', async () => {
+        const fetchSpy = stubBackend(created())
+        const cookie = await completeJourney(server)
+        const secret = config.get('journeyToken.secret')
+        config.set('journeyToken.secret', '')
+
+        try {
+          const { statusCode } = await submit(cookie)
+
+          expect(statusCode).toBe(statusCodes.serviceUnavailable)
+          expect(registerCalls(fetchSpy)).toHaveLength(0)
+        } finally {
+          config.set('journeyToken.secret', secret)
+        }
+      })
+    })
+
     test('Should send the user to the first unanswered question instead of submitting', async () => {
       const fetchSpy = stubBackend(created())
       const cookie = await getSessionCookie(server, '/business-contact')
 
       await answerAs(cookie)('/business-contact', sellerContact)
+      await answerAs(cookie)('/check-your-email')
       const { statusCode, headers } = await submit(cookie)
 
       expect(statusCode).toBe(statusCodes.redirect)
@@ -903,7 +982,7 @@ describe('#checkAnswersController', () => {
 
       expect(backLinkOf(activities.result)).toBe('/business-address')
       expect(backLinkOf(address.result)).toBe('/business-name')
-      expect(backLinkOf(name.result)).toBe('/verify-email')
+      expect(backLinkOf(name.result)).toBe('/check-your-email')
       expect(backLinkOf(contact.result)).toBe('/start')
     })
 
@@ -930,7 +1009,7 @@ describe('#checkAnswersController', () => {
       const address = await visit('/business-address', cookie)
 
       expect(locations).toEqual([
-        '/verify-email',
+        '/check-your-email',
         '/business-address',
         '/business-activities',
         '/check-answers'

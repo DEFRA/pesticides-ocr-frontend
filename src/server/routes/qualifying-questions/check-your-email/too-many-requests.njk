@@ -1,0 +1,25 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    <h1 class="govuk-heading-l">You’ve requested too many verification links</h1>
+
+    <p class="govuk-body">
+      There have been too many requests for a verification link.
+      {% if waitMinutes %}You will need to wait {{ waitMinutes }} before requesting a new link.{% else %}You will need to wait before requesting a new link.{% endif %}
+    </p>
+
+    {% if retryTime %}
+      {{ govukInsetText({ text: "You can request a new link after " ~ retryTime }) }}
+    {% endif %}
+
+    {{ govukButton({ text: "Continue", href: continueHref }) }}
+
+  </div>
+</div>
+{% endblock %}

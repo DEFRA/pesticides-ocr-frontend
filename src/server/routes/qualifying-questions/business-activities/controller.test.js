@@ -8,11 +8,19 @@ import {
   MANUAL_BUSINESS_ADDRESS
 } from '#/test-helpers/journey-helpers.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { mockEmailVerification } from '#/test-helpers/email-verification-helpers.js'
 import { getSessionCookie, injectWithSession } from '#/test-helpers/session-helpers.js'
 import { SELLING, USING } from './items.js'
 
+// The journey confirms the email address with the backend, which these tests don't call.
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
+
 describe('#businessActivitiesController', () => {
   let server
+
+  beforeEach(() => {
+    mockEmailVerification()
+  })
 
   beforeAll(async () => {
     server = await createServer()
@@ -70,6 +78,7 @@ describe('#businessActivitiesController', () => {
         contactTelephone: '01234 567890',
         contactEmail: 'jo@example.com'
       })
+      await answer('/check-your-email')
       await answer('/business-name', { businessName: 'Pesticides Ltd' })
       await answer('/business-address/manual', MANUAL_BUSINESS_ADDRESS)
 

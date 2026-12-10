@@ -35,6 +35,8 @@ export async function completeJourney(server, cookie) {
     contactTelephone: '01234 567890',
     contactEmail: 'jo@example.com'
   })
+  // Needs the email verification client mocked (see email-verification-helpers.js).
+  await answer('/check-your-email')
   await answer('/business-name', { businessName: 'Pesticides Ltd' })
   await answer('/business-address/manual', MANUAL_BUSINESS_ADDRESS)
   await answer('/business-activities', { businessActivities: ['selling'] })
@@ -54,6 +56,8 @@ export async function answerUpToStoring(server, cookie) {
     contactTelephone: '01234 567890',
     contactEmail: 'jo@example.com'
   })
+  // Needs the email verification client mocked (see email-verification-helpers.js).
+  await answer('/check-your-email')
   await answer('/business-name', { businessName: 'Pesticides Ltd' })
   await answer('/business-address/manual', MANUAL_BUSINESS_ADDRESS)
   await answer('/business-activities', { businessActivities: [USING] })

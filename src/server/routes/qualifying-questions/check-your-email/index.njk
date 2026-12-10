@@ -1,0 +1,50 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+
+    {% if resent %}
+      {{ govukNotificationBanner({
+        type: "success",
+        text: "We have sent another email to " ~ email
+      }) }}
+    {% endif %}
+
+    <h1 class="govuk-heading-l">Check your email</h1>
+
+    <p class="govuk-body">We’ve sent an email to <strong>{{ email }}</strong> containing a verification link.</p>
+
+    {% if linkExpired %}
+      <p class="govuk-body">The link expires in 15 minutes.</p>
+    {% else %}
+      <p class="govuk-body">The link expires in {{ expiryMinutes }} minute{{ "s" if expiryMinutes != 1 }}.</p>
+    {% endif %}
+
+    {% set resendHtml %}
+      <p class="govuk-body">It can take a few minutes for the email to arrive.</p>
+      <p class="govuk-body">If you have not received the email after 10 minutes:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>check your spam or junk folder</li>
+        <li>check that the email address shown is correct</li>
+      </ul>
+      <form method="post" action="{{ resendAction }}" novalidate>
+        <p class="govuk-body">You can <button type="submit" class="govuk-link app-link-button" id="resend">request a new verification link</button>.</p>
+      </form>
+    {% endset %}
+
+    {{ govukDetails({
+      summaryText: "Not received an email?",
+      html: resendHtml,
+      open: linkExpired
+    }) }}
+
+  </div>
+</div>
+{% endblock %}

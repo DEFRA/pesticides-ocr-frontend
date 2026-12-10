@@ -15,7 +15,7 @@ import { config } from '#/config/config.js'
 import { FEATURE_FLAGS } from '#/server/common/constants/feature-flags.js'
 
 const BEACON_TIMEOUT_MS = 2000
-const TOKEN_HEADER = 'x-journey-token'
+export const TOKEN_HEADER = 'x-journey-token'
 
 // Get-or-create the signed per-session token (EQ-472). One nonce per session,
 // signed with the secret shared with the backend, reused for every beacon in the
@@ -26,7 +26,7 @@ const TOKEN_HEADER = 'x-journey-token'
 // WIRE-FORMAT CONTRACT: the `<nonce>.<hmac>` shape (sha256, hex digest, shared
 // JOURNEY_TOKEN_SECRET) must match the verifier in pesticides-ocr-backend
 // src/services/metrics/journey-token.js. Keep the two in sync.
-function sessionToken(request) {
+export function getJourneyToken(request) {
   const secret = config.get('journeyToken.secret')
   if (!secret) {
     return null
@@ -58,7 +58,7 @@ async function fireBeacon(request, path) {
     return
   }
 
-  const token = sessionToken(request)
+  const token = getJourneyToken(request)
 
   try {
     const response = await fetch(url, {
