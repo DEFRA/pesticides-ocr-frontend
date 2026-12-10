@@ -201,6 +201,12 @@ To line GA up with the journey metrics (EQ-533), three GTM events are pushed at 
 
 The server marks the page with the event (`data-event` on `#js-analytics-config`), and the browser pushes it only once analytics consent is given: on load if it already was, or as soon as the user accepts on that page. GA only sees sessions that had accepted cookies by the milestone page, and a milestone reached before consent isn't sent later, so GA's totals are lower than the journey metrics and its rates can differ. Compare like for like with a test user who accepts at the start. Run with `ANALYTICS_ENABLED=true` to see the events locally.
 
+#### Contract test: every journey route builds the agreed submission
+
+[`contract/register-examples/`](./contract/register-examples/README.md) holds example submissions that between them take every branch of the journey's routing in `src/server/common/helpers/journey.js` (selling only, using PPPs, a contractor, Other sector, sectors without sub-sectors, forestry, amenity, every sub-sector page, Other scheme, each way of storing, an address outside the UK). `src/server/routes/check-confirm/check-answers/register-contract.test.js` walks each route from `/business-contact` to check answers, answering only the pages the journey asks with the form a browser would send, and checks the submission sent to the backend's `POST /register` is the example's, exactly. A page the example has no answer for, or a different submission, fails the test.
+
+The backend has an identical copy and checks `POST /register` returns `201 Created` for each one. When the journey or the backend schema changes, update the examples in the same pull request, copy them to the other repo, and run `npm run contract:check` to compare with the other repo's `main` (or `npm run contract:check -- <branch>` for a branch there). See the folder's README.
+
 ### Production
 
 To mimic the application running in `production` mode locally run:
