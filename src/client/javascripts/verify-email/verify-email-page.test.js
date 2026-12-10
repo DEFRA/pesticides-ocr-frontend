@@ -150,7 +150,7 @@ describe('#initVerifyEmailPage', () => {
   })
 
   describe('When the next step is chained automatically', () => {
-    const chained = { heading: 'Email address confirmed', paragraphs: ['Done.'], action: { auto: true, action: '/check-your-email' } }
+    const chained = { heading: 'Your email address has been verified', paragraphs: ['Done.'], action: { auto: true, action: '/check-your-email' } }
 
     test('Should go straight to where the next step says', async () => {
       const dom = setupDom()
@@ -182,7 +182,7 @@ describe('#initVerifyEmailPage', () => {
 
       await dom.submit()
 
-      expect(dom.heading.textContent).toBe('Email address confirmed')
+      expect(dom.heading.textContent).toBe('Your email address has been verified')
     })
 
     test('Should fall back to the first outcome when the next step fails', async () => {
@@ -192,23 +192,23 @@ describe('#initVerifyEmailPage', () => {
 
       await dom.submit()
 
-      expect(dom.heading.textContent).toBe('Email address confirmed')
+      expect(dom.heading.textContent).toBe('Your email address has been verified')
     })
   })
 
   describe('When the outcome is shown on the page', () => {
     test('Should replace the heading, title and paragraphs and move focus', async () => {
       const dom = setupDom()
-      fetch.mockResolvedValueOnce(jsonResponse({ heading: 'This link has expired', paragraphs: ['Links work for 15 minutes.', 'Go back.'] }))
+      fetch.mockResolvedValueOnce(jsonResponse({ heading: 'The verification link has expired', paragraphs: ['Verification links expire 15 minutes after we send them and you can only use them once.', 'Go back.'] }))
       initVerifyEmailPage()
 
       await dom.submit()
 
-      expect(dom.heading.textContent).toBe('This link has expired')
-      expect(dom.documentStub.title).toBe('This link has expired | OCR Register')
+      expect(dom.heading.textContent).toBe('The verification link has expired')
+      expect(dom.documentStub.title).toBe('The verification link has expired | OCR Register')
       expect(dom.paragraph.removed).toBe(true)
       expect(dom.pageForm.removed).toBe(true)
-      expect(dom.created.map((el) => el.textContent)).toEqual(['Links work for 15 minutes.', 'Go back.'])
+      expect(dom.created.map((el) => el.textContent)).toEqual(['Verification links expire 15 minutes after we send them and you can only use them once.', 'Go back.'])
       expect(dom.created[0].className).toBe('govuk-body')
       expect(dom.heading.getAttribute('tabindex')).toBe('-1')
       expect(dom.heading.focused).toBe(true)
@@ -217,7 +217,7 @@ describe('#initVerifyEmailPage', () => {
     test('Should add a button for an action the applicant has to take', async () => {
       const dom = setupDom()
       fetch.mockResolvedValueOnce(
-        jsonResponse({ heading: 'This link has expired', paragraphs: [], action: { text: 'Send a new link', action: '/check-your-email/resend' } })
+        jsonResponse({ heading: 'The verification link has expired', paragraphs: [], action: { text: 'Request a new verification link', action: '/check-your-email/resend' } })
       )
       initVerifyEmailPage()
 
@@ -227,25 +227,25 @@ describe('#initVerifyEmailPage', () => {
       const button = dom.created.find((el) => el.tag === 'button')
       expect(form.method).toBe('post')
       expect(form.action).toBe('/check-your-email/resend')
-      expect(button.textContent).toBe('Send a new link')
+      expect(button.textContent).toBe('Request a new verification link')
       expect(button.className).toBe('govuk-button')
       expect(dom.main.children).toContain(form)
     })
 
     test('Should cope with a page that has no paragraphs', async () => {
       const dom = setupDom()
-      fetch.mockResolvedValueOnce(jsonResponse({ heading: 'This link has expired' }))
+      fetch.mockResolvedValueOnce(jsonResponse({ heading: 'The verification link has expired' }))
       initVerifyEmailPage()
 
       await dom.submit()
 
-      expect(dom.heading.textContent).toBe('This link has expired')
+      expect(dom.heading.textContent).toBe('The verification link has expired')
       expect(dom.created).toHaveLength(0)
     })
 
     test('Should reload when the heading is missing', async () => {
       const dom = setupDom({ withHeading: false })
-      fetch.mockResolvedValueOnce(jsonResponse({ heading: 'This link has expired' }))
+      fetch.mockResolvedValueOnce(jsonResponse({ heading: 'The verification link has expired' }))
       initVerifyEmailPage()
 
       await dom.submit()
@@ -255,7 +255,7 @@ describe('#initVerifyEmailPage', () => {
 
     test('Should reload when the content column is missing', async () => {
       const dom = setupDom({ withMain: false })
-      fetch.mockResolvedValueOnce(jsonResponse({ heading: 'This link has expired' }))
+      fetch.mockResolvedValueOnce(jsonResponse({ heading: 'The verification link has expired' }))
       initVerifyEmailPage()
 
       await dom.submit()

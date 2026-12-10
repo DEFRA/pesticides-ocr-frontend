@@ -77,6 +77,14 @@ const rateLimited = (seconds) => {
   return `You have requested too many emails. Try again in ${minutes}.`
 }
 
+// Time the applicant can ask for another link, e.g. "3:23pm" (UK time).
+export const retryTime = (retryAfterSeconds, now = Date.now()) =>
+  new Date(now + retryAfterSeconds * MS_PER_SECOND)
+    .toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Europe/London' })
+    .replace(' ', '')
+
+export const waitMinutes = (retryAfterSeconds) => plural(Math.ceil(retryAfterSeconds / SECONDS_PER_MINUTE), 'minute')
+
 const emailSendFailed = () => 'We could not send the email. Check the address is correct and try again.'
 
 const ERROR_MESSAGES = {

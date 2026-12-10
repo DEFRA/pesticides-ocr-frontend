@@ -16,12 +16,15 @@ import {
   isVerificationFor,
   markEmailVerified,
   minutesUntil,
+  retryTime,
+  waitMinutes,
   startEmailVerification,
   verificationErrorMessage
 } from '#/server/common/helpers/email-verification.js'
 
 const VIEW = 'qualifying-questions/check-your-email/index'
 export const RESEND_PATH = `${CHECK_YOUR_EMAIL_PAGE}/resend`
+const TOO_MANY_VIEW = 'qualifying-questions/check-your-email/too-many-requests'
 const RESENT_FLASH = 'emailVerificationResent'
 
 const LINK_NOT_USED = {
@@ -103,6 +106,15 @@ export const resend = {
 
     const email = contactEmail(request)
     const result = await requestEmailVerification(request, email)
+
+    if (result.error?.code === 'RATE_LIMITED') {
+      const seconds = result.error.retryAfterSeconds
+      return h.view(TOO_MANY_VIEW, {
+        pageTitle: 'You’ve requested too many verification links',
+        continueHref: withChangeMode(request, CHECK_YOUR_EMAIL_PAGE),
+        ...(seconds > 0 && { waitMinutes: waitMinutes(seconds), retryTime: retryTime(seconds) })
+      })
+    }
 
     if (result.error) {
       return render(request, h, { message: verificationErrorMessage(result.error) })

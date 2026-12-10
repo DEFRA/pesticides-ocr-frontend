@@ -257,7 +257,6 @@ describe('#checkYourEmailController', () => {
 
     test.each([
       [applicantError('RESEND_COOLDOWN', 42), 'Wait 42 seconds before requesting another email'],
-      [applicantError('RATE_LIMITED', 3600), 'You have requested too many emails. Try again in 60 minutes.'],
       [applicantError('EMAIL_SEND_FAILED'), 'We could not send the email. Check the address is correct and try again.']
     ])('Should show the error for %o on the page', async (error, message) => {
       const cookie = await enterEmail()
@@ -268,6 +267,34 @@ describe('#checkYourEmailController', () => {
       expect(statusCode).toBe(statusCodes.ok)
       expect(errorSummaryOf(result)).toBe(message)
       expect(load(result)('main form').first().attr('action')).toBe('/check-your-email/resend')
+    })
+
+    test('Should show the too many requests page with the time to try again', async () => {
+      const cookie = await enterEmail()
+      vi.mocked(requestEmailVerification).mockResolvedValueOnce(applicantError('RATE_LIMITED', 300))
+
+      const { result, statusCode } = await post(cookie, '/check-your-email/resend')
+      const $ = load(result)
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect($('h1').text().trim()).toBe('You’ve requested too many verification links')
+      expect($('main').text()).toEqual(
+        expect.stringContaining('You will need to wait 5 minutes before requesting a new link.')
+      )
+      expect($('.govuk-inset-text').text().trim()).toMatch(/^You can request a new link after \d{1,2}:\d{2}(am|pm)$/)
+      expect($('main a.govuk-button').text().trim()).toBe('Continue')
+      expect($('main a.govuk-button').attr('href')).toBe('/check-your-email')
+    })
+
+    test('Should show the too many requests page without a time when none is given', async () => {
+      const cookie = await enterEmail()
+      vi.mocked(requestEmailVerification).mockResolvedValueOnce(applicantError('RATE_LIMITED'))
+
+      const { result } = await post(cookie, '/check-your-email/resend')
+      const $ = load(result)
+
+      expect($('h1').text().trim()).toBe('You’ve requested too many verification links')
+      expect($('.govuk-inset-text')).toHaveLength(0)
     })
 
     test('Should show the error page when email verification is not configured', async () => {

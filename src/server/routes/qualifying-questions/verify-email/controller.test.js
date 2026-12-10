@@ -201,12 +201,12 @@ describe('#verifyEmailController', () => {
 
       expect(response.statusCode).toBe(statusCodes.ok)
       expect(response.result).toMatchObject({
-        heading: 'Email address confirmed',
+        heading: 'Your email address has been verified',
         action: { text: 'Continue', action: '/check-your-email' }
       })
       // The session-backed outcome is still recorded, so a plain reload
       // (non-JS fallback) shows the same result.
-      expect(pageOf(await visit(cookie)).heading).toBe('Email address confirmed')
+      expect(pageOf(await visit(cookie)).heading).toBe('Your email address has been verified')
     })
 
     test('Should return the current outcome as JSON when posting without a token', async () => {
@@ -233,9 +233,9 @@ describe('#verifyEmailController', () => {
       const next = await post(cookie, forms[0].action)
 
       expect(response.statusCode).toBe(statusCodes.ok)
-      expect(response.result).toEqual(expect.stringContaining('Email address confirmed |'))
-      expect(heading).toBe('Email address confirmed')
-      expect(text).toEqual(expect.stringContaining('Your email address has been confirmed.'))
+      expect(response.result).toEqual(expect.stringContaining('Your email address has been verified |'))
+      expect(heading).toBe('Your email address has been verified')
+      expect(text).toEqual(expect.stringContaining('You can now continue with your registration.'))
       expect(text).not.toEqual(expect.stringContaining('Go back to the browser'))
       expect(forms).toEqual([{ action: '/check-your-email', method: 'post', button: 'Continue' }])
       expect(next.headers.location).toBe('/business-name')
@@ -247,7 +247,7 @@ describe('#verifyEmailController', () => {
 
       const { heading, text, forms } = pageOf(await confirm(cookie, linkVerified({ sameJourney: false })))
 
-      expect(heading).toBe('Email address confirmed')
+      expect(heading).toBe('Your email address has been verified')
       expect(text).toEqual(expect.stringContaining('Go back to the browser where you started to continue.'))
       expect(forms).toEqual([])
     })
@@ -267,9 +267,9 @@ describe('#verifyEmailController', () => {
 
       const { heading, text, forms } = pageOf(await confirm(cookie, linkRejected('TOKEN_EXPIRED')))
 
-      expect(heading).toBe('This link has expired')
-      expect(text).toEqual(expect.stringContaining('Links work for 15 minutes.'))
-      expect(forms).toEqual([{ action: '/check-your-email/resend', method: 'post', button: 'Send a new link' }])
+      expect(heading).toBe('The verification link has expired')
+      expect(text).toEqual(expect.stringContaining('Verification links expire 15 minutes after we send them and you can only use them once.'))
+      expect(forms).toEqual([{ action: '/check-your-email/resend', method: 'post', button: 'Request a new verification link' }])
     })
 
     test('Should send the applicant back to their first browser for a new link', async () => {
@@ -277,7 +277,7 @@ describe('#verifyEmailController', () => {
 
       const { heading, text, forms } = pageOf(await confirm(cookie, linkRejected('TOKEN_EXPIRED')))
 
-      expect(heading).toBe('This link has expired')
+      expect(heading).toBe('The verification link has expired')
       expect(text).toEqual(expect.stringContaining('Go back to the browser where you started to request a new link.'))
       expect(forms).toEqual([])
     })
@@ -291,7 +291,7 @@ describe('#verifyEmailController', () => {
       expect(text).toEqual(
         expect.stringContaining('Check you used the full link from the most recent email, or request a new one.')
       )
-      expect(forms).toEqual([{ action: '/check-your-email/resend', method: 'post', button: 'Send a new link' }])
+      expect(forms).toEqual([{ action: '/check-your-email/resend', method: 'post', button: 'Request a new verification link' }])
     })
 
     test('Should point to the most recent email for a replaced link', async () => {
@@ -317,16 +317,32 @@ describe('#verifyEmailController', () => {
       expect((await visit(cookie, '/business-name')).statusCode).toBe(statusCodes.ok)
     })
 
-    test('Should send the applicant back to their first browser when the link was already used', async () => {
+    test('Should offer a new link when the link was already used in another browser', async () => {
       const cookie = await openLink(await otherBrowser())
 
       const { heading, text, forms } = pageOf(
         await confirm(cookie, linkRejected('TOKEN_ALREADY_USED', { sameJourney: false }))
       )
 
-      expect(heading).toBe('Email address already confirmed')
-      expect(text).toEqual(expect.stringContaining('Go back to the browser where you started to continue.'))
+      expect(heading).toBe('The verification link has already been used')
+      expect(text).toEqual(
+        expect.stringContaining(
+          'Your email could not be verified as the link has expired. Links work once and expire 15 minutes after being sent.'
+        )
+      )
+      expect(text).toEqual(expect.stringContaining('Go back to the browser where you started to request a new link.'))
       expect(forms).toEqual([])
+    })
+
+    test('Should offer a new link when the link was already used but this journey cannot continue', async () => {
+      const cookie = await openLink(await journeyBrowser())
+
+      const { heading, forms } = pageOf(await confirm(cookie, linkRejected('TOKEN_ALREADY_USED', { sameJourney: false })))
+
+      expect(heading).toBe('The verification link has already been used')
+      expect(forms).toEqual([
+        { action: '/check-your-email/resend', method: 'post', button: 'Request a new verification link' }
+      ])
     })
 
     test('Should keep showing the outcome on refresh without sending the token again', async () => {
@@ -335,7 +351,7 @@ describe('#verifyEmailController', () => {
 
       const { heading } = pageOf(await visit(cookie))
 
-      expect(heading).toBe('Email address confirmed')
+      expect(heading).toBe('Your email address has been verified')
       expect(verifyEmailToken).toHaveBeenCalledTimes(1)
     })
 

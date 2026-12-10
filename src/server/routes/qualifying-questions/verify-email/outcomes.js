@@ -13,7 +13,7 @@ const continueJourney = { text: 'Continue', action: CHECK_YOUR_EMAIL_PAGE, auto:
 // Only the browser that started the journey can send another link to it.
 const newLink = (canRequestLink) =>
   canRequestLink
-    ? { action: { text: 'Send a new link', action: RESEND_PATH } }
+    ? { action: { text: 'Request a new verification link', action: RESEND_PATH } }
     : { paragraphs: ['Go back to the browser where you started to request a new link.'] }
 
 const confirmed = (heading, paragraph) => ({ continueHere }) => ({
@@ -32,13 +32,22 @@ const superseded = () => ({
   paragraphs: ['Use the link in the most recent email we sent you.']
 })
 
+// Already used and nothing to continue with: the Figma "already been used" page.
+const alreadyConfirmed = confirmed('Email address already confirmed', 'This email address has already been confirmed.')
+const alreadyBeenUsed = unusable(
+  'The verification link has already been used',
+  'Your email could not be verified as the link has expired. Links work once and expire 15 minutes after being sent.'
+)
+
+const alreadyUsed = (browser) => (browser.continueHere ? alreadyConfirmed(browser) : alreadyBeenUsed(browser))
+
 const OUTCOMES = {
-  VERIFIED: confirmed('Email address confirmed', 'Your email address has been confirmed.'),
-  TOKEN_ALREADY_USED: confirmed(
-    'Email address already confirmed',
-    'This email address has already been confirmed.'
+  VERIFIED: confirmed('Your email address has been verified', 'You can now continue with your registration.'),
+  TOKEN_ALREADY_USED: alreadyUsed,
+  TOKEN_EXPIRED: unusable(
+    'The verification link has expired',
+    'Verification links expire 15 minutes after we send them and you can only use them once.'
   ),
-  TOKEN_EXPIRED: unusable('This link has expired', 'Links work for 15 minutes.'),
   TOKEN_INVALID: unusable(
     'This link is not valid',
     'Check you used the full link from the most recent email, or request a new one.'
