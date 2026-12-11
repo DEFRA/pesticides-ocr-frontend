@@ -5,17 +5,17 @@ import { LANGUAGES } from './i18n.js'
 // and /en or /cy for the home page. These paths are not pages, so they keep
 // their URLs: the platform health check, static files and the sign-in plugin's
 // pages (its OIDC callback URL is registered with Entra).
-const EXEMPT_PATHS = ['/health', '/favicon.ico']
+const EXEMPT_PATHS = new Set(['/health', '/favicon.ico'])
 const EXEMPT_PREFIXES = ['/public/', `${config.get('assetPath')}/`, '/auth/']
 
 export const isLanguageExempt = (path) =>
-  EXEMPT_PATHS.includes(path) || EXEMPT_PREFIXES.some((prefix) => path.startsWith(prefix))
+  EXEMPT_PATHS.has(path) || EXEMPT_PREFIXES.some((prefix) => path.startsWith(prefix))
 
 // { path, lang } with the language taken off the end, or lang undefined if there isn't one.
 export function splitLanguage(path) {
   const lang = LANGUAGES.find((code) => path.endsWith(`/${code}`))
 
-  return lang ? { path: path.slice(0, -lang.length - 1) || '/', lang } : { path, lang: undefined }
+  return lang ? { path: path.slice(0, -lang.length - 1) || '/', lang } : { path }
 }
 
 const isLocalPath = (url) => typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')

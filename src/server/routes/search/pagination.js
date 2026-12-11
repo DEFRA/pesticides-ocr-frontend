@@ -10,12 +10,12 @@ export const pageHref = (search, page, lang) =>
     lang
   )
 
-const escape = (text) => String(nunjucks.lib.escape(text))
+const escapeHtml = (text) => String(nunjucks.lib.escape(text))
 
 // "Previous" or "Next", with "page" for screen readers (as GOV.UK's default).
 const arrowLink = (t, direction, href) => {
-  const label = escape(t('search.pagination.' + direction))
-  const hidden = escape(t('search.pagination.pageVisuallyHidden'))
+  const label = escapeHtml(t('search.pagination.' + direction))
+  const hidden = escapeHtml(t('search.pagination.pageVisuallyHidden'))
 
   return {
     href,

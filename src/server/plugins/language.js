@@ -1,8 +1,11 @@
 import { DEFAULT_LANGUAGE } from '#/server/common/helpers/i18n.js'
 import { splitLanguage, withLanguage } from '#/server/common/helpers/language-path.js'
 
+const FIRST_REDIRECT_STATUS = 300
+const FIRST_CLIENT_ERROR_STATUS = 400
+
 const isRedirect = (response) =>
-  !response.isBoom && response.statusCode >= 300 && response.statusCode < 400
+  !response.isBoom && response.statusCode >= FIRST_REDIRECT_STATUS && response.statusCode < FIRST_CLIENT_ERROR_STATUS
 
 // The page's language comes from the end of its URL, /en or /cy. It's taken
 // off before routing, so routes are declared without it, and kept in

@@ -66,7 +66,6 @@ export function context(request) {
 
   return {
     assetPath: `${assetPath}/assets`,
-    serviceName: config.get('serviceName'),
     serviceUrl: '/',
     // Google Tag Manager + cookie banner (EQ-388/EQ-363) render only when
     // analytics is enabled — production by default, or ANALYTICS_ENABLED=true to

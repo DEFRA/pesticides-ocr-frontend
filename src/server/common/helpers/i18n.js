@@ -17,7 +17,7 @@ export const DEFAULT_LANGUAGE = 'en'
 
 export const LOCALES_DIR = fileURLToPath(new URL('../locales', import.meta.url))
 
-const camelCase = (name) => name.replace(/-([a-z])/g, (dash, letter) => letter.toUpperCase())
+const camelCase = (name) => name.replace(/-([a-z])/g, (dashAndLetter) => dashAndLetter[1].toUpperCase())
 
 // { qualifyingQuestions: {...}, common: {...} } from locales/<lang>/*.json.
 export function loadLocale(lang) {
@@ -42,7 +42,7 @@ export const flattenLocale = (node, prefix = '') =>
 export const placeholdersIn = (text) =>
   [...String(text).matchAll(/\{(\w+)\}/g)]
     .map(([, name]) => name)
-    .sort()
+    .sort((first, second) => first.localeCompare(second))
     .join(',')
 
 export const LANGUAGES = Object.keys(LOCALES)

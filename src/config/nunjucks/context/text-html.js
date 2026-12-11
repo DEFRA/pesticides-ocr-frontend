@@ -1,7 +1,7 @@
 import nunjucks from 'nunjucks'
 
 const { SafeString } = nunjucks.runtime
-const escape = (value) => String(nunjucks.lib.escape(String(value ?? '')))
+const escapeHtml = (value) => String(nunjucks.lib.escape(String(value ?? '')))
 
 // A sentence with markup in it, such as a link, as one translatable string:
 // "You can {link} at any time." The text is escaped, then each {name} becomes
@@ -13,9 +13,9 @@ export function textHtml(t) {
       if (!(name in params)) {
         return placeholder
       }
-      return params[name] instanceof SafeString ? String(params[name]) : escape(params[name])
+      return params[name] instanceof SafeString ? String(params[name]) : escapeHtml(params[name])
     }
 
-    return new SafeString(escape(t(key)).replace(/\{(\w+)\}/g, fillIn))
+    return new SafeString(escapeHtml(t(key)).replace(/\{(\w+)\}/g, fillIn))
   }
 }

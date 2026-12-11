@@ -79,7 +79,6 @@ describe('context and cache', () => {
           ],
           items: undefined,
           pageTitle: undefined,
-          serviceName: 'OCR Register',
           serviceUrl: '/',
           // No /en or /cy on the request, so it's English with no language navigation.
           htmlLang: 'en',
@@ -185,7 +184,6 @@ describe('context and cache', () => {
           ],
           items: undefined,
           pageTitle: undefined,
-          serviceName: 'OCR Register',
           serviceUrl: '/',
           // No /en or /cy on the request, so it's English with no language navigation.
           htmlLang: 'en',
