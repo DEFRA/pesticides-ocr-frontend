@@ -18,6 +18,9 @@ export function splitLanguage(path) {
   return lang ? { path: path.slice(0, -lang.length - 1) || '/', lang } : { path }
 }
 
+// True for a path ending in a two-letter code that isn't a language we have, e.g. /business-name/fr or /business-name/EN.
+export const endsInUnknownLanguage = (path) => /\/[a-z]{2}$/i.test(path) && !splitLanguage(path).lang
+
 const isLocalPath = (url) => typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')
 
 // The URL with `/<lang>` added to the end of its path, before any query or

@@ -1,3 +1,4 @@
+import { config } from '#/config/config.js'
 import { createServer } from '#/server/server.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { signInCaseOfficer } from '#/test-helpers/session-helpers.js'
@@ -19,6 +20,29 @@ describe('#language plugin', () => {
 
     expect(statusCode).toBe(statusCodes.redirect)
     expect(headers.location).toBe('/cookies/en?saved=true')
+  })
+
+  test.each(['/business-name/fr', '/business-name/EN', '/cookies/fr'])(
+    'an unknown language in %s is a 404, not a redirect',
+    async (url) => {
+      const { statusCode, headers } = await server.inject({ method: 'GET', url })
+
+      expect(statusCode).toBe(statusCodes.notFound)
+      expect(headers.location).toBeUndefined()
+    }
+  )
+
+  test('the en/cy tag is hidden when SHOW_LANGUAGE_LABEL is off', async () => {
+    config.set('showLanguageLabel', false)
+
+    try {
+      const { result } = await server.inject({ method: 'GET', url: '/cookies/cy' })
+
+      expect(result).not.toContain('data-testid="language-label"')
+      expect(result).toContain('govuk-language-navigation')
+    } finally {
+      config.set('showLanguageLabel', true)
+    }
   })
 
   test('a bookmarked Welsh page opens in Welsh', async () => {

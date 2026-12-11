@@ -88,6 +88,7 @@ export function context(request) {
     htmlLang: getLanguage(request),
     lang,
     languageNavigation: buildLanguageNavigation(request, lang),
+    showLanguageLabel: config.get('showLanguageLabel'),
     // t('area.page.key', { name: value }) gives the page's text in its language.
     t,
     // The same, for the layout and its partials: the sign-in plugin's pages

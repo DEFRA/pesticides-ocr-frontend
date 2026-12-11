@@ -100,8 +100,9 @@
 
 {% block beforeContent %}
   {# Temporary: shows the page's language (en or cy) until the Welsh text arrives.
-     Only on pages that can be switched, so not the sign-in pages. #}
-  {% if languageNavigation %}
+     Only on pages that can be switched, so not the sign-in pages, and only
+     when SHOW_LANGUAGE_LABEL is on (off in production by default). #}
+  {% if languageNavigation and showLanguageLabel %}
     {{ govukTag({ text: htmlLang, attributes: { "data-testid": "language-label" } }) }}
   {% endif %}
   {# Back link on the left and the language navigation on the right, below the

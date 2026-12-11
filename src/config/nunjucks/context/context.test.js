@@ -56,6 +56,7 @@ describe('context and cache', () => {
 
       test('Should provide expected context', () => {
         expect(contextResult).toEqual({
+          showLanguageLabel: true,
           assetPath: '/public/assets',
           account: null,
           analyticsEnabled: false,
@@ -161,6 +162,7 @@ describe('context and cache', () => {
 
       test('Should provide expected context', () => {
         expect(contextResult).toEqual({
+          showLanguageLabel: true,
           assetPath: '/public/assets',
           account: null,
           analyticsEnabled: false,

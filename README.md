@@ -228,7 +228,7 @@ Every page is in English and Welsh. The language is the end of the URL, so a boo
 
 The [GOV.UK language navigation](https://design-system.service.gov.uk/components/language-navigation/), below the phase banner on the right with the back link on the left (as in aqie-front-end), links to the same page in the other language, and `<html lang>` is set to `en` or `cy`. Links, form posts and redirects stay in the page's language, including Change on check answers and the way back to it. The health check, static files and the case-officer sign-in pages keep their URLs (see `language-path.js`). The sign-in pages come from `@defra/hapi-oidc-auth` and are in English only.
 
-Until the Welsh text arrives, each page shows a temporary `en` or `cy` tag above its content. Remove it from `src/server/common/templates/layouts/page.njk` (`data-testid="language-label"`) once the translations are in.
+Until the Welsh text arrives, each page can show a temporary `en` or `cy` tag above its content. It is on locally and off in production by default; set `SHOW_LANGUAGE_LABEL=true` to show it elsewhere. Remove the tag from `src/server/common/templates/layouts/page.njk` (`data-testid="language-label"`) and the `showLanguageLabel` config key once the translations are in.
 
 #### Where the text is
 

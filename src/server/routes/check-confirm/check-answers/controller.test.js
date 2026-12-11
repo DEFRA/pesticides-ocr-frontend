@@ -267,6 +267,54 @@ describe('#checkAnswersController', () => {
       )
     })
 
+    test('Should keep the Welsh language on every Change link, including the storage ones', async () => {
+      const cookie = await getSessionCookie(server, '/business-contact')
+      const answer = answerAs(cookie)
+
+      await answer('/business-contact', {
+        contactName: 'Jo Bloggs',
+        contactJobTitle: 'Owner',
+        contactTelephone: '01234 567890',
+        contactEmail: 'jo@example.com'
+      })
+      await answer('/business-name', { businessName: 'Pesticides Ltd' })
+      await answer('/business-address/manual', MANUAL_BUSINESS_ADDRESS)
+      await answer('/business-activities', { businessActivities: [USING] })
+      await answer('/using-ppps/storing', { storing: ['own', 'third-party'] })
+      await answer('/using-ppps/storage-location', { storageLocation: ['main-address', 'another-address'] })
+      await answer('/using-ppps/own-storage-address/manual', {
+        addressLine1: '1 Barn Lane',
+        addressLine2: '',
+        addressTown: 'York',
+        addressPostcode: 'YO1 7HH',
+        addressRegion: 'england'
+      })
+      await answer('/using-ppps/third-party-storage-contact', {
+        contactName: 'Sam Store',
+        businessName: 'Safe Storage Ltd',
+        contactJobTitle: 'Warehouse manager',
+        contactTelephone: '01234 567890',
+        contactEmail: 'sam@example.com'
+      })
+      await answer('/using-ppps/quantity', { quantity: '1-29' })
+
+      const { result } = await server.inject({ method: 'GET', url: '/check-answers/cy', headers: { cookie } })
+      const changeLinks = load(result)('a')
+        .map((_index, link) => load(result)(link).attr('href'))
+        .get()
+        .filter((href) => href.includes('change=true'))
+
+      expect(changeLinks.length).toBeGreaterThan(5)
+      expect(changeLinks.filter((href) => !href.includes('/cy?change=true'))).toEqual([])
+      expect(changeLinks).toEqual(
+        expect.arrayContaining([
+          '/using-ppps/storage-location/cy?change=true',
+          '/using-ppps/storage-addresses/cy?change=true',
+          '/using-ppps/third-party-storage-contact/cy?change=true'
+        ])
+      )
+    })
+
     test('Should reach check answers for an organisation that uses PPPs, with its rows in order', async () => {
       const { cookie, quantity } = await completeUsingJourney()
 

@@ -1,5 +1,5 @@
 import { DEFAULT_LANGUAGE } from '#/server/common/helpers/i18n.js'
-import { splitLanguage, withLanguage } from '#/server/common/helpers/language-path.js'
+import { endsInUnknownLanguage, splitLanguage, withLanguage } from '#/server/common/helpers/language-path.js'
 
 const FIRST_REDIRECT_STATUS = 300
 const FIRST_CLIENT_ERROR_STATUS = 400
@@ -33,7 +33,9 @@ function readLanguage(request, h) {
 
   // withLanguage leaves a path such as //example.com alone, so it's never
   // turned into a redirect to another site.
-  if (englishUrl !== url && ['get', 'head'].includes(request.method)) {
+  // A path ending in a two-letter code that isn't en or cy (/business-name/fr,
+  // /business-name/EN) isn't redirected, so it is a 404 straight away.
+  if (englishUrl !== url && !endsInUnknownLanguage(path) && ['get', 'head'].includes(request.method)) {
     return h.redirect(englishUrl).takeover()
   }
 
