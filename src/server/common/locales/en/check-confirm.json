@@ -1,0 +1,95 @@
+{
+  "checkAnswers": {
+    "pageTitle": "Check Answers",
+    "heading": "Check your details",
+    "businessDetails": "Business details",
+    "pppActivityDetails": "PPP activity details",
+    "storeLocation": "PPP store location",
+    "storeLocationNumbered": "PPP store location {number}",
+    "atMainAddress": "At the main business address",
+    "noSchemes": "None",
+    "saveAndContinue": "Save and continue",
+    "rows": {
+      "contactName": {
+        "key": "Name",
+        "change": "name"
+      },
+      "contactJobTitle": {
+        "key": "Job title or role",
+        "change": "job title or role"
+      },
+      "contactEmail": {
+        "key": "Email",
+        "change": "email"
+      },
+      "contactTelephone": {
+        "key": "Telephone",
+        "change": "telephone"
+      },
+      "businessName": {
+        "key": "Business name",
+        "change": "business name"
+      },
+      "address": {
+        "key": "Main address",
+        "change": "main address"
+      },
+      "businessActivities": {
+        "key": "Business PPP activities",
+        "change": "business PPP activities"
+      },
+      "whoApplies": {
+        "key": "Who applies PPPs",
+        "change": "who applies PPPs"
+      },
+      "contractorName": {
+        "key": "Contractor name",
+        "change": "contractor name"
+      },
+      "contractorAddress": {
+        "key": "Contractor address",
+        "change": "contractor address"
+      },
+      "professionalSectors": {
+        "key": "Main sectors of work",
+        "change": "main sectors of work"
+      },
+      "agriSubsectors": {
+        "key": "Agricultural sectors",
+        "change": "agricultural sectors"
+      },
+      "amenitySubsectors": {
+        "key": "Amenity sectors",
+        "change": "amenity sectors"
+      },
+      "hortiSubsectors": {
+        "key": "Horticultural sectors",
+        "change": "horticultural sectors"
+      },
+      "memberSchemes": {
+        "key": "Assurance schemes",
+        "change": "assurance schemes"
+      },
+      "storing": {
+        "key": "Storing products",
+        "change": "storing products"
+      },
+      "usingQuantity": {
+        "key": "Quantity of PPPs or adjuvants used in the last year",
+        "change": "quantity of PPPs or adjuvants used in the last year"
+      }
+    }
+  },
+  "confirmation": {
+    "pageTitle": "Confirmation",
+    "panelTitle": "Registration complete",
+    "referenceNumber": "Your reference number",
+    "emailSent": "We have sent you a confirmation email.",
+    "whatHappensNextHeading": "What happens next",
+    "detailsSubmitted": "Your details have been submitted to the Department for Environment, Food & Rural Affairs (Defra) and the Health and Safety Executive (HSE) to update the central register.",
+    "nothingElse": "You do not need to do anything else. If you selected options for multiple activities or premises, they are all covered under this single reference number.",
+    "detailsChangeHeading": "If your details change",
+    "keepUpToDate": "By law, you must keep your registration up to date. If your business changes its name, address, or the types of chemical activities it carries out, you will need to return to this service to update your details.",
+    "feedbackLink": "What did you think of this service? (opens in new tab)"
+  }
+}

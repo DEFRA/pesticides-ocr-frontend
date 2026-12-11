@@ -35,7 +35,8 @@ describe('#viewFailAction', () => {
     expect(contextFor()).toEqual({
       errors: {
         checkAdditionalAddress: {
-          text: 'Select whether you want to add another address'
+          text: 'Select whether you want to add another address',
+          visuallyHiddenText: 'Error'
         }
       },
       errorList: [

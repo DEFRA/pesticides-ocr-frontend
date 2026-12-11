@@ -1,6 +1,7 @@
 import { load } from 'cheerio'
 
 import { getSessionCookie } from './session-helpers.js'
+import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { USING } from '#/server/routes/qualifying-questions/business-activities/items.js'
 
 // No address lookup is connected, so the business address is typed in by hand.
@@ -66,7 +67,7 @@ export async function answerUpToStoring(server, cookie) {
 export async function revisitStep(server, { url, cookie }) {
   const { result } = await server.inject({
     method: 'GET',
-    url,
+    url: withLanguage(url, 'en'),
     headers: { cookie }
   })
 

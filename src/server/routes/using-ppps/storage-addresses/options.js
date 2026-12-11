@@ -4,10 +4,11 @@ import { storageAddressesPage } from '../own-storage-address/lookup.js'
 import { storageAddressesContext } from './controller.js'
 import { addAnotherItems, addAnotherValues } from './items.js'
 
-const selectAddAnother = 'Select yes if you want to add another address'
+// Text is keys into the locale files (see common/helpers/i18n.js).
+const selectAddAnother = 'usingPpps.storageAddresses.errors.selectAddAnother'
 
 export const app = {
-  pageTitle: 'Additional Storage Addresses',
+  pageTitle: 'usingPpps.storageAddresses.pageTitle',
   items: addAnotherItems
 }
 

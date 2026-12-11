@@ -69,7 +69,7 @@ describe('#serviceMetrics (EQ-472)', () => {
   const get = () =>
     server.inject({
       method: 'GET',
-      url: '/dashboard/metrics',
+      url: '/dashboard/metrics/en',
       headers: { cookie }
     })
 
@@ -92,7 +92,7 @@ describe('#serviceMetrics (EQ-472)', () => {
   test('redirects an unauthenticated visitor to the Entra sign-in', async () => {
     const { statusCode, headers } = await server.inject({
       method: 'GET',
-      url: '/dashboard/metrics'
+      url: '/dashboard/metrics/en'
     })
 
     expect(statusCode).toBe(statusCodes.redirect)

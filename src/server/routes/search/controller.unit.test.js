@@ -86,7 +86,8 @@ describe('searchController', () => {
     expect(searchRegister).toHaveBeenCalledWith({
       query: 'Norfolk',
       page: 2,
-      token: TOKEN
+      token: TOKEN,
+      t: expect.any(Function)
     })
     expect(h.view).toHaveBeenCalledWith(
       'search/index',

@@ -2,9 +2,9 @@ import Joi from 'joi'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
 import { STORES_NOTHING, storingItems, storingValues } from './items.js'
 
-const selectStoring = 'Select where the products are stored'
-const notStoringWithOthers =
-  'Select where the products are stored, or select ‘We do not store PPPs’'
+// Text is keys into the locale files (see common/helpers/i18n.js).
+const selectStoring = 'usingPpps.storing.errors.selectStoring'
+const notStoringWithOthers = 'usingPpps.storing.errors.notStoringWithOthers'
 
 // "We do not store PPPs" is exclusive. JavaScript unticks the others, but
 // without it they can still be posted together.
@@ -15,7 +15,7 @@ function notStoringAlone(storing, helpers) {
 }
 
 export const app = {
-  pageTitle: 'Where Are The Products Stored',
+  pageTitle: 'usingPpps.storing.pageTitle',
   items: storingItems
 }
 

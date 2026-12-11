@@ -1,15 +1,20 @@
 import { regionItems } from '#/server/common/constants/regions.js'
+import { english } from './i18n.js'
 
 export function toLines(...values) {
   return values.filter((value) => value !== undefined && value !== '')
 }
 
-export function labelsFor(items, values) {
-  return toLines(...[values ?? []].flat())
-    .map((value) => items.find((item) => item.value === value)?.text ?? value)
+// Items hold keys into the locale files; t gives the page's text for them.
+export function labelsFor(items, values, t = english) {
+  return toLines(...[values ?? []].flat()).map((value) => {
+    const item = items.find((option) => option.value === value)
+
+    return item ? t(item.text) : value
+  })
 }
 
-export function addressLines(address = {}) {
+export function addressLines(address = {}, t = english) {
   return toLines(
     address['addressLine1'],
     address['addressLine2'],
@@ -17,7 +22,7 @@ export function addressLines(address = {}) {
     address['addressCounty'],
     address['addressPostcode'],
     // The region is a code (england, scotland, wales); the view calls it the country.
-    ...labelsFor(regionItems, address['addressRegion'])
+    ...labelsFor(regionItems, address['addressRegion'], t)
   )
 }
 
@@ -34,7 +39,7 @@ export const internationalAddressLines = (text = '') =>
     .filter((line) => line !== '')
 
 // The main business address's lines, whichever way it was given.
-export const businessAddressLines = (address = {}) =>
+export const businessAddressLines = (address = {}, t = english) =>
   isInternationalAddress(address)
     ? internationalAddressLines(address['internationalAddress'])
-    : addressLines(address)
+    : addressLines(address, t)

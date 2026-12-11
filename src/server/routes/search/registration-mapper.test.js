@@ -98,6 +98,14 @@ describe('toOperatorView', () => {
     expect(operator.address.region).toBe('England')
   })
 
+  test("shows the status in the page's language, and an unknown status as it is", () => {
+    const t = (key) => `[${key}]`
+
+    expect(toOperatorView({ ...storedDoc, status: 'Pending' }, t).status).toBe('[search.status.pending]')
+    expect(toOperatorView({ ...storedDoc, status: undefined }, t).status).toBe('[search.status.registered]')
+    expect(toOperatorView({ ...storedDoc, status: 'Withdrawn' }, t).status).toBe('Withdrawn')
+  })
+
   test('falls back to the raw slug for an unknown activity code', () => {
     const operator = toOperatorView({
       ...storedDoc,

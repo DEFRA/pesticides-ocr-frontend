@@ -27,7 +27,7 @@ describe('#pppSectorsController', () => {
     const textOf = (selector) => page(selector).text().trim()
 
     beforeAll(async () => {
-      const response = await server.inject({ method: 'GET', url: '/using-ppps/ppp-sectors' })
+      const response = await server.inject({ method: 'GET', url: '/using-ppps/ppp-sectors/en' })
 
       statusCode = response.statusCode
       page = load(response.result)
@@ -94,7 +94,7 @@ describe('#pppSectorsController', () => {
     test('Should not tick an option whose value is part of a single rejected value', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/using-ppps/ppp-sectors',
+        url: '/using-ppps/ppp-sectors/en',
         payload: { professionalSectors: 'forestry-x' }
       })
 
@@ -105,21 +105,21 @@ describe('#pppSectorsController', () => {
     const postSectors = (payload) =>
       injectWithSession(server, {
         method: 'POST',
-        url: '/using-ppps/ppp-sectors',
+        url: '/using-ppps/ppp-sectors/en',
         payload
       })
 
     test.each([
-      [['agriculture'], '/using-ppps/agri-subsectors'],
-      [['amenity'], '/using-ppps/amenity-subsectors'],
-      [['horticulture'], '/using-ppps/horti-subsectors'],
-      [['agriculture', 'horticulture'], '/using-ppps/agri-subsectors'],
-      [['agriculture', 'amenity', 'horticulture'], '/using-ppps/agri-subsectors'],
-      [['amenity', 'horticulture'], '/using-ppps/amenity-subsectors'],
-      [['horticulture', 'forestry'], '/using-ppps/horti-subsectors'],
-      [['business-premises'], '/using-ppps/storing'],
-      [['forestry'], '/using-ppps/storing'],
-      [['public-services', 'schools-universities', 'sports-clubs'], '/using-ppps/storing']
+      [['agriculture'], '/using-ppps/agri-subsectors/en'],
+      [['amenity'], '/using-ppps/amenity-subsectors/en'],
+      [['horticulture'], '/using-ppps/horti-subsectors/en'],
+      [['agriculture', 'horticulture'], '/using-ppps/agri-subsectors/en'],
+      [['agriculture', 'amenity', 'horticulture'], '/using-ppps/agri-subsectors/en'],
+      [['amenity', 'horticulture'], '/using-ppps/amenity-subsectors/en'],
+      [['horticulture', 'forestry'], '/using-ppps/horti-subsectors/en'],
+      [['business-premises'], '/using-ppps/storing/en'],
+      [['forestry'], '/using-ppps/storing/en'],
+      [['public-services', 'schools-universities', 'sports-clubs'], '/using-ppps/storing/en']
     ])('Should redirect %o to %s', async (professionalSectors, location) => {
       const { statusCode, headers } = await postSectors({
         professionalSectors,
@@ -136,7 +136,7 @@ describe('#pppSectorsController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/using-ppps/storing')
+      expect(headers.location).toBe('/using-ppps/storing/en')
     })
 
     test('Should show an error when neither a sector nor Other is given', async () => {
@@ -186,12 +186,12 @@ describe('#pppSectorsController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/using-ppps/storing')
+      expect(headers.location).toBe('/using-ppps/storing/en')
     })
   })
 
   describe('Pre-populating from the session', () => {
-    const url = '/using-ppps/ppp-sectors'
+    const url = '/using-ppps/ppp-sectors/en'
 
     test('Should check the sectors held in the session', async () => {
       const cookie = await answerStep(server, {

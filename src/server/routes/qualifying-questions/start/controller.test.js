@@ -19,7 +19,7 @@ describe('#startController', () => {
 
   describe('GET /start', () => {
     test('Should return view', async () => {
-      const { result, statusCode } = await server.inject({ method: 'GET', url: '/start' })
+      const { result, statusCode } = await server.inject({ method: 'GET', url: '/start/en' })
 
       expect(result).toEqual(expect.stringContaining('What Would You Like To Do |'))
       expect(result).toEqual(expect.stringContaining('Register for the first time'))
@@ -27,7 +27,7 @@ describe('#startController', () => {
     })
 
     test('Should show the question and both options', async () => {
-      const page = await revisitStep(server, { url: '/start' })
+      const page = await revisitStep(server, { url: '/start/en' })
       const labelFor = (value) => page(`input[value="${value}"]`).next('label').text().trim()
 
       expect(page('h1').text().trim()).toBe('What would you like to do?')
@@ -36,27 +36,27 @@ describe('#startController', () => {
     })
 
     test('Should link back to the home page', async () => {
-      const page = await revisitStep(server, { url: '/start' })
+      const page = await revisitStep(server, { url: '/start/en' })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/')
+      expect(page('.govuk-back-link').attr('href')).toBe('/en')
     })
   })
 
   describe('POST /start', () => {
-    const postStart = (payload) => injectWithSession(server, { method: 'POST', url: '/start', payload })
+    const postStart = (payload) => injectWithSession(server, { method: 'POST', url: '/start/en', payload })
 
     test('Should redirect to the business contact page to register for the first time', async () => {
       const { statusCode, headers } = await postStart({ registrationChoice: 'new' })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-contact')
+      expect(headers.location).toBe('/business-contact/en')
     })
 
     test('Should redirect to the update page to update an existing registration', async () => {
       const { statusCode, headers } = await postStart({ registrationChoice: 'update' })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/update')
+      expect(headers.location).toBe('/update/en')
     })
 
     test('Should return view with error message when nothing is selected', async () => {
@@ -74,16 +74,16 @@ describe('#startController', () => {
     })
 
     test('Should keep the choice out of the answers sent to the backend', async () => {
-      const cookie = await answerStep(server, { url: '/start', payload: { registrationChoice: 'new' } })
+      const cookie = await answerStep(server, { url: '/start/en', payload: { registrationChoice: 'new' } })
 
-      const { result } = await server.inject({ method: 'GET', url: '/check-answers', headers: { cookie } })
+      const { result } = await server.inject({ method: 'GET', url: '/check-answers/en', headers: { cookie } })
 
       expect(load(result)('main').text()).not.toEqual(expect.stringContaining('Register for the first time'))
     })
   })
 
   describe('Pre-populating from the session', () => {
-    const url = '/start'
+    const url = '/start/en'
 
     test('Should check the choice held in the session', async () => {
       const cookie = await answerStep(server, { url, payload: { registrationChoice: 'update' } })

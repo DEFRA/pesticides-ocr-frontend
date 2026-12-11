@@ -94,6 +94,10 @@ and `health/` is registered directly by `router.js` rather than via
   values), then gate route plugins with `withFeatureFlag` in `src/server/routes/routes.js`, and use
   `request.featureFlags.isEnabled(...)` or `featureFlags.<name>` in templates. Every feature is
   gated and off by default (on in `dev` and locally). See README "Feature flags".
+- Put user-facing text, including page titles and validation messages, in
+  `src/server/common/locales/en/*.json` and the matching `cy` file, never in views or
+  controllers. Use `t(...)` for text and `langUrl(...)` for links so pages stay in
+  their language (see the README's "Page text (English and Welsh)").
 
 ## Configuration and environment
 

@@ -29,7 +29,7 @@ describe('#contractorAddressController', () => {
     await server.stop({ timeout: 0 })
   })
 
-  const url = '/using-ppps/contractor-address'
+  const url = '/using-ppps/contractor-address/en'
 
   const contractor = {
     contractorName: 'Spray Contractors Ltd',
@@ -63,7 +63,7 @@ describe('#contractorAddressController', () => {
   }
 
   const loadCheckAnswers = async (cookie) => {
-    const { result } = await server.inject({ method: 'GET', url: '/check-answers', headers: { cookie } })
+    const { result } = await server.inject({ method: 'GET', url: '/check-answers/en', headers: { cookie } })
 
     return load(result)
   }
@@ -133,7 +133,7 @@ describe('#contractorAddressController', () => {
       const page = await revisitStep(server, { url, cookie })
 
       expect(page('.govuk-back-link')).toHaveLength(1)
-      expect(page('.govuk-back-link').attr('href')).toBe('/using-ppps/who-applies')
+      expect(page('.govuk-back-link').attr('href')).toBe('/using-ppps/who-applies/en')
     })
 
     test('Should link back to check answers in change mode', async () => {
@@ -141,7 +141,7 @@ describe('#contractorAddressController', () => {
 
       const page = await revisitStep(server, { url: `${url}?change=true`, cookie })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/check-answers')
+      expect(page('.govuk-back-link').attr('href')).toBe('/check-answers/en')
     })
 
     test('Should tell the browser not to store the page', async () => {
@@ -160,7 +160,7 @@ describe('#contractorAddressController', () => {
       const { statusCode, headers } = await injectWithSession(server, { method: 'POST', url, payload })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/using-ppps/ppp-sectors')
+      expect(headers.location).toBe('/using-ppps/ppp-sectors/en')
     })
 
     test('Should save the name and keep the address in its own object, like the business address', () => {
@@ -211,7 +211,7 @@ describe('#contractorAddressController', () => {
         payload: contractor
       })
 
-      expect(headers.location).toBe('/using-ppps/ppp-sectors?change=true')
+      expect(headers.location).toBe('/using-ppps/ppp-sectors/en?change=true')
     })
 
     test.each([

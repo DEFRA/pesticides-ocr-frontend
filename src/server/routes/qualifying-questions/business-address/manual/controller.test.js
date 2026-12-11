@@ -17,7 +17,7 @@ describe('#businessAddressManualController', () => {
     await server.stop({ timeout: 0 })
   })
 
-  const url = '/business-address/manual'
+  const url = '/business-address/manual/en'
 
   const address = {
     addressLine1: '1 High Street',
@@ -76,14 +76,14 @@ describe('#businessAddressManualController', () => {
 
       expect(
         page('a:contains("Our main business address is outside of Great Britain")').attr('href')
-      ).toBe('/business-address/international')
+      ).toBe('/business-address/international/en')
     })
 
     test('Should link back to the search', async () => {
       const page = await revisitStep(server, { url })
 
       expect(page('.govuk-back-link')).toHaveLength(1)
-      expect(page('.govuk-back-link').attr('href')).toBe('/business-address')
+      expect(page('.govuk-back-link').attr('href')).toBe('/business-address/en')
     })
 
     test('Should link back to the search in change mode', async () => {
@@ -92,7 +92,7 @@ describe('#businessAddressManualController', () => {
       const page = await revisitStep(server, { url: `${url}?change=true`, cookie })
 
       expect(page('.govuk-back-link')).toHaveLength(1)
-      expect(page('.govuk-back-link').attr('href')).toBe('/business-address?change=true')
+      expect(page('.govuk-back-link').attr('href')).toBe('/business-address/en?change=true')
     })
 
     test('Should tell the browser not to store the page', async () => {
@@ -115,7 +115,7 @@ describe('#businessAddressManualController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-activities')
+      expect(headers.location).toBe('/business-activities/en')
     })
 
     test('Should return to check answers in change mode', async () => {
@@ -128,23 +128,23 @@ describe('#businessAddressManualController', () => {
         payload: address
       })
 
-      expect(headers.location).toBe('/check-answers')
+      expect(headers.location).toBe('/check-answers/en')
     })
 
     test('Should not keep a search once the address is entered by hand', async () => {
       const cookie = await answerStep(server, {
-        url: '/business-address',
+        url: '/business-address/en',
         payload: { addressPostcode: 'AA3 1AB' }
       })
 
       await server.inject({ method: 'POST', url, headers: { cookie }, payload: address })
       const { headers } = await server.inject({
         method: 'GET',
-        url: '/business-address/select',
+        url: '/business-address/select/en',
         headers: { cookie }
       })
 
-      expect(headers.location).toBe('/business-address')
+      expect(headers.location).toBe('/business-address/en')
     })
 
     test('Should show the address on check answers, ending with the region', async () => {
@@ -153,7 +153,7 @@ describe('#businessAddressManualController', () => {
 
       const { result } = await server.inject({
         method: 'GET',
-        url: '/check-answers',
+        url: '/check-answers/en',
         headers: { cookie }
       })
 
@@ -209,10 +209,10 @@ describe('#businessAddressManualController', () => {
       })
       const page = load(result)
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/business-address?change=true')
+      expect(page('.govuk-back-link').attr('href')).toBe('/business-address/en?change=true')
       expect(
         page('a:contains("Our main business address is outside of Great Britain")').attr('href')
-      ).toBe('/business-address/international')
+      ).toBe('/business-address/international/en')
     })
   })
 

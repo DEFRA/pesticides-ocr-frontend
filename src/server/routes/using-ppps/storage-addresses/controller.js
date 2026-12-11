@@ -1,6 +1,7 @@
 import { OWN_STORAGE_ADDRESS_SEARCH_KEY } from '#/server/common/constants/session-keys.js'
 import { addressLines } from '#/server/common/helpers/answer-lines.js'
 import { getSession } from '#/server/common/helpers/get-session.js'
+import { getTranslator } from '#/server/common/helpers/i18n.js'
 import { redirectToNextPage } from '#/server/common/helpers/journey-navigation.js'
 import {
   getNextPage,
@@ -31,7 +32,7 @@ export function storageAddressesContext(request) {
     storageAddresses: readOwnStorageAddresses(formSession).map(
       (address, index) => ({
         number: index + 1,
-        lines: addressLines(address),
+        lines: addressLines(address, getTranslator(request)),
         changeHref: `${OWN_STORAGE_ADDRESS_MANUAL_PAGE}?address=${index + 1}${query.replace('?', '&')}`
       })
     ),

@@ -3,6 +3,7 @@ import { load } from 'cheerio'
 import { createServer } from '#/server/server.js'
 import { answerStep, completeJourney, revisitStep } from '#/test-helpers/journey-helpers.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { findAddresses } from '#/server/common/helpers/address-lookup.js'
 
 // The real lookup finds nothing, so these tests use made-up addresses unless a
@@ -12,6 +13,9 @@ vi.mock('#/server/common/helpers/address-lookup.js', async () => {
 
   return { findAddresses: vi.fn(findTestAddresses) }
 })
+
+// Pages are asked for, and redirect, in English.
+const en = (path) => withLanguage(path, 'en')
 
 describe('#businessAddressSelectController', () => {
   let server
@@ -28,10 +32,10 @@ describe('#businessAddressSelectController', () => {
   const url = '/business-address/select'
 
   const searchFor = (payload, cookie) =>
-    answerStep(server, { url: '/business-address', payload, cookie })
+    answerStep(server, { url: '/business-address/en', payload, cookie })
 
   const choose = (cookie, address, path = url) =>
-    server.inject({ method: 'POST', url: path, headers: { cookie }, payload: { address } })
+    server.inject({ method: 'POST', url: en(path), headers: { cookie }, payload: { address } })
 
   const addressOptions = (page) =>
     page('select#address option')
@@ -46,7 +50,7 @@ describe('#businessAddressSelectController', () => {
 
       const { result, statusCode } = await server.inject({
         method: 'GET',
-        url,
+        url: en(url),
         headers: { cookie }
       })
 
@@ -91,15 +95,15 @@ describe('#businessAddressSelectController', () => {
       const summary = page('#address-search-summary')
 
       expect(summary.text().replace(/\s+/g, ' ').trim()).toBe('4 addresses found for AA3 1AB. Search again')
-      expect(summary.find('a').attr('href')).toBe('/business-address')
+      expect(summary.find('a').attr('href')).toBe('/business-address/en')
       expect(page('.govuk-button-group a').text().trim()).toBe('enter an address manually')
-      expect(page('.govuk-button-group a').attr('href')).toBe('/business-address/manual')
+      expect(page('.govuk-button-group a').attr('href')).toBe('/business-address/manual/en')
     })
 
     test('Should say when no address was found and offer to search again or enter one manually', async () => {
       const cookie = await searchFor({ addressPostcode: 'AA3 1AB', addressBuilding: 'Nowhere' })
 
-      const { result } = await server.inject({ method: 'GET', url, headers: { cookie } })
+      const { result } = await server.inject({ method: 'GET', url: en(url), headers: { cookie } })
       const page = await revisitStep(server, { url, cookie })
 
       expect(result).toEqual(expect.stringContaining('No Address Found |'))
@@ -107,9 +111,9 @@ describe('#businessAddressSelectController', () => {
       expect(page('#address-search-summary').text().replaceAll(/\s+/g, ' ').trim()).toBe(
         'We could not find an address for Nowhere and AA3 1AB.'
       )
-      expect(page('a:contains("Search again")').attr('href')).toBe('/business-address')
+      expect(page('a:contains("Search again")').attr('href')).toBe('/business-address/en')
       expect(page('a:contains("enter an address manually")').attr('href')).toBe(
-        '/business-address/manual'
+        '/business-address/manual/en'
       )
       expect(page('select[name="address"]')).toHaveLength(0)
       expect(page('form')).toHaveLength(0)
@@ -119,33 +123,33 @@ describe('#businessAddressSelectController', () => {
       const cookie = await completeJourney(server)
       await searchFor({ addressPostcode: 'AA3 1AB', addressBuilding: 'Nowhere' }, cookie)
 
-      const page = await revisitStep(server, { url: `${url}?change=true`, cookie })
+      const page = await revisitStep(server, { url: en(`${url}?change=true`), cookie })
 
-      expect(page('a:contains("Search again")').attr('href')).toBe('/business-address?change=true')
+      expect(page('a:contains("Search again")').attr('href')).toBe('/business-address/en?change=true')
       expect(page('a:contains("enter an address manually")').attr('href')).toBe(
-        '/business-address/manual?change=true'
+        '/business-address/manual/en?change=true'
       )
     })
 
     test('Should escape the building that was searched for', async () => {
       const cookie = await searchFor({ addressPostcode: 'AA3 1AB', addressBuilding: '<b>Nowhere</b>' })
 
-      const { result } = await server.inject({ method: 'GET', url, headers: { cookie } })
+      const { result } = await server.inject({ method: 'GET', url: en(url), headers: { cookie } })
 
       expect(result).toEqual(expect.stringContaining('&lt;b&gt;Nowhere&lt;/b&gt;'))
     })
 
     test('Should send someone who has not searched to the search', async () => {
-      const { statusCode, headers } = await server.inject({ method: 'GET', url })
+      const { statusCode, headers } = await server.inject({ method: 'GET', url: en(url) })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-address')
+      expect(headers.location).toBe('/business-address/en')
     })
 
     test('Should keep change mode when sending someone to the search', async () => {
-      const { headers } = await server.inject({ method: 'GET', url: `${url}?change=true` })
+      const { headers } = await server.inject({ method: 'GET', url: en(`${url}?change=true`) })
 
-      expect(headers.location).toBe('/business-address?change=true')
+      expect(headers.location).toBe('/business-address/en?change=true')
     })
 
     test('Should link back to the search', async () => {
@@ -153,23 +157,23 @@ describe('#businessAddressSelectController', () => {
 
       const page = await revisitStep(server, { url, cookie })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/business-address')
+      expect(page('.govuk-back-link').attr('href')).toBe('/business-address/en')
     })
 
     test('Should link back to the search in change mode', async () => {
       const cookie = await completeJourney(server)
       await searchFor({ addressPostcode: 'AA3 1AB' }, cookie)
 
-      const page = await revisitStep(server, { url: `${url}?change=true`, cookie })
+      const page = await revisitStep(server, { url: en(`${url}?change=true`), cookie })
 
       expect(page('.govuk-back-link')).toHaveLength(1)
-      expect(page('.govuk-back-link').attr('href')).toBe('/business-address?change=true')
+      expect(page('.govuk-back-link').attr('href')).toBe('/business-address/en?change=true')
     })
 
     test('Should tell the browser not to store the page', async () => {
       const cookie = await searchFor({ addressPostcode: 'AA3 1AB' })
 
-      const { headers } = await server.inject({ method: 'GET', url, headers: { cookie } })
+      const { headers } = await server.inject({ method: 'GET', url: en(url), headers: { cookie } })
 
       expect(headers['cache-control']).toBe('no-store')
     })
@@ -182,7 +186,7 @@ describe('#businessAddressSelectController', () => {
       const { statusCode, headers } = await choose(cookie, '1')
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-activities')
+      expect(headers.location).toBe('/business-activities/en')
     })
 
     test('Should save the chosen address from the lookup', async () => {
@@ -193,7 +197,7 @@ describe('#businessAddressSelectController', () => {
 
       const { result } = await server.inject({
         method: 'GET',
-        url: '/check-answers',
+        url: '/check-answers/en',
         headers: { cookie }
       })
       expect(result).toEqual(
@@ -205,19 +209,19 @@ describe('#businessAddressSelectController', () => {
       const cookie = await completeJourney(server)
       await searchFor({ addressPostcode: 'AA3 1AB' }, cookie)
 
-      const { headers } = await choose(cookie, '2', `${url}?change=true`)
+      const { headers } = await choose(cookie, '2', en(`${url}?change=true`))
 
-      expect(headers.location).toBe('/check-answers')
+      expect(headers.location).toBe('/check-answers/en')
     })
 
     test('Should not keep the search once an address is chosen', async () => {
       const cookie = await searchFor({ addressPostcode: 'AA3 1AB', addressBuilding: 'Highfield' })
 
       await choose(cookie, '0')
-      const { headers } = await server.inject({ method: 'GET', url, headers: { cookie } })
-      const searchPage = await revisitStep(server, { url: '/business-address', cookie })
+      const { headers } = await server.inject({ method: 'GET', url: en(url), headers: { cookie } })
+      const searchPage = await revisitStep(server, { url: '/business-address/en', cookie })
 
-      expect(headers.location).toBe('/business-address')
+      expect(headers.location).toBe('/business-address/en')
       expect(searchPage('input[name="addressPostcode"]').val()).toBeFalsy()
       expect(searchPage('input[name="addressBuilding"]').val()).toBeFalsy()
     })
@@ -240,7 +244,7 @@ describe('#businessAddressSelectController', () => {
 
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url,
+        url: en(url),
         headers: { cookie },
         payload: {}
       })
@@ -263,18 +267,18 @@ describe('#businessAddressSelectController', () => {
     test('Should send someone who has not searched to the search', async () => {
       const { statusCode, headers } = await server.inject({
         method: 'POST',
-        url,
+        url: en(url),
         payload: { address: '0' }
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-address')
+      expect(headers.location).toBe('/business-address/en')
     })
 
     test('Should send someone who has not searched to the search when nothing is selected', async () => {
-      const { headers } = await server.inject({ method: 'POST', url, payload: {} })
+      const { headers } = await server.inject({ method: 'POST', url: en(url), payload: {} })
 
-      expect(headers.location).toBe('/business-address')
+      expect(headers.location).toBe('/business-address/en')
     })
   })
 
@@ -293,7 +297,7 @@ describe('#businessAddressSelectController', () => {
     test('Should return the confirmation view', async () => {
       const cookie = await searchFor(oneAddress)
 
-      const { result, statusCode } = await server.inject({ method: 'GET', url, headers: { cookie } })
+      const { result, statusCode } = await server.inject({ method: 'GET', url: en(url), headers: { cookie } })
       const page = await revisitStep(server, { url, cookie })
 
       expect(statusCode).toBe(statusCodes.ok)
@@ -313,7 +317,7 @@ describe('#businessAddressSelectController', () => {
         ['AA3 1AB', 'Lower Meadow Barn']
       )
       expect(page('#address-search-summary a').text()).toBe('Search again')
-      expect(page('#address-search-summary a').attr('href')).toBe('/business-address')
+      expect(page('#address-search-summary a').attr('href')).toBe('/business-address/en')
     })
 
     test('Should leave the building out of the summary when none was searched for', async () => {
@@ -335,9 +339,9 @@ describe('#businessAddressSelectController', () => {
       const cookie = await completeJourney(server)
       await searchFor(oneAddress, cookie)
 
-      const page = await revisitStep(server, { url: `${url}?change=true`, cookie })
+      const page = await revisitStep(server, { url: en(`${url}?change=true`), cookie })
 
-      expect(page('a:contains("Search again")').attr('href')).toBe('/business-address?change=true')
+      expect(page('a:contains("Search again")').attr('href')).toBe('/business-address/en?change=true')
     })
 
     test('Should show the address in inset text, one line per address line', async () => {
@@ -364,7 +368,7 @@ describe('#businessAddressSelectController', () => {
 
       expect(page('button[type="submit"]').text().trim()).toBe('Use this address')
       expect(page('input[type="hidden"][name="address"]').val()).toBe('0')
-      expect(page('form').attr('action')).toBe(url)
+      expect(page('form').attr('action')).toBe(en(url))
       expect(page('select')).toHaveLength(0)
       expect(page('main').text()).not.toEqual(expect.stringContaining('addresses found'))
     })
@@ -380,17 +384,17 @@ describe('#businessAddressSelectController', () => {
         'or enter an address manually'
       )
       expect(group.find('a').text().trim()).toBe('enter an address manually')
-      expect(group.find('a').attr('href')).toBe('/business-address/manual')
+      expect(group.find('a').attr('href')).toBe('/business-address/manual/en')
     })
 
     test('Should keep change mode on the manual entry link', async () => {
       const cookie = await completeJourney(server)
       await searchFor(oneAddress, cookie)
 
-      const page = await revisitStep(server, { url: `${url}?change=true`, cookie })
+      const page = await revisitStep(server, { url: en(`${url}?change=true`), cookie })
 
       expect(page('a:contains("enter an address manually")').attr('href')).toBe(
-        '/business-address/manual?change=true'
+        '/business-address/manual/en?change=true'
       )
     })
 
@@ -400,17 +404,17 @@ describe('#businessAddressSelectController', () => {
 
       const page = await revisitStep(server, { url, cookie })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/business-address')
+      expect(page('.govuk-back-link').attr('href')).toBe('/business-address/en')
     })
 
     test('Should link back to the search in change mode', async () => {
       const cookie = await completeJourney(server)
       await searchFor(oneAddress, cookie)
 
-      const page = await revisitStep(server, { url: `${url}?change=true`, cookie })
+      const page = await revisitStep(server, { url: en(`${url}?change=true`), cookie })
 
       expect(page('.govuk-back-link')).toHaveLength(1)
-      expect(page('.govuk-back-link').attr('href')).toBe('/business-address?change=true')
+      expect(page('.govuk-back-link').attr('href')).toBe('/business-address/en?change=true')
     })
 
     test('Should escape the building that was searched for', async () => {
@@ -420,7 +424,7 @@ describe('#businessAddressSelectController', () => {
         { addressLine1: '<i>Barn</i>', addressTown: 'Farm town', addressPostcode: 'AA3 1AB' }
       ])
 
-      const { result } = await server.inject({ method: 'GET', url, headers: { cookie } })
+      const { result } = await server.inject({ method: 'GET', url: en(url), headers: { cookie } })
 
       expect(result).toEqual(
         expect.stringContaining('<strong>&lt;i&gt;Barn&lt;/i&gt;</strong>.')
@@ -435,7 +439,7 @@ describe('#businessAddressSelectController', () => {
       const { statusCode, headers } = await choose(cookie, '0')
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-activities')
+      expect(headers.location).toBe('/business-activities/en')
     })
 
     test('Should save the single address found', async () => {
@@ -444,7 +448,7 @@ describe('#businessAddressSelectController', () => {
 
       await choose(cookie, '0')
 
-      const { result } = await server.inject({ method: 'GET', url: '/check-answers', headers: { cookie } })
+      const { result } = await server.inject({ method: 'GET', url: '/check-answers/en', headers: { cookie } })
       expect(result).toEqual(expect.stringContaining('1 Mill Lane<br>Farm town<br>AA3 1AB'))
     })
 
@@ -452,9 +456,9 @@ describe('#businessAddressSelectController', () => {
       const cookie = await completeJourney(server)
       await searchFor(oneAddress, cookie)
 
-      const { headers } = await choose(cookie, '0', `${url}?change=true`)
+      const { headers } = await choose(cookie, '0', en(`${url}?change=true`))
 
-      expect(headers.location).toBe('/check-answers')
+      expect(headers.location).toBe('/check-answers/en')
     })
 
     test.each([[''], ['1']])(

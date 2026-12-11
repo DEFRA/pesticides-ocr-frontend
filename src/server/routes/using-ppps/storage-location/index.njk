@@ -8,7 +8,7 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
 
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
     <form method="post" action="{{ formAction }}" novalidate>
 
@@ -17,13 +17,13 @@
         values: values["storageLocation"] | asList if values,
         fieldset: {
           legend: {
-            text: "Which of your sites store PPPs?",
+            text: t("usingPpps.storageLocation.heading"),
             isPageHeading: true,
             classes: "govuk-fieldset__legend--l"
           }
         },
         hint: {
-          text: "Select all that apply",
+          text: t("usingPpps.storageLocation.hint"),
           classes: "govuk-!-margin-bottom-6"
         },
         errorMessage: errors["storageLocation"] if errors["storageLocation"],
@@ -31,7 +31,7 @@
       }) }}
 
       {{ govukButton({
-        text: "Continue",
+        text: t("common.continue"),
         type: "submit"
       }) }}
 

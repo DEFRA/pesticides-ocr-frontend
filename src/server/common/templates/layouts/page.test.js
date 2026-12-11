@@ -23,7 +23,7 @@ describe('#pageLayout header sign-out', () => {
 
     const { statusCode, result } = await server.inject({
       method: 'GET',
-      url: '/dashboard',
+      url: '/dashboard/en',
       headers: { cookie }
     })
 
@@ -71,7 +71,7 @@ describe('#pageLayout Google Analytics gating', () => {
   test('does not render the analytics config outside production', async () => {
     const { statusCode, result } = await server.inject({
       method: 'GET',
-      url: '/'
+      url: '/en'
     })
 
     expect(statusCode).toBe(statusCodes.ok)
@@ -95,10 +95,10 @@ describe('#pageLayout feedback link', () => {
   })
 
   const surveyLink = () =>
-    '<a class="govuk-link" href="/feedback" target="_blank" rel="noopener noreferrer">give your feedback (opens in new tab)</a>'
+    '<a class="govuk-link" href="/feedback/en" target="_blank" rel="noopener noreferrer">give your feedback (opens in new tab)</a>'
 
   test('links the phase banner to the survey on applicant pages', async () => {
-    const { result } = await server.inject({ method: 'GET', url: '/' })
+    const { result } = await server.inject({ method: 'GET', url: '/en' })
 
     expect(result).toEqual(expect.stringContaining(surveyLink()))
   })
@@ -108,7 +108,7 @@ describe('#pageLayout feedback link', () => {
 
     const { result } = await server.inject({
       method: 'GET',
-      url: '/dashboard',
+      url: '/dashboard/en',
       headers: { cookie }
     })
 

@@ -5,18 +5,24 @@
 {% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
 
 {% block content %}
+{# The user's postcode and building, and the links, go into whole sentences. #}
+{% set postcodeHtml %}<strong>{{ postcode }}</strong>{% endset %}
+{% set buildingHtml %}<strong>{{ building }}</strong>{% endset %}
+{% set searchAgainHtml %}<a class="govuk-link" href="{{ langUrl(searchPage) }}">{{ t("components.addressLookup.searchAgain") }}</a>{% endset %}
+{% set enterManuallyHtml %}<a class="govuk-link" href="{{ langUrl(manualAddressPage) }}">{{ t("components.addressLookup.enterManually") }}</a>{% endset %}
+{% set found = { count: addressCount, postcode: postcodeHtml | safe, building: buildingHtml | safe } %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
 
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
     {% if addressCount == 1 %}
 
-      <h1 class="govuk-heading-l">{{ heading }}</h1>
+      <h1 class="govuk-heading-l">{{ t(heading) }}</h1>
 
       <p class="govuk-body" id="address-search-summary">
-        1 address found for <strong>{{ postcode }}</strong>{% if building %} and <strong>{{ building }}</strong>{% endif %}.
-        <a class="govuk-link" href="{{ searchPage }}">Search again</a>
+        {{ tHtml("components.addressLookup.foundOneWithBuilding" if building else "components.addressLookup.foundOne", found) }}
+        {{ searchAgainHtml | safe }}
       </p>
 
       {% call govukInsetText({ attributes: { id: "address-found" } }) %}
@@ -29,23 +35,21 @@
 
         <div class="govuk-button-group">
           {{ govukButton({
-            text: "Use this address",
+            text: t("components.addressLookup.useThisAddress"),
             type: "submit"
           }) }}
-          <p class="govuk-body">or 
-            <a class="govuk-link" href="{{ manualAddressPage }}">enter an address manually</a>
-          </p>
+          <p class="govuk-body">{{ tHtml("components.addressLookup.orEnterManually", { link: enterManuallyHtml | safe }) }}</p>
         </div>
 
       </form>
 
     {% elif addressCount %}
 
-      <h1 class="govuk-heading-l">{{ heading }}</h1>
+      <h1 class="govuk-heading-l">{{ t(heading) }}</h1>
 
       <p class="govuk-body" id="address-search-summary">
-        {{ addressCount }} addresses found for <strong>{{ postcode }}</strong>{% if building %} and <strong>{{ building }}</strong>{% endif %}.
-        <a class="govuk-link" href="{{ searchPage }}">Search again</a>
+        {{ tHtml("components.addressLookup.foundManyWithBuilding" if building else "components.addressLookup.foundMany", found) }}
+        {{ searchAgainHtml | safe }}
       </p>
 
       <form method="post" action="{{ formAction }}" novalidate>
@@ -54,7 +58,7 @@
           id: "address",
           name: "address",
           label: {
-            text: "Select an address"
+            text: t("components.addressLookup.selectAddress")
           },
           errorMessage: errors["address"] if errors["address"],
           items: addressItems
@@ -62,26 +66,24 @@
 
         <div class="govuk-button-group">
           {{ govukButton({
-            text: "Continue",
+            text: t("common.continue"),
             type: "submit"
           }) }}
-          <p class="govuk-body">or <a class="govuk-link" href="{{ manualAddressPage }}">enter an address manually</a></p>
+          <p class="govuk-body">{{ tHtml("components.addressLookup.orEnterManually", { link: enterManuallyHtml | safe }) }}</p>
         </div>
 
       </form>
 
     {% else %}
 
-      <h1 class="govuk-heading-l">No address found</h1>
+      <h1 class="govuk-heading-l">{{ t("components.addressLookup.noResultsHeading") }}</h1>
 
       <p class="govuk-body" id="address-search-summary">
-        We could not find an address for
-        {% if building %}<strong>{{ building }}</strong> and {% endif %}<strong>{{ postcode }}</strong>.
+        {{ tHtml("components.addressLookup.notFoundWithBuilding" if building else "components.addressLookup.notFound", found) }}
       </p>
 
       <p class="govuk-body">
-        <a class="govuk-link" href="{{ searchPage }}">Search again</a>
-        or <a class="govuk-link" href="{{ manualAddressPage }}">enter an address manually</a>.
+        {{ tHtml("components.addressLookup.searchAgainOrEnterManually", { searchAgain: searchAgainHtml | safe, enterManually: enterManuallyHtml | safe }) }}
       </p>
 
     {% endif %}

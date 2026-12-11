@@ -1,8 +1,9 @@
+// `text` holds keys into the locale files (see common/helpers/i18n.js).
 export const agriSubsectorsItems = [
-  { value: 'arable', text: 'Arable' },
-  { value: 'outdoor-vegetables', text: 'Outdoor vegetables' },
-  { value: 'grasslands-fodder', text: 'Grasslands and fodder crops' },
-  { value: 'potatoes', text: 'Potatoes' }
+  { value: 'arable', text: 'usingPpps.agriSubsectors.items.arable' },
+  { value: 'outdoor-vegetables', text: 'usingPpps.agriSubsectors.items.outdoorVegetables' },
+  { value: 'grasslands-fodder', text: 'usingPpps.agriSubsectors.items.grasslandsFodder' },
+  { value: 'potatoes', text: 'usingPpps.agriSubsectors.items.potatoes' }
 ]
 
 export const agriSubsectorsValues = agriSubsectorsItems.map((item) => item.value)

@@ -2,6 +2,7 @@ import { vi } from 'vitest'
 import { load } from 'cheerio'
 
 import { createServer } from '#/server/server.js'
+import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
 import { signInCaseOfficer } from '#/test-helpers/session-helpers.js'
@@ -42,7 +43,9 @@ describe('#search (EQ-227, EQ-402)', () => {
     await server.stop({ timeout: 0 })
   })
 
-  const get = (url) => server.inject({ method: 'GET', url, headers: { cookie } })
+  // Pages are asked for in English.
+  const get = (url) =>
+    server.inject({ method: 'GET', url: withLanguage(url, 'en'), headers: { cookie } })
 
   const jsonResponse = (body) => ({
     ok: true,
@@ -65,7 +68,7 @@ describe('#search (EQ-227, EQ-402)', () => {
   test('redirects an unauthenticated visitor to the Entra sign-in', async () => {
     const { statusCode, headers } = await server.inject({
       method: 'GET',
-      url: '/search'
+      url: '/search/en'
     })
 
     expect(statusCode).toBe(statusCodes.redirect)
@@ -220,7 +223,7 @@ describe('#search (EQ-227, EQ-402)', () => {
     const search = 'x'.repeat(101)
     const { statusCode, headers, result } = await server.inject({
       method: 'GET',
-      url: `/search?search=${search}`
+      url: `/search/en?search=${search}`
     })
 
     expect(statusCode).toBe(statusCodes.redirect)
@@ -244,7 +247,7 @@ describe('#search (EQ-227, EQ-402)', () => {
 
       const { headers } = signedIn
         ? await get(url)
-        : await server.inject({ method: 'GET', url })
+        : await server.inject({ method: 'GET', url: withLanguage(url, 'en') })
 
       expect(headers['cache-control']).toBe('no-store')
     }
@@ -335,13 +338,13 @@ describe('#search (EQ-227, EQ-402)', () => {
       const { statusCode, headers } = await get('/search/export')
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/search')
+      expect(headers.location).toBe('/search/en')
     })
 
     test('requires sign-in', async () => {
       const { statusCode, headers } = await server.inject({
         method: 'GET',
-        url: '/search/export?reference=PPP-1A2-B3C'
+        url: '/search/export/en?reference=PPP-1A2-B3C'
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
@@ -352,7 +355,7 @@ describe('#search (EQ-227, EQ-402)', () => {
     test('requires sign-in even without a reference', async () => {
       const { statusCode, headers } = await server.inject({
         method: 'GET',
-        url: '/search/export'
+        url: '/search/export/en'
       })
 
       expect(statusCode).toBe(statusCodes.redirect)

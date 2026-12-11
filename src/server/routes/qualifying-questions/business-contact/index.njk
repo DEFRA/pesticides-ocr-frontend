@@ -9,17 +9,17 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
 
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
-    <h1 class="govuk-heading-l">Who should we contact about your PPP activities?</h1>
+    <h1 class="govuk-heading-l">{{ t("qualifyingQuestions.businessContact.heading") }}</h1>
 
-    <p class="govuk-body">We may need to contact someone about your organisation's PPP activities. This should be a person with knowledge of these activities.</p>
+    <p class="govuk-body">{{ t("qualifyingQuestions.businessContact.intro") }}</p>
 
     <form method="post" action="{{ formAction }}" novalidate>
 
       {{ govukInput({
         label: {
-          text: "Contact name"
+          text: t("qualifyingQuestions.businessContact.labels.contactName")
         },
         id: "contactName",
         name: "contactName",
@@ -31,7 +31,7 @@
 
       {{ govukInput({
         label: {
-          text: "Job title or role (optional)"
+          text: t("qualifyingQuestions.businessContact.labels.contactJobTitle")
         },
         id: "contactJobTitle",
         name: "contactJobTitle",
@@ -43,7 +43,7 @@
 
       {{ govukInput({
         label: {
-          text: "Telephone number"
+          text: t("qualifyingQuestions.businessContact.labels.contactTelephone")
         },
         id: "contactTelephone",
         name: "contactTelephone",
@@ -55,7 +55,7 @@
 
       {{ govukInput({
         label: {
-          text: "Email address"
+          text: t("qualifyingQuestions.businessContact.labels.contactEmail")
         },
         id: "contactEmail",
         name: "contactEmail",
@@ -66,11 +66,11 @@
       }) }}
 
       {{ govukInsetText({
-        text: "If these contact details change in the future they must be updated"
+        text: t("qualifyingQuestions.businessContact.inset")
       }) }}
 
       {{ govukButton({
-        text: "Continue",
+        text: t("common.continue"),
         type: "submit"
       }) }}
 

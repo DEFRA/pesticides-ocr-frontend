@@ -8,7 +8,7 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
 
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
     <form method="post" action="{{ formAction }}" novalidate>
 
@@ -17,7 +17,7 @@
         value: values["registrationChoice"] if values,
         fieldset: {
           legend: {
-            text: "What would you like to do?",
+            text: t("qualifyingQuestions.start.heading"),
             isPageHeading: true,
             classes: "govuk-fieldset__legend--l"
           }
@@ -27,7 +27,7 @@
       }) }}
 
       {{ govukButton({
-        text: "Continue",
+        text: t("common.continue"),
         type: "submit"
       }) }}
 

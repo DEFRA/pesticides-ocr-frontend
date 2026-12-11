@@ -1,0 +1,11 @@
+{
+  "pageTitle": "Dashboard",
+  "heading": "OCR Register dashboard",
+  "signedIn": "You are signed in as {name}.",
+  "intro": "This is a protected case-officer area for the OCR register.",
+  "noFeatures": "No case-officer features are currently available.",
+  "searchLink": "Search the register",
+  "searchDescription": "— find a registered operator by reference.",
+  "metricsLink": "Service metrics",
+  "metricsDescription": "— journeys started and finished, and the completion rate."
+}

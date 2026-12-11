@@ -1,33 +1,38 @@
 {% from "govuk/components/cookie-banner/macro.njk" import govukCookieBanner %}
 
 {# GOV.UK cookie banner (EQ-363). Rendered hidden; cookie-banner.js reveals it
-   only when the user has not yet chosen, and wires Accept/Reject. #}
+   only when the user has not yet chosen, and wires Accept/Reject.
+   Uses appText, as the layout does. #}
+{% set changeSettingsLinkHtml -%}
+  <a class="govuk-link" href="{{ langUrl("/cookies") }}">{{ appText("cookieBanner.changeSettingsLink") }}</a>
+{%- endset %}
+
 {% set messageHtml %}
-  <p class="govuk-body">We use some essential cookies to make this service work.</p>
-  <p class="govuk-body">We’d also like to use analytics cookies so we can understand how you use the service and make improvements.</p>
+  <p class="govuk-body">{{ appText("cookieBanner.essential") }}</p>
+  <p class="govuk-body">{{ appText("cookieBanner.analytics") }}</p>
 {% endset %}
 
 {% set acceptedHtml %}
-  <p class="govuk-body">You’ve accepted analytics cookies. You can <a class="govuk-link" href="/cookies">change your cookie settings</a> at any time.</p>
+  <p class="govuk-body">{{ appText("cookieBanner.accepted") }} {{ tHtml("cookieBanner.changeSettings", { link: changeSettingsLinkHtml | safe }) }}</p>
 {% endset %}
 
 {% set rejectedHtml %}
-  <p class="govuk-body">You’ve rejected analytics cookies. You can <a class="govuk-link" href="/cookies">change your cookie settings</a> at any time.</p>
+  <p class="govuk-body">{{ appText("cookieBanner.rejected") }} {{ tHtml("cookieBanner.changeSettings", { link: changeSettingsLinkHtml | safe }) }}</p>
 {% endset %}
 
 {{ govukCookieBanner({
-  ariaLabel: "Cookies on OCR Register",
+  ariaLabel: appText("cookieBanner.heading"),
   hidden: true,
   attributes: { "data-module": "govuk-cookie-banner" },
   messages: [
     {
-      headingText: "Cookies on OCR Register",
+      headingText: appText("cookieBanner.heading"),
       html: messageHtml,
       classes: "js-cookie-banner-message",
       actions: [
-        { text: "Accept analytics cookies", type: "button", classes: "js-cookie-banner-accept" },
-        { text: "Reject analytics cookies", type: "button", classes: "js-cookie-banner-reject" },
-        { text: "View cookies", href: "/cookies" }
+        { text: appText("cookieBanner.accept"), type: "button", classes: "js-cookie-banner-accept" },
+        { text: appText("cookieBanner.reject"), type: "button", classes: "js-cookie-banner-reject" },
+        { text: appText("cookieBanner.viewCookies"), href: langUrl("/cookies") }
       ]
     },
     {
@@ -36,7 +41,7 @@
       hidden: true,
       classes: "js-cookie-banner-confirmation-accept",
       actions: [
-        { text: "Hide cookie message", type: "button", classes: "js-cookie-banner-hide" }
+        { text: appText("cookieBanner.hide"), type: "button", classes: "js-cookie-banner-hide" }
       ]
     },
     {
@@ -45,7 +50,7 @@
       hidden: true,
       classes: "js-cookie-banner-confirmation-reject",
       actions: [
-        { text: "Hide cookie message", type: "button", classes: "js-cookie-banner-hide" }
+        { text: appText("cookieBanner.hide"), type: "button", classes: "js-cookie-banner-hide" }
       ]
     }
   ]

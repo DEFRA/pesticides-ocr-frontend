@@ -1,12 +1,14 @@
 import Joi from 'joi'
 import { getSession } from '#/server/common/helpers/get-session.js'
+import { getTranslator } from '#/server/common/helpers/i18n.js'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
 import { storageLocationItemsFor, storageLocationValues } from './items.js'
 
-const selectStorageLocation = 'Select which of your sites store PPPs'
+// Text is keys into the locale files (see common/helpers/i18n.js).
+const selectStorageLocation = 'usingPpps.storageLocation.errors.selectStorageLocation'
 
 export const app = {
-  pageTitle: 'Which Of Your Sites Store PPPs'
+  pageTitle: 'usingPpps.storageLocation.pageTitle'
 }
 
 export const validate = {
@@ -28,6 +30,6 @@ export const validate = {
       'object.base': selectStorageLocation
     }),
   failAction: viewFailAction('using-ppps/storage-location/index', (request) => ({
-    items: storageLocationItemsFor(getSession(request, 'formSession'))
+    items: storageLocationItemsFor(getSession(request, 'formSession'), getTranslator(request))
   }))
 }

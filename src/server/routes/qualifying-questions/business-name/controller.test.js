@@ -20,7 +20,7 @@ describe('#businessNameController', () => {
     test('Should return view', async () => {
       const { result, statusCode } = await server.inject({
         method: 'GET',
-        url: '/business-name'
+        url: '/business-name/en'
       })
 
       expect(result).toEqual(expect.stringContaining('Business Name |'))
@@ -28,7 +28,7 @@ describe('#businessNameController', () => {
     })
 
     test('Should ask for the business or organisation name', async () => {
-      const page = await revisitStep(server, { url: '/business-name' })
+      const page = await revisitStep(server, { url: '/business-name/en' })
 
       expect(page('h1').text()).toBe('What is your business or organisation name?')
       expect(page('label[for="businessName"]').text().trim()).toBe(
@@ -41,52 +41,52 @@ describe('#businessNameController', () => {
     test('Should redirect to business address page', async () => {
       const { statusCode, headers } = await injectWithSession(server, {
         method: 'POST',
-        url: '/business-name',
+        url: '/business-name/en',
         payload: { businessName: 'Pesticides Ltd' }
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-address')
+      expect(headers.location).toBe('/business-address/en')
     })
 
     test('Should redirect to business address when only selling PPPs', async () => {
       const cookie = await answerStep(server, {
-        url: '/business-activities',
+        url: '/business-activities/en',
         payload: { businessActivities: [SELLING] }
       })
 
       const { statusCode, headers } = await server.inject({
         method: 'POST',
-        url: '/business-name',
+        url: '/business-name/en',
         payload: { businessName: 'Pesticides Ltd' },
         headers: { cookie }
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-address')
+      expect(headers.location).toBe('/business-address/en')
     })
 
     test('Should redirect to business address when selling alongside other activities', async () => {
       const cookie = await answerStep(server, {
-        url: '/business-activities',
+        url: '/business-activities/en',
         payload: { businessActivities: [SELLING, USING] }
       })
 
       const { statusCode, headers } = await server.inject({
         method: 'POST',
-        url: '/business-name',
+        url: '/business-name/en',
         payload: { businessName: 'Pesticides Ltd' },
         headers: { cookie }
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-address')
+      expect(headers.location).toBe('/business-address/en')
     })
 
     test('Should return view with error message', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-name',
+        url: '/business-name/en',
         payload: { businessName: '' }
       })
 
@@ -97,7 +97,7 @@ describe('#businessNameController', () => {
     test('Should show the enter message when the business name is only spaces', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-name',
+        url: '/business-name/en',
         payload: { businessName: '   ' }
       })
 
@@ -108,7 +108,7 @@ describe('#businessNameController', () => {
     test('Should show an error when the business name is over 200 characters', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-name',
+        url: '/business-name/en',
         payload: { businessName: 'a'.repeat(201) }
       })
 
@@ -121,17 +121,17 @@ describe('#businessNameController', () => {
     test('Should accept a business name of exactly 200 characters', async () => {
       const { statusCode, headers } = await injectWithSession(server, {
         method: 'POST',
-        url: '/business-name',
+        url: '/business-name/en',
         payload: { businessName: 'a'.repeat(200) }
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-address')
+      expect(headers.location).toBe('/business-address/en')
     })
   })
 
   describe('Pre-populating from the session', () => {
-    const url = '/business-name'
+    const url = '/business-name/en'
 
     test('Should populate the business name held in the session', async () => {
       const cookie = await answerStep(server, { url, payload: { businessName: 'Pesticides Ltd' } })
@@ -159,7 +159,7 @@ describe('#businessNameController', () => {
       const page = await revisitStep(server, { url, cookie })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-address')
+      expect(headers.location).toBe('/business-address/en')
       expect(page('#businessName').val()).toBe('Crop Care Ltd')
     })
 

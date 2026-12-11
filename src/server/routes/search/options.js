@@ -1,6 +1,7 @@
 import Joi from 'joi'
 import { requireAuthorised } from '@defra/hapi-oidc-auth'
 
+import { getTranslator } from '#/server/common/helpers/i18n.js'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
 import { exampleReference } from './reference.js'
 
@@ -9,8 +10,9 @@ const MAX_SEARCH_LENGTH = 100
 
 export const SEARCH_FIELD = 'search'
 
+// Text is keys into the locale files (see common/helpers/i18n.js).
 export const app = {
-  pageTitle: 'Search the register'
+  pageTitle: 'search.pageTitle'
 }
 
 // The search page holds personal data (contact name, email, phone) and the URL
@@ -20,11 +22,15 @@ export const app = {
 // guard's redirects.
 export const cache = { otherwise: 'no-store' }
 
-const renderErrors = viewFailAction('search/index', (request) => ({
-  pageTitle: `Error: ${app.pageTitle}`,
-  exampleReference: exampleReference(),
-  [SEARCH_FIELD]: request.query[SEARCH_FIELD]
-}))
+const renderErrors = viewFailAction('search/index', (request) => {
+  const t = getTranslator(request)
+
+  return {
+    pageTitle: `${t('common.errorPrefix')} ${t(app.pageTitle)}`,
+    exampleReference: exampleReference(),
+    [SEARCH_FIELD]: request.query[SEARCH_FIELD]
+  }
+})
 
 // Hapi runs query validation (and its failAction) BEFORE route `pre` handlers,
 // i.e. before `requireAuthorised`. So the failAction runs the same guard itself
@@ -47,7 +53,7 @@ function validateWildcards(term, helpers) {
     return helpers.error('search.wildcardOnly')
   }
   if (collapsedTerm.split(WILDCARD).length - 1 > MAX_WILDCARDS) {
-    return helpers.error('search.tooManyWildcards')
+    return helpers.error('search.tooManyWildcards', { limit: MAX_WILDCARDS })
   }
   return collapsedTerm
 }
@@ -59,12 +65,11 @@ export const validate = {
       .max(MAX_SEARCH_LENGTH)
       .custom(validateWildcards)
       .messages({
-        'string.base': 'Enter one search term',
-        'string.empty':
-          'Enter a reference, business name, contact name, email, town or postcode',
-        'string.max': `Search must be ${MAX_SEARCH_LENGTH} characters or fewer`,
-        'search.wildcardOnly': `Search must include more than just ${WILDCARD}`,
-        'search.tooManyWildcards': `Search must use ${WILDCARD} no more than ${MAX_WILDCARDS} times`
+        'string.base': 'search.errors.oneTerm',
+        'string.empty': 'search.errors.enterTerm',
+        'string.max': 'search.errors.tooLong',
+        'search.wildcardOnly': 'search.errors.wildcardOnly',
+        'search.tooManyWildcards': 'search.errors.tooManyWildcards'
       }),
     page: Joi.number().integer().min(1).max(MAX_PAGE).default(1).failover(1)
   }),

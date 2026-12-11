@@ -4,10 +4,11 @@ import { addressFields } from '#/server/common/helpers/address-fields.js'
 import { regionItems } from '#/server/common/constants/regions.js'
 import { manualPageContext } from './controller.js'
 
-const ENTER_ADDRESS_LINE_1_MESSAGE = "Enter the first line of your business' address"
+// Text is keys into the locale files (see common/helpers/i18n.js).
+const ENTER_ADDRESS_LINE_1_MESSAGE = 'qualifyingQuestions.businessAddress.manual.errors.enterAddressLine1'
 
 export const app = {
-  pageTitle: 'Main Business Address',
+  pageTitle: 'qualifyingQuestions.businessAddress.manual.pageTitle',
   items: regionItems
 }
 
