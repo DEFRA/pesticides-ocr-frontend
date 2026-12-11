@@ -93,7 +93,9 @@ export async function fetchRemoteExamples(repo, ref, fetchFn = fetch) {
   const files = (await listing.json()).filter((item) => item.type === 'file')
   const contents = await Promise.all(
     files.map(async (file) => {
-      const response = await get(file.download_url)
+      const response = await fetchFn(file.download_url, {
+        signal: AbortSignal.timeout(TIMEOUT_MS)
+      })
       if (!response.ok) {
         throw new Error(`GitHub returned ${response.status} for ${file.name}`)
       }
