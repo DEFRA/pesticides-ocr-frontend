@@ -2,10 +2,14 @@ import { createServer } from '#/server/server.js'
 import { answerUpToStoring, completeJourney, revisitStep } from '#/test-helpers/journey-helpers.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { getSessionCookie } from '#/test-helpers/session-helpers.js'
+import { withLanguage } from '#/server/common/helpers/language-path.js'
 
 const url = '/using-ppps/storage-addresses'
 const searchUrl = '/using-ppps/own-storage-address'
 const manualUrl = '/using-ppps/own-storage-address/manual'
+
+// Pages are asked for, and redirect, in English.
+const en = (path) => withLanguage(path, 'en')
 
 const barnLane = {
   addressLine1: '1 Barn Lane',
@@ -36,7 +40,7 @@ describe('#storageAddressesController', () => {
   })
 
   const post = (path, payload, cookie) =>
-    server.inject({ method: 'POST', url: path, payload, headers: { cookie } })
+    server.inject({ method: 'POST', url: en(path), payload, headers: { cookie } })
 
   // Stores PPPs at own sites, at another address, with the given addresses
   // entered by hand.
@@ -69,10 +73,10 @@ describe('#storageAddressesController', () => {
     test('Should send someone with no addresses yet to the address search', async () => {
       const cookie = await getSessionCookie(server, url)
 
-      const { statusCode, headers } = await server.inject({ method: 'GET', url, headers: { cookie } })
+      const { statusCode, headers } = await server.inject({ method: 'GET', url: en(url), headers: { cookie } })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe(searchUrl)
+      expect(headers.location).toBe(en(searchUrl))
     })
 
     test('Should be where storage location goes when another address is ticked', async () => {
@@ -85,13 +89,13 @@ describe('#storageAddressesController', () => {
         cookie
       )
 
-      expect(headers.location).toBe(url)
+      expect(headers.location).toBe(en(url))
     })
 
     test('Should return view with its title and heading', async () => {
       const cookie = await withAddresses([barnLane])
 
-      const { result, statusCode } = await server.inject({ method: 'GET', url, headers: { cookie } })
+      const { result, statusCode } = await server.inject({ method: 'GET', url: en(url), headers: { cookie } })
       const page = await revisitStep(server, { url, cookie })
 
       expect(statusCode).toBe(statusCodes.ok)
@@ -119,7 +123,7 @@ describe('#storageAddressesController', () => {
         .map((_index, link) => page(link).attr('href'))
         .get()
 
-      expect(changeLinks).toEqual([`${manualUrl}?address=1`, `${manualUrl}?address=2`])
+      expect(changeLinks).toEqual([en(`${manualUrl}?address=1`), en(`${manualUrl}?address=2`)])
     })
 
     test('Should offer Remove on each card as a form button styled as a link', async () => {
@@ -129,7 +133,7 @@ describe('#storageAddressesController', () => {
       const remove = page('.govuk-summary-card__action form')
 
       expect(remove.attr('method')).toBe('post')
-      expect(remove.attr('action')).toBe(`${url}/remove`)
+      expect(remove.attr('action')).toBe(en(`${url}/remove`))
       expect(remove.find('input[name="address"]').val()).toBe('1')
       expect(remove.find('button').hasClass('govuk-link')).toBe(true)
       expect(remove.find('button').text().replace(/\s+/g, ' ').trim()).toBe('Remove storage address 1')
@@ -153,13 +157,13 @@ describe('#storageAddressesController', () => {
 
       const page = await revisitStep(server, { url, cookie })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/using-ppps/storage-location')
+      expect(page('.govuk-back-link').attr('href')).toBe('/using-ppps/storage-location/en')
     })
 
     test('Should tell the browser not to store the page', async () => {
       const cookie = await withAddresses([barnLane])
 
-      const { headers } = await server.inject({ method: 'GET', url, headers: { cookie } })
+      const { headers } = await server.inject({ method: 'GET', url: en(url), headers: { cookie } })
 
       expect(headers['cache-control']).toBe('no-store')
     })
@@ -169,33 +173,33 @@ describe('#storageAddressesController', () => {
     test('Should go to a blank address search for another address when Yes is chosen', async () => {
       const cookie = await withAddresses([barnLane])
 
-      const { headers } = await post(url, { addAnother: 'yes' }, cookie)
+      const { headers } = await post(en(url), { addAnother: 'yes' }, cookie)
       const search = await revisitStep(server, { url: searchUrl, cookie })
 
-      expect(headers.location).toBe(searchUrl)
+      expect(headers.location).toBe(en(searchUrl))
       expect(search('#addressPostcode').val()).toBeFalsy()
-      expect(search('.govuk-back-link').attr('href')).toBe(url)
+      expect(search('.govuk-back-link').attr('href')).toBe(en(url))
     })
 
     test('Should go on to the quantity when No is chosen', async () => {
       const cookie = await withAddresses([barnLane])
 
-      const { headers } = await post(url, { addAnother: 'no' }, cookie)
+      const { headers } = await post(en(url), { addAnother: 'no' }, cookie)
 
-      expect(headers.location).toBe('/using-ppps/quantity')
+      expect(headers.location).toBe('/using-ppps/quantity/en')
     })
 
     test('Should go on to the storage contact when a third party also stores the products', async () => {
       const cookie = await withAddresses([barnLane], { storing: ['own', 'third-party'] })
 
-      const { headers } = await post(url, { addAnother: 'no' }, cookie)
+      const { headers } = await post(en(url), { addAnother: 'no' }, cookie)
       const contact = await revisitStep(server, {
-        url: '/using-ppps/third-party-storage-contact',
+        url: '/using-ppps/third-party-storage-contact/en',
         cookie
       })
 
-      expect(headers.location).toBe('/using-ppps/third-party-storage-contact')
-      expect(contact('.govuk-back-link').attr('href')).toBe(url)
+      expect(headers.location).toBe('/using-ppps/third-party-storage-contact/en')
+      expect(contact('.govuk-back-link').attr('href')).toBe(en(url))
     })
 
     test.each([[{}], [{ addAnother: 'maybe' }]])(
@@ -203,7 +207,7 @@ describe('#storageAddressesController', () => {
       async (payload) => {
         const cookie = await withAddresses([barnLane])
 
-        const { result, statusCode } = await post(url, payload, cookie)
+        const { result, statusCode } = await post(en(url), payload, cookie)
 
         expect(statusCode).toBe(statusCodes.ok)
         expect(result).toEqual(
@@ -218,23 +222,23 @@ describe('#storageAddressesController', () => {
     test('Should fill the manual address page with the address being changed', async () => {
       const cookie = await withAddresses([barnLane, millRoad])
 
-      const page = await revisitStep(server, { url: `${manualUrl}?address=2`, cookie })
+      const page = await revisitStep(server, { url: en(`${manualUrl}?address=2`), cookie })
 
       expect(page('#addressLine1').val()).toBe('2 Mill Road')
-      expect(page('.govuk-back-link').attr('href')).toBe(url)
+      expect(page('.govuk-back-link').attr('href')).toBe(en(url))
     })
 
     test('Should replace that address and go back to the list', async () => {
       const cookie = await withAddresses([barnLane, millRoad])
 
       const { headers } = await post(
-        `${manualUrl}?address=1`,
+        en(`${manualUrl}?address=1`),
         { ...barnLane, addressLine1: '3 Barn Lane' },
         cookie
       )
       const page = await revisitStep(server, { url, cookie })
 
-      expect(headers.location).toBe(url)
+      expect(headers.location).toBe(en(url))
       expect(cardsOf(page).map(({ site }) => site)).toEqual([
         '3 Barn Lane York YO1 7HH England',
         '2 Mill Road Leeds LS1 1AA Wales'
@@ -246,12 +250,12 @@ describe('#storageAddressesController', () => {
 
       const { statusCode, headers } = await server.inject({
         method: 'GET',
-        url: `${manualUrl}?address=9`,
+        url: en(`${manualUrl}?address=9`),
         headers: { cookie }
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe(url)
+      expect(headers.location).toBe(en(url))
     })
   })
 
@@ -259,10 +263,10 @@ describe('#storageAddressesController', () => {
     test('Should remove the address and renumber the rest', async () => {
       const cookie = await withAddresses([barnLane, millRoad])
 
-      const { headers } = await post(`${url}/remove`, { address: '1' }, cookie)
+      const { headers } = await post(en(`${url}/remove`), { address: '1' }, cookie)
       const page = await revisitStep(server, { url, cookie })
 
-      expect(headers.location).toBe(url)
+      expect(headers.location).toBe(en(url))
       expect(cardsOf(page)).toEqual([
         { title: 'Storage address 1', site: '2 Mill Road Leeds LS1 1AA Wales' }
       ])
@@ -271,9 +275,9 @@ describe('#storageAddressesController', () => {
     test('Should go to the address search once the last address is removed', async () => {
       const cookie = await withAddresses([barnLane])
 
-      const { headers } = await post(`${url}/remove`, { address: '1' }, cookie)
+      const { headers } = await post(en(`${url}/remove`), { address: '1' }, cookie)
 
-      expect(headers.location).toBe(searchUrl)
+      expect(headers.location).toBe(en(searchUrl))
     })
 
     test.each([[{ address: '9' }], [{ address: 'one' }], [{}]])(
@@ -281,10 +285,10 @@ describe('#storageAddressesController', () => {
       async (payload) => {
         const cookie = await withAddresses([barnLane])
 
-        const { headers } = await post(`${url}/remove`, payload, cookie)
+        const { headers } = await post(en(`${url}/remove`), payload, cookie)
         const page = await revisitStep(server, { url, cookie })
 
-        expect(headers.location).toBe(url)
+        expect(headers.location).toBe(en(url))
         expect(cardsOf(page)).toHaveLength(1)
       }
     )
@@ -298,7 +302,7 @@ describe('#storageAddressesController', () => {
       addressLine1: `${index + 1} Barn Lane`
     }))
 
-    const get = (path, cookie) => server.inject({ method: 'GET', url: path, headers: { cookie } })
+    const get = (path, cookie) => server.inject({ method: 'GET', url: en(path), headers: { cookie } })
 
     test('Should still ask whether to add another address with 19', async () => {
       const cookie = await withAddresses(twentyAddresses.slice(0, 19))
@@ -334,7 +338,7 @@ describe('#storageAddressesController', () => {
         cookie
       )
 
-      expect(headers.location).toBe('/using-ppps/quantity')
+      expect(headers.location).toBe('/using-ppps/quantity/en')
     })
 
     test('Should not add a 21st address entered by hand', async () => {
@@ -343,7 +347,7 @@ describe('#storageAddressesController', () => {
       const { headers } = await post(manualUrl, { ...barnLane, addressLine1: '21 Barn Lane' }, cookie)
       const page = await revisitStep(server, { url, cookie })
 
-      expect(headers.location).toBe(url)
+      expect(headers.location).toBe(en(url))
       expect(cardsOf(page)).toHaveLength(20)
       expect(page('main').text()).not.toEqual(expect.stringContaining('21 Barn Lane'))
     })
@@ -354,8 +358,8 @@ describe('#storageAddressesController', () => {
       ['GET', selectUrl, undefined],
       ['POST', selectUrl, { address: '0' }],
       ['GET', manualUrl, undefined],
-      ['GET', `${searchUrl}?address=1`, undefined],
-      ['POST', `${searchUrl}?address=1`, { addressPostcode: 'YO1 7HH' }],
+      ['GET', en(`${searchUrl}?address=1`), undefined],
+      ['POST', en(`${searchUrl}?address=1`), { addressPostcode: 'YO1 7HH' }],
       ['GET', `${selectUrl}?address=1`, undefined],
       ['POST', `${selectUrl}?address=1`, { address: '0' }]
     ])('Should send %s %s back to the list', async (method, path, payload) => {
@@ -363,38 +367,38 @@ describe('#storageAddressesController', () => {
 
       const { statusCode, headers } = await server.inject({
         method,
-        url: path,
+        url: en(path),
         payload,
         headers: { cookie }
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe(url)
+      expect(headers.location).toBe(en(url))
     })
 
     test('Should send Yes back to the list by way of the search', async () => {
       const cookie = await withAddresses(twentyAddresses)
 
-      const { headers } = await post(url, { addAnother: 'yes' }, cookie)
+      const { headers } = await post(en(url), { addAnother: 'yes' }, cookie)
       const search = await get(searchUrl, cookie)
 
-      expect(headers.location).toBe(searchUrl)
-      expect(search.headers.location).toBe(url)
+      expect(headers.location).toBe(en(searchUrl))
+      expect(search.headers.location).toBe(en(url))
     })
 
     test('Should still let an address on the list be changed', async () => {
       const cookie = await withAddresses(twentyAddresses)
 
-      const page = await revisitStep(server, { url: `${manualUrl}?address=3`, cookie })
+      const page = await revisitStep(server, { url: en(`${manualUrl}?address=3`), cookie })
       const { headers } = await post(
-        `${manualUrl}?address=3`,
+        en(`${manualUrl}?address=3`),
         { ...barnLane, addressLine1: '33 Barn Lane' },
         cookie
       )
       const list = await revisitStep(server, { url, cookie })
 
       expect(page('#addressLine1').val()).toBe('3 Barn Lane')
-      expect(headers.location).toBe(url)
+      expect(headers.location).toBe(en(url))
       expect(cardsOf(list)[2].site).toBe('33 Barn Lane York YO1 7HH England')
       expect(cardsOf(list)).toHaveLength(20)
     })
@@ -402,15 +406,15 @@ describe('#storageAddressesController', () => {
     test('Should keep change mode when sending the search back to the list', async () => {
       const cookie = await withAddresses(twentyAddresses)
 
-      const { headers } = await get(`${searchUrl}?change=true`, cookie)
+      const { headers } = await get(en(`${searchUrl}?change=true`), cookie)
 
-      expect(headers.location).toBe(`${url}?change=true`)
+      expect(headers.location).toBe(en(`${url}?change=true`))
     })
 
     test('Should ask whether to add another again once an address is removed', async () => {
       const cookie = await withAddresses(twentyAddresses)
 
-      await post(`${url}/remove`, { address: '1' }, cookie)
+      await post(en(`${url}/remove`), { address: '1' }, cookie)
       const page = await revisitStep(server, { url, cookie })
       const search = await get(searchUrl, cookie)
 
@@ -428,8 +432,8 @@ describe('#storageAddressesController', () => {
         { storageLocation: ['another-address'] },
         cookie
       )
-      await post(`${manualUrl}?change=true`, barnLane, cookie)
-      await post(`${manualUrl}?change=true`, millRoad, cookie)
+      await post(en(`${manualUrl}?change=true`), barnLane, cookie)
+      await post(en(`${manualUrl}?change=true`), millRoad, cookie)
 
       return cookie
     }
@@ -437,22 +441,22 @@ describe('#storageAddressesController', () => {
     test('Should keep change mode on its links and return to check answers on No', async () => {
       const cookie = await changing()
 
-      const page = await revisitStep(server, { url: `${url}?change=true`, cookie })
-      const { headers } = await post(`${url}?change=true`, { addAnother: 'no' }, cookie)
+      const page = await revisitStep(server, { url: en(`${url}?change=true`), cookie })
+      const { headers } = await post(en(`${url}?change=true`), { addAnother: 'no' }, cookie)
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/check-answers')
+      expect(page('.govuk-back-link').attr('href')).toBe('/check-answers/en')
       expect(page('.govuk-summary-card__action form').first().attr('action')).toBe(
-        `${url}/remove?change=true`
+        en(`${url}/remove?change=true`)
       )
-      expect(headers.location).toBe('/check-answers')
+      expect(headers.location).toBe('/check-answers/en')
     })
 
     test('Should keep change mode when an address is removed', async () => {
       const cookie = await changing()
 
-      const { headers } = await post(`${url}/remove?change=true`, { address: '1' }, cookie)
+      const { headers } = await post(en(`${url}/remove?change=true`), { address: '1' }, cookie)
 
-      expect(headers.location).toBe(`${url}?change=true`)
+      expect(headers.location).toBe(en(`${url}?change=true`))
     })
   })
 })

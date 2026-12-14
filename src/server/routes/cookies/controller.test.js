@@ -30,7 +30,7 @@ describe('#cookies route (EQ-363)', () => {
   test('GET /cookies renders the preferences page', async () => {
     const { statusCode, result } = await server.inject({
       method: 'GET',
-      url: '/cookies'
+      url: '/cookies/en'
     })
 
     expect(statusCode).toBe(statusCodes.ok)
@@ -100,7 +100,7 @@ describe('#cookies route (EQ-363)', () => {
     async (_description, value) => {
       const { result } = await server.inject({
         method: 'GET',
-        url: '/cookies',
+        url: '/cookies/en',
         headers: { cookie: `ocr_cookies_analytics=${value}` }
       })
       // The "yes" radio should be checked for a returning consenter.
@@ -111,7 +111,7 @@ describe('#cookies route (EQ-363)', () => {
   test('GET /cookies tolerates a malformed consent cookie (defaults to no)', async () => {
     const { statusCode, result } = await server.inject({
       method: 'GET',
-      url: '/cookies',
+      url: '/cookies/en',
       headers: { cookie: 'ocr_cookies_analytics=not-json' }
     })
     expect(statusCode).toBe(statusCodes.ok)

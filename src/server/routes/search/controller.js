@@ -1,9 +1,7 @@
 import { statusCodes } from '#/server/common/constants/status-codes.js'
-import {
-  backendErrorResponse,
-  UNAVAILABLE_MESSAGE
-} from '#/server/common/helpers/backend-error-response.js'
+import { backendErrorResponse } from '#/server/common/helpers/backend-error-response.js'
 import { getForwardedToken } from '#/server/common/helpers/forwarded-token.js'
+import { getTranslator } from '#/server/common/helpers/i18n.js'
 import { app, SEARCH_FIELD } from './options.js'
 import { exampleReference, toReference } from './reference.js'
 import { searchRegister } from './search-data.js'
@@ -13,12 +11,6 @@ import { fetchExport } from './search-client.js'
 
 const VIEW = 'search/index'
 
-const FORBIDDEN_MESSAGE = 'You do not have permission to search the register'
-
-// Uses the configured prefix, so it is built per request.
-const invalidReferenceMessage = () =>
-  `Enter a reference in the correct format, like ${exampleReference()}`
-
 // Context every render of the page needs.
 const pageContext = (search) => ({
   exampleReference: exampleReference(),
@@ -27,27 +19,38 @@ const pageContext = (search) => ({
 
 // Error summary context for a single message. A message about the search term
 // itself links to (and is shown on) the field; anything else is summary-only.
-function errorContext(message, { onField = false } = {}) {
+function errorContext(t, message, { onField = false } = {}) {
   return {
-    pageTitle: `Error: ${app.pageTitle}`,
+    pageTitle: `${t('common.errorPrefix')} ${t(app.pageTitle)}`,
     errorList: [
       onField ? { text: message, href: `#${SEARCH_FIELD}` } : { text: message }
     ],
-    errors: onField ? { [SEARCH_FIELD]: { text: message } } : {}
+    errors: onField
+      ? {
+          [SEARCH_FIELD]: {
+            text: message,
+            visuallyHiddenText: t('common.errorVisuallyHidden')
+          }
+        }
+      : {}
   }
 }
+
+// Uses the configured prefix, so it is built per request.
+const invalidReferenceMessage = (t) =>
+  t('search.errors.invalidReference', { example: exampleReference() })
 
 // A 400 on a reference is the backend rejecting its format. A free-text term is
 // already bounded to what the backend accepts, so any other 400 is unexpected
 // and shown as a service problem.
-function apiErrorContext(statusCode, isReference) {
+function apiErrorContext(t, statusCode, isReference) {
   if (statusCode === statusCodes.badRequest && isReference) {
-    return errorContext(invalidReferenceMessage(), { onField: true })
+    return errorContext(t, invalidReferenceMessage(t), { onField: true })
   }
   if (statusCode === statusCodes.forbidden) {
-    return errorContext(FORBIDDEN_MESSAGE)
+    return errorContext(t, t('search.errors.forbidden'))
   }
-  return errorContext(UNAVAILABLE_MESSAGE)
+  return errorContext(t, t('common.serviceUnavailable'))
 }
 
 const handleApiError = (err, request, h, { search, isReference }) =>
@@ -56,7 +59,7 @@ const handleApiError = (err, request, h, { search, isReference }) =>
     render: (statusCode) =>
       h.view(VIEW, {
         ...pageContext(search),
-        ...apiErrorContext(statusCode, isReference)
+        ...apiErrorContext(getTranslator(request), statusCode, isReference)
       })
   })
 
@@ -70,12 +73,17 @@ export const searchController = {
       return h.view(VIEW, pageContext())
     }
 
+    const t = getTranslator(request)
+    // As the layout's langUrl: links stay as they are without a language in the URL.
+    const lang = request.app?.lang
+
     try {
       const token = getForwardedToken(request)
       const { operators, pagination } = await searchRegister({
         query: search,
         page,
-        token
+        token,
+        t
       })
 
       const { totalPages, totalRecords } = pagination
@@ -87,12 +95,12 @@ export const searchController = {
       return h.view(VIEW, {
         ...pageContext(search),
         ...(totalPages > 1 && {
-          pageTitle: `${app.pageTitle} (page ${page} of ${totalPages})`
+          pageTitle: t('search.pageTitleWithPage', { page, totalPages })
         }),
         operators,
-        resultRows: buildResultRows(operators),
+        resultRows: buildResultRows(operators, t),
         totalRecords,
-        pagination: buildPagination(search, pagination)
+        pagination: buildPagination(search, pagination, { t, lang })
       })
     } catch (err) {
       return handleApiError(err, request, h, { search, isReference: false })
@@ -110,9 +118,11 @@ export const exportController = {
     const reference = toReference(search)
 
     if (!reference) {
+      const t = getTranslator(request)
+
       return h.view(VIEW, {
         ...pageContext(search),
-        ...errorContext(invalidReferenceMessage(), { onField: true })
+        ...errorContext(t, invalidReferenceMessage(t), { onField: true })
       })
     }
 

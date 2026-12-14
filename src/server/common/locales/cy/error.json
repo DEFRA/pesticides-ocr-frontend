@@ -1,0 +1,7 @@
+{
+  "notFound": "Page not found",
+  "forbidden": "Forbidden",
+  "unauthorized": "Unauthorized",
+  "badRequest": "Bad Request",
+  "somethingWentWrong": "Something went wrong"
+}

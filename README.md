@@ -216,6 +216,80 @@ Pages live in `src/server/routes/<journey>/<page>/`, with `index.js` (route plug
 See [Folder structure and naming conventions](./AGENTS.md#folder-structure-and-naming-conventions)
 before adding a new page.
 
+### Page text (English and Welsh)
+
+Every page is in English and Welsh. The language is the end of the URL, so a bookmark opens the page in the language it was saved in:
+
+| URL                 | Language                         |
+| ------------------- | -------------------------------- |
+| `/business-name/en` | English                          |
+| `/business-name/cy` | Welsh                            |
+| `/business-name`    | redirects to `/business-name/en` |
+
+The [GOV.UK language navigation](https://design-system.service.gov.uk/components/language-navigation/), below the phase banner on the right with the back link on the left (as in aqie-front-end), links to the same page in the other language, and `<html lang>` is set to `en` or `cy`. Links, form posts and redirects stay in the page's language, including Change on check answers and the way back to it. The health check, static files and the case-officer sign-in pages keep their URLs (see `language-path.js`). The sign-in pages come from `@defra/hapi-oidc-auth` and are in English only.
+
+Until the Welsh text arrives, each page can show a temporary `en` or `cy` tag above its content. It is on locally and off in production by default; set `SHOW_LANGUAGE_LABEL=true` to show it elsewhere. Remove the tag from `src/server/common/templates/layouts/page.njk` (`data-testid="language-label"`) and the `showLanguageLabel` config key once the translations are in.
+
+#### Where the text is
+
+All page text, including error messages, is in `src/server/common/locales`, one file per area of the service:
+
+```text
+locales/en/qualifying-questions.json    locales/cy/qualifying-questions.json
+locales/en/using-ppps.json              locales/cy/using-ppps.json
+locales/en/common.json                  locales/cy/common.json
+...
+```
+
+A key is the file name (in camelCase), then the page, then the text: `qualifyingQuestions.businessName.heading` is `businessName.heading` in `qualifying-questions.json`.
+
+- In a view: `{{ t("qualifyingQuestions.businessName.heading") }}`, and `{{ langUrl("/business-name") }}` for a link.
+- In `options.js`: page titles and Joi messages are keys, translated when the page is shown.
+- In a controller: `getTranslator(request)` from `helpers/i18n.js` gives the page's `t`.
+- `{name}` in the text is filled in: `t("search.resultCount.many", { count: 12 })`.
+- Dates: `{{ dateText("2026-12-08") }}` gives "8 December 2026" (and `"2026-12"` gives "December 2026"), with the month name from `common.months`. It takes only `yyyy-mm-dd` or `yyyy-mm`; anything else is shown as it is.
+- A sentence with a link in it is one text with a `{link}` placeholder, so the translator can put the link where Welsh word order needs it:
+
+  ```njk
+  {% set linkHtml %}<a class="govuk-link" href="{{ langUrl('/cookies') }}">{{ t("cookieBanner.changeSettingsLink") }}</a>{% endset %}
+  {{ tHtml("cookieBanner.changeSettings", { link: linkHtml | safe }) }}
+  ```
+
+  `tHtml` escapes the text and anything not marked `| safe`.
+
+- The layout and its partials use `appText` instead of `t`, because the sign-in plugin's pages extend the layout and pass their own `t`.
+
+To add or change text, change both the `en` and `cy` file. Until it's translated, the Welsh file holds the English. The tests fail if a key used in the code is missing, if `cy` doesn't have exactly the same keys as `en`, or if a translation loses a `{placeholder}`. A new area needs a new file in both folders.
+
+#### Getting the Welsh translated
+
+The text is sent to a professional translator. Export it as a spreadsheet (CSV, opens in Excel) with a row for each text:
+
+```bash
+npm run translations:export                 # writes welsh-translations.csv
+```
+
+The translator fills in the **Welsh** column. **Status** shows which rows still need translating. Rows left empty keep their current Welsh.
+
+When it comes back, import it into `locales/cy`:
+
+```bash
+npm run translations:import -- welsh-translations.csv
+```
+
+The import checks every row first and changes nothing if any row has an unknown key or doesn't keep the `{placeholders}` from the English. It lists the rows to fix.
+
+The translation may come back as a **Word document** instead:
+
+- **The spreadsheet as a table in Word:** copy the table into Excel, save it as **CSV UTF-8**, and import it as above.
+- **Free text, page by page:** edit `locales/cy/*.json` by hand. Search `locales/en` for the English to find its key, and put the Welsh under the same key in the `cy` file.
+
+Notes for the translator:
+
+- Keep anything in `{braces}` as it is, e.g. `{count}`.
+- A text with `{link}` in it is a whole sentence, with the link's own text in the key ending `Link`. Put `{link}` wherever it belongs in the Welsh.
+- Month names in dates are in `common.json` (`months`), so they're translated like any other text.
+
 ### Npm scripts
 
 All available Npm scripts can be seen in [package.json](./package.json)

@@ -1,0 +1,23 @@
+{
+  "continue": "Continue",
+  "change": "Change",
+  "errorSummaryTitle": "There is a problem",
+  "back": "Back",
+  "errorPrefix": "Error:",
+  "serviceUnavailable": "Sorry, there is a problem with the service. Try again later.",
+  "errorVisuallyHidden": "Error",
+  "months": {
+    "january": "January",
+    "february": "February",
+    "march": "March",
+    "april": "April",
+    "may": "May",
+    "june": "June",
+    "july": "July",
+    "august": "August",
+    "september": "September",
+    "october": "October",
+    "november": "November",
+    "december": "December"
+  }
+}
