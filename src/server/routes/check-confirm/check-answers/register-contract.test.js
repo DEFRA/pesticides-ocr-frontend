@@ -27,6 +27,8 @@ import { hortiSubsectorsValues } from '#/server/routes/using-ppps/horti-subsecto
 import { memberSchemesValues } from '#/server/routes/using-ppps/member-schemes/items.js'
 import { ADD_ANOTHER } from '#/server/routes/using-ppps/storage-addresses/items.js'
 import { getSessionCookie } from '#/test-helpers/session-helpers.js'
+import { DEFAULT_LANGUAGE } from '#/server/common/helpers/i18n.js'
+import { splitLanguage, withLanguage } from '#/server/common/helpers/language-path.js'
 
 // Example submissions that between them take every branch of the journey. The
 // backend has an identical copy and checks POST /register accepts each one; see
@@ -106,7 +108,9 @@ const PAGE_ANSWERS = {
   '/using-ppps/quantity': usingAnswer('quantity')
 }
 
-const pathOf = (location) => new URL(location, 'http://localhost').pathname
+// The page's path without the language its URL ends in (/en).
+const pathOf = (location) => splitLanguage(new URL(location, 'http://localhost').pathname).path
+const inEnglish = (url) => withLanguage(url, DEFAULT_LANGUAGE)
 
 // Every page the journey can send an applicant to, so a page added to the
 // journey fails the coverage test until an example walks through it. The
@@ -144,13 +148,13 @@ async function walkJourney(server, submission, sent, visitedPages = new Set()) {
   const cookie = await getSessionCookie(server, FIRST_PAGE)
   const get = (url) => {
     visitedPages.add(pathOf(url))
-    return server.inject({ method: 'GET', url, headers: { cookie } })
+    return server.inject({ method: 'GET', url: inEnglish(url), headers: { cookie } })
   }
   const post = (url, answers) => {
     visitedPages.add(pathOf(url))
     return server.inject({
       method: 'POST',
-      url,
+      url: inEnglish(url),
       headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
       payload: asForm(answers)
     })
@@ -209,7 +213,7 @@ async function walkJourney(server, submission, sent, visitedPages = new Set()) {
   for (let step = 0; step < MAX_STEPS; step++) {
     if (page === CHECK_ANSWERS_PAGE) {
       const response = await post(CHECK_ANSWERS_PAGE, {})
-      expect(response.headers.location, 'check answers should submit').toBe('/confirmation')
+      expect(pathOf(response.headers.location), 'check answers should submit').toBe('/confirmation')
       return withLfLineBreaks(sent.body)
     }
 
