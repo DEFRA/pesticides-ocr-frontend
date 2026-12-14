@@ -1,5 +1,5 @@
 import { getSession } from '#/server/common/helpers/get-session.js'
-import { nextPageUrl, redirectToNextPage, withChangeMode } from '#/server/common/helpers/journey-navigation.js'
+import { redirectToNextPage, withChangeMode } from '#/server/common/helpers/journey-navigation.js'
 import { getNextPage } from '#/server/common/helpers/journey.js'
 import { backendError } from '#/server/common/helpers/ocr-backend-client.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
@@ -35,12 +35,6 @@ const LINK_NOT_USED = {
 
 const hasVerificationForContact = (request) => isVerificationFor(request, contactEmail(request))
 
-// True for the progressive-enhancement script's auto-chained request (see
-// verify-email's outcomes.js `auto: true`), so the response can give back a
-// URL to follow instead of a redirect the fetch call would otherwise need
-// to replay manually.
-const wantsJson = (request) => (request.headers.accept || '').includes('application/json')
-
 function render(request, h, { message, linkExpired = false } = {}) {
   const expiryMinutes = minutesUntil(getEmailVerification(request).expiresAt)
   const page = {
@@ -50,16 +44,14 @@ function render(request, h, { message, linkExpired = false } = {}) {
     resent: request.yar.flash(RESENT_FLASH).length > 0,
     changeHref: withChangeMode(request, EMAIL_PAGE),
     resendAction: withChangeMode(request, RESEND_PATH),
+    continueAction: withChangeMode(request, CHECK_YOUR_EMAIL_PAGE),
     ...(message && { errorList: [{ text: message }] })
   }
 
-  return wantsJson(request) ? page : h.view(VIEW, page)
+  return h.view(VIEW, page)
 }
 
-const backToEmailPage = (request, h) => {
-  const url = withChangeMode(request, EMAIL_PAGE)
-  return wantsJson(request) ? { redirectTo: url } : h.redirect(url)
-}
+const backToEmailPage = (request, h) => h.redirect(withChangeMode(request, EMAIL_PAGE))
 
 export const get = {
   handler(request, h) {
@@ -91,9 +83,6 @@ export const post = {
 
     const nextPage = getNextPage(EMAIL_PAGE, getSession(request, 'formSession'))
 
-    if (wantsJson(request)) {
-      return { redirectTo: nextPageUrl(request, nextPage) }
-    }
     return redirectToNextPage(request, h, nextPage)
   }
 }

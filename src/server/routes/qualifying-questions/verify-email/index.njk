@@ -13,7 +13,7 @@
     {% endfor %}
 
     {% if action %}
-      <form method="post" action="{{ action.action }}" novalidate{% if action.ajax %} data-verify-email-ajax{% endif %}>
+      <form method="post" action="{{ action.action }}" novalidate>
         {{ govukButton({ text: action.text }) }}
       </form>
     {% endif %}

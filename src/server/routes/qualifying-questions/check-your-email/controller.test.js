@@ -94,12 +94,22 @@ describe('#checkYourEmailController', () => {
       expect(details.text()).toEqual(expect.stringContaining('check that the email address shown is correct'))
     })
 
-    test('Should not show a Continue button or change-email link (Figma)', async () => {
+    test('Should show a Continue button for an address confirmed in another browser or on another device', async () => {
+      const cookie = await enterEmail()
+
+      const page = load((await visit(cookie)).result)
+      const continueForm = page('main form').filter((_index, form) => form.attribs.action === '/check-your-email')
+
+      expect(page('main form')).toHaveLength(2)
+      expect(continueForm.attr('method')).toBe('post')
+      expect(continueForm.find('button').text().trim()).toBe('Continue')
+    })
+
+    test('Should not show a change-email link', async () => {
       const cookie = await enterEmail()
 
       const page = load((await visit(cookie)).result)
 
-      expect(page('main form')).toHaveLength(1)
       expect(page('main').text()).not.toEqual(expect.stringContaining('different device'))
       expect(page('main a:contains("Change email address")')).toHaveLength(0)
     })
@@ -111,7 +121,8 @@ describe('#checkYourEmailController', () => {
 
       expect(page('.govuk-back-link').attr('href')).toBe('/check-answers')
       expect(page('main form').map((_index, form) => form.attribs.action).get()).toEqual([
-        '/check-your-email/resend?change=true'
+        '/check-your-email/resend?change=true',
+        '/check-your-email?change=true'
       ])
     })
 
@@ -123,6 +134,7 @@ describe('#checkYourEmailController', () => {
       const page = load(result)
 
       expect(page('details.govuk-details').attr('open')).toBeDefined()
+      expect(page('main button:contains("Continue")')).toHaveLength(0)
     })
 
     test('Should ask for the email address when no link has been sent', async () => {
@@ -181,6 +193,7 @@ describe('#checkYourEmailController', () => {
       expect(statusCode).toBe(statusCodes.ok)
       expect(errorSummaryOf(result)).toBe(message)
       expect(page('details.govuk-details').attr('open') !== undefined).toBe(opensResend)
+      expect(page('main button:contains("Continue")')).toHaveLength(opensResend ? 0 : 1)
       expect((await visit(cookie, '/business-name')).headers.location).toBe('/check-your-email')
     })
 
@@ -191,20 +204,6 @@ describe('#checkYourEmailController', () => {
       const { statusCode } = await post(cookie, '/check-your-email')
 
       expect(statusCode).toBe(statusCodes.badGateway)
-    })
-
-    test('Should return the next page as JSON for the auto-chained progressive-enhancement call', async () => {
-      const cookie = await enterEmail()
-      vi.mocked(getCurrentEmailVerification).mockResolvedValueOnce(currentVerification('verified'))
-
-      const response = await server.inject({
-        method: 'POST',
-        url: '/check-your-email',
-        headers: { cookie, accept: 'application/json' }
-      })
-
-      expect(response.statusCode).toBe(statusCodes.ok)
-      expect(response.result).toEqual({ redirectTo: '/business-name' })
     })
 
     test('Should show the error page when the backend rejects the journey token', async () => {

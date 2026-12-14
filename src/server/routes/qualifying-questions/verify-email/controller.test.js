@@ -124,10 +124,15 @@ describe('#verifyEmailController', () => {
       expect(text).toEqual(expect.stringContaining('Select the button to confirm this is your email address.'))
       expect(forms).toEqual([{ action: '/verify-email', method: 'post', button: 'Confirm email address' }])
       expect(load(response.result)('.govuk-back-link')).toHaveLength(0)
-      expect(load(response.result)('form[data-verify-email-ajax]')).toHaveLength(1)
     })
 
-    test.each(['/verify-email', '/verify-email?token=', '/verify-email?token=a&token=b'])(
+    test.each([
+      '/verify-email',
+      '/verify-email?token=',
+      '/verify-email?token=a&token=b',
+      '/verify-email?token=not-a-real-token',
+      `/verify-email?token=${TOKEN}x`
+    ])(
       'Should say the link is not valid for %s',
       async (url) => {
         const cookie = await otherBrowser()
@@ -186,40 +191,6 @@ describe('#verifyEmailController', () => {
       const { headers } = await post(cookie)
 
       expect(headers.location).toBe('/verify-email')
-      expect(verifyEmailToken).not.toHaveBeenCalled()
-    })
-
-    test('Should return the outcome as JSON for the progressive-enhancement script (Option 3)', async () => {
-      const cookie = await openLink(await journeyBrowser())
-      vi.mocked(verifyEmailToken).mockResolvedValueOnce(linkVerified({ sameJourney: true }))
-
-      const response = await server.inject({
-        method: 'POST',
-        url: '/verify-email',
-        headers: { cookie, accept: 'application/json' }
-      })
-
-      expect(response.statusCode).toBe(statusCodes.ok)
-      expect(response.result).toMatchObject({
-        heading: 'Your email address has been verified',
-        action: { text: 'Continue', action: '/check-your-email' }
-      })
-      // The session-backed outcome is still recorded, so a plain reload
-      // (non-JS fallback) shows the same result.
-      expect(pageOf(await visit(cookie)).heading).toBe('Your email address has been verified')
-    })
-
-    test('Should return the current outcome as JSON when posting without a token', async () => {
-      const cookie = await otherBrowser()
-
-      const response = await server.inject({
-        method: 'POST',
-        url: '/verify-email',
-        headers: { cookie, accept: 'application/json' }
-      })
-
-      expect(response.statusCode).toBe(statusCodes.ok)
-      expect(response.result).toMatchObject({ heading: 'This link is not valid' })
       expect(verifyEmailToken).not.toHaveBeenCalled()
     })
   })

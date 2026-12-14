@@ -1,3 +1,4 @@
+import { FEATURE_FLAGS } from '#/server/common/constants/feature-flags.js'
 import { getSession } from './get-session.js'
 import {
   CHECK_ANSWERS_PAGE,
@@ -113,10 +114,19 @@ const PAGES_AFTER_EMAIL = [
 export const needsVerifiedEmail = (path = '') =>
   PAGES_AFTER_EMAIL.some((page) => path === page || path.startsWith(`${page}/`))
 
+export const isEmailVerificationEnabled = (request) =>
+  request.featureFlags.isEnabled(FEATURE_FLAGS.EMAIL_VERIFICATION)
+
 // Sends the applicant to confirm their address first. From check answers,
-// change mode brings them back there once it is confirmed.
+// change mode brings them back there once it is confirmed. Does nothing while
+// the emailVerification flag is off, as the pages it sends them to answer 404.
 export function requireVerifiedEmail(request, h) {
-  if (!needsVerifiedEmail(request.path) || !contactEmail(request) || isEmailVerified(request)) {
+  if (
+    !isEmailVerificationEnabled(request) ||
+    !needsVerifiedEmail(request.path) ||
+    !contactEmail(request) ||
+    isEmailVerified(request)
+  ) {
     return h.continue
   }
   const changeMode = request.path.startsWith(CHECK_ANSWERS_PAGE) || request.query?.change === 'true'

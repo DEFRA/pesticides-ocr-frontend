@@ -9,7 +9,8 @@ import { backendError, errorBody } from '#/server/common/helpers/ocr-backend-cli
 import {
   EMAIL_NOT_VERIFIED_FLASH,
   EMAIL_PAGE,
-  clearEmailVerification
+  clearEmailVerification,
+  isEmailVerificationEnabled
 } from '#/server/common/helpers/email-verification.js'
 import {
   ADDRESS_SEARCH_KEY,
@@ -36,10 +37,11 @@ export const post = {
       return h.redirect(`${missingPage}?change=true`)
     }
 
-    // The backend only registers an email address verified on this journey, and
-    // fails closed without the token, so don't send a doomed request.
+    // With email verification on, the backend only registers an email address
+    // verified on this journey, and fails closed without the token, so don't
+    // send a doomed request.
     const journeyToken = getJourneyToken(request)
-    if (!journeyToken) {
+    if (isEmailVerificationEnabled(request) && !journeyToken) {
       throw backendError(
         statusCodes.serviceUnavailable,
         'Registration needs JOURNEY_TOKEN_SECRET, which is not configured'
@@ -51,7 +53,7 @@ export const post = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        [TOKEN_HEADER]: journeyToken
+        ...(journeyToken && { [TOKEN_HEADER]: journeyToken })
       },
       body: JSON.stringify(formSession)
     }

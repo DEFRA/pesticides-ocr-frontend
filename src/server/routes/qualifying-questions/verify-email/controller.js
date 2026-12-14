@@ -11,20 +11,17 @@ const VIEW = 'qualifying-questions/verify-email/index'
 const TOKEN_KEY = 'emailVerificationLinkToken'
 const OUTCOME_KEY = 'emailVerificationLinkOutcome'
 
-// `ajax: true` tells the template to let the client-side script intercept
-// this one form, so a real user's click resolves in place on this page
-// instead of a second page/template (still a POST, still gated on the click).
 const CONFIRM_PAGE = {
   heading: 'Confirm your email address',
   paragraphs: ['Select the button to confirm this is your email address.'],
-  action: { text: 'Confirm email address', action: VERIFY_EMAIL_PAGE, ajax: true }
+  action: { text: 'Confirm email address', action: VERIFY_EMAIL_PAGE }
 }
 
-const CONFIRMED_CODES = new Set(['VERIFIED', 'TOKEN_ALREADY_USED'])
+// The backend's link token: 32 random bytes, base64url-encoded without padding.
+// Anything else can't be a real link, so it is never kept in the session.
+const LINK_TOKEN_FORMAT = /^[A-Za-z0-9_-]{43}$/
 
-// True when the client-side script asked for the result as JSON, so it can
-// swap it into the current page instead of following a redirect/reload.
-const wantsJson = (request) => (request.headers.accept || '').includes('application/json')
+const CONFIRMED_CODES = new Set(['VERIFIED', 'TOKEN_ALREADY_USED'])
 
 // This browser started the journey if it holds the link that was sent.
 function buildOutcomeView(request) {
@@ -41,7 +38,7 @@ export const get = {
   handler(request, h) {
     if ('token' in request.query) {
       const { token } = request.query
-      if (typeof token === 'string' && token) {
+      if (typeof token === 'string' && LINK_TOKEN_FORMAT.test(token)) {
         request.yar.set(TOKEN_KEY, token)
       } else {
         request.yar.clear(TOKEN_KEY)
@@ -59,15 +56,12 @@ export const get = {
 }
 
 // The outcome is kept in the session and shown by the GET, so refreshing the
-// page doesn't post the used token again. When the request asks for JSON
-// (the progressive-enhancement script), the same content is returned
-// directly instead of via a redirect, so it can be swapped into the page
-// the applicant is already on.
+// page doesn't post the used token again.
 export const post = {
   async handler(request, h) {
     const token = request.yar.get(TOKEN_KEY)
     if (!token) {
-      return wantsJson(request) ? buildOutcomeView(request) : h.redirect(VERIFY_EMAIL_PAGE)
+      return h.redirect(VERIFY_EMAIL_PAGE)
     }
 
     let result
@@ -86,6 +80,6 @@ export const post = {
 
     request.yar.set(OUTCOME_KEY, { code, sameJourney })
 
-    return wantsJson(request) ? buildOutcomeView(request) : h.redirect(VERIFY_EMAIL_PAGE)
+    return h.redirect(VERIFY_EMAIL_PAGE)
   }
 }

@@ -1,4 +1,5 @@
 {% extends 'layouts/page.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/details/macro.njk" import govukDetails %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
@@ -44,6 +45,14 @@
       html: resendHtml,
       open: linkExpired
     }) }}
+
+    {# Picks up a link confirmed in another browser or on another device.
+       Nothing to pick up once the link has expired: the applicant needs a new one. #}
+    {% if not linkExpired %}
+      <form method="post" action="{{ continueAction }}" novalidate>
+        {{ govukButton({ text: "Continue", preventDoubleClick: true }) }}
+      </form>
+    {% endif %}
 
   </div>
 </div>

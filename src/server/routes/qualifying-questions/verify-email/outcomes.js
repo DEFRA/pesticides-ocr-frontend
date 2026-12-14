@@ -3,12 +3,7 @@ import { RESEND_PATH } from '../check-your-email/controller.js'
 
 const GO_BACK = 'Go back to the browser where you started to continue.'
 
-// `auto: true` lets the progressive-enhancement script chain straight into
-// this step once the applicant's Confirm click has already resolved
-// (same-browser case only), instead of making them click Continue as well.
-// The non-JS fallback still renders this as a normal button and a second
-// page, so nothing here changes the no-JS/D5 behaviour.
-const continueJourney = { text: 'Continue', action: CHECK_YOUR_EMAIL_PAGE, auto: true }
+const continueJourney = { text: 'Continue', action: CHECK_YOUR_EMAIL_PAGE }
 
 const confirmed = (heading, paragraph) => ({ continueHere }) => ({
   heading,
