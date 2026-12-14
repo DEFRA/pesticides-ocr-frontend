@@ -18,6 +18,7 @@ import { metrics } from '@defra/cdp-metrics'
 import { hapiOidcAuth } from '@defra/hapi-oidc-auth'
 import { applyMockIdentity } from './common/helpers/mock-identity.js'
 import { featureFlags } from './plugins/feature-flags.js'
+import { staffActions } from './plugins/staff-actions.js'
 
 // In mock mode, normalise the signed-in demo identity to the configured display
 // name so the header and the account page agree (see mock-identity.js). No-op in
@@ -122,6 +123,7 @@ export async function createServer() {
     // after sessionCache (@hapi/yar) and nunjucksConfig (@hapi/vision) since it
     // relies on both. The applicant register journey stays unauthenticated.
     entraAuthPlugin(),
+    staffActions,
     featureFlags,
     router // Register all the controllers/routes defined in src/server/router.js
   ])
