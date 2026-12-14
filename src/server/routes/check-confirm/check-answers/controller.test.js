@@ -3,6 +3,7 @@ import { load } from 'cheerio'
 
 import { createServer } from '#/server/server.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { getSessionCookie } from '#/test-helpers/session-helpers.js'
 import { config } from '#/config/config.js'
 import {
@@ -31,7 +32,7 @@ describe('#checkAnswersController', () => {
   })
 
   const loadAnswers = (cookie) =>
-    server.inject({ method: 'GET', url: '/check-answers', headers: { cookie } })
+    server.inject({ method: 'GET', url: '/check-answers/en', headers: { cookie } })
 
   const answerAs = (cookie) => (url, payload) =>
     server.inject({ method: 'POST', url, headers: { cookie }, payload })
@@ -75,7 +76,7 @@ describe('#checkAnswersController', () => {
     test('Should return view', async () => {
       const { result, statusCode } = await server.inject({
         method: 'GET',
-        url: '/check-answers'
+        url: '/check-answers/en'
       })
 
       expect(result).toEqual(expect.stringContaining('Check Answers |'))
@@ -96,7 +97,7 @@ describe('#checkAnswersController', () => {
 
       const { result } = await server.inject({
         method: 'GET',
-        url: '/check-answers',
+        url: '/check-answers/en',
         headers: { cookie }
       })
 
@@ -131,14 +132,14 @@ describe('#checkAnswersController', () => {
         'PPP activity details'
       )
       expect(storing.find('.govuk-summary-list__value').text().trim()).toBe('At sites we own')
-      expect(storing.find('a').attr('href')).toBe('/using-ppps/storing?change=true')
+      expect(storing.find('a').attr('href')).toBe('/using-ppps/storing/en?change=true')
       expect(storing.find('.govuk-visually-hidden').text().trim()).toBe('storing products')
 
       expect(storing.next().find('dt').text().trim()).toBe('PPP store location')
       expect(quantity.find('.govuk-summary-list__value').text().trim()).toBe(
         '1 to 29 litres or kilograms'
       )
-      expect(quantity.find('a').attr('href')).toBe('/using-ppps/quantity?change=true')
+      expect(quantity.find('a').attr('href')).toBe('/using-ppps/quantity/en?change=true')
       expect(quantity.find('.govuk-visually-hidden').text().trim()).toBe(
         'quantity of PPPs or adjuvants used in the last year'
       )
@@ -166,7 +167,7 @@ describe('#checkAnswersController', () => {
       expect(row.find('.govuk-summary-list__value').html()).toEqual(
         expect.stringMatching(/Arable\s*<br>\s*Outdoor vegetables/)
       )
-      expect(row.find('a').attr('href')).toBe('/using-ppps/agri-subsectors?change=true')
+      expect(row.find('a').attr('href')).toBe('/using-ppps/agri-subsectors/en?change=true')
       expect(row.find('.govuk-visually-hidden').text().trim()).toBe('agricultural sectors')
     })
 
@@ -187,7 +188,7 @@ describe('#checkAnswersController', () => {
 
       expect(row.prev().find('dt').text().trim()).toBe('Agricultural sectors')
       expect(row.find('.govuk-summary-list__value').text().trim()).toBe('Gardens and Lawncare')
-      expect(row.find('a').attr('href')).toBe('/using-ppps/amenity-subsectors?change=true')
+      expect(row.find('a').attr('href')).toBe('/using-ppps/amenity-subsectors/en?change=true')
       expect(row.find('.govuk-visually-hidden').text().trim()).toBe('amenity sectors')
     })
 
@@ -211,7 +212,7 @@ describe('#checkAnswersController', () => {
 
       expect(row.prev().find('dt').text().trim()).toBe('Amenity sectors')
       expect(row.find('.govuk-summary-list__value').text().trim()).toBe('Ornamental Plants')
-      expect(row.find('a').attr('href')).toBe('/using-ppps/horti-subsectors?change=true')
+      expect(row.find('a').attr('href')).toBe('/using-ppps/horti-subsectors/en?change=true')
       expect(row.find('.govuk-visually-hidden').text().trim()).toBe('horticultural sectors')
     })
 
@@ -249,20 +250,68 @@ describe('#checkAnswersController', () => {
         'PPP store location 3'
       ])
       expect(rows.eq(0).find('.govuk-summary-list__value').text().trim()).toBe('At the main business address')
-      expect(rows.eq(0).find('a').attr('href')).toBe('/using-ppps/storage-location?change=true')
+      expect(rows.eq(0).find('a').attr('href')).toBe('/using-ppps/storage-location/en?change=true')
       expect(rows.eq(1).find('.govuk-summary-list__value').html()).toEqual(
         expect.stringMatching(/1 Barn Lane\s*<br>\s*York\s*<br>\s*YO1 7HH\s*<br>\s*England/)
       )
-      expect(rows.eq(1).find('a').attr('href')).toBe('/using-ppps/storage-addresses?change=true')
+      expect(rows.eq(1).find('a').attr('href')).toBe('/using-ppps/storage-addresses/en?change=true')
       expect(rows.eq(2).find('.govuk-summary-list__value').html()).toEqual(
         expect.stringMatching(
           /Sam Store\s*<br>\s*Warehouse manager\s*<br>\s*Safe Storage Ltd\s*<br>\s*01234 567890\s*<br>\s*sam@example.com/
         )
       )
-      expect(rows.eq(2).find('a').attr('href')).toBe('/using-ppps/third-party-storage-contact?change=true')
+      expect(rows.eq(2).find('a').attr('href')).toBe('/using-ppps/third-party-storage-contact/en?change=true')
       expect(rows.eq(2).find('.govuk-visually-hidden').text().trim()).toBe('PPP store location 3')
       expect(rows.eq(2).next().find('dt').text().trim()).toBe(
         'Quantity of PPPs or adjuvants used in the last year'
+      )
+    })
+
+    test('Should keep the Welsh language on every Change link, including the storage ones', async () => {
+      const cookie = await getSessionCookie(server, '/business-contact')
+      const answer = answerAs(cookie)
+
+      await answer('/business-contact', {
+        contactName: 'Jo Bloggs',
+        contactJobTitle: 'Owner',
+        contactTelephone: '01234 567890',
+        contactEmail: 'jo@example.com'
+      })
+      await answer('/business-name', { businessName: 'Pesticides Ltd' })
+      await answer('/business-address/manual', MANUAL_BUSINESS_ADDRESS)
+      await answer('/business-activities', { businessActivities: [USING] })
+      await answer('/using-ppps/storing', { storing: ['own', 'third-party'] })
+      await answer('/using-ppps/storage-location', { storageLocation: ['main-address', 'another-address'] })
+      await answer('/using-ppps/own-storage-address/manual', {
+        addressLine1: '1 Barn Lane',
+        addressLine2: '',
+        addressTown: 'York',
+        addressPostcode: 'YO1 7HH',
+        addressRegion: 'england'
+      })
+      await answer('/using-ppps/third-party-storage-contact', {
+        contactName: 'Sam Store',
+        businessName: 'Safe Storage Ltd',
+        contactJobTitle: 'Warehouse manager',
+        contactTelephone: '01234 567890',
+        contactEmail: 'sam@example.com'
+      })
+      await answer('/using-ppps/quantity', { quantity: '1-29' })
+
+      const { result } = await server.inject({ method: 'GET', url: '/check-answers/cy', headers: { cookie } })
+      const changeLinks = load(result)('a')
+        .map((_index, link) => load(result)(link).attr('href'))
+        .get()
+        .filter((href) => href.includes('change=true'))
+
+      expect(changeLinks.length).toBeGreaterThan(5)
+      expect(changeLinks.filter((href) => !href.includes('/cy?change=true'))).toEqual([])
+      expect(changeLinks).toEqual(
+        expect.arrayContaining([
+          '/using-ppps/storage-location/cy?change=true',
+          '/using-ppps/storage-addresses/cy?change=true',
+          '/using-ppps/third-party-storage-contact/cy?change=true'
+        ])
       )
     })
 
@@ -291,7 +340,7 @@ describe('#checkAnswersController', () => {
 
       await server.inject({
         method: 'POST',
-        url: '/business-name',
+        url: '/business-name/en',
         headers: { cookie },
         payload: { businessName: 'Pesticides Ltd' }
       })
@@ -314,7 +363,7 @@ describe('#checkAnswersController', () => {
 
       await server.inject({
         method: 'POST',
-        url: '/business-contact?change=true',
+        url: '/business-contact/en?change=true',
         headers: { cookie },
         payload: {
           contactName: 'Jo Bloggs',
@@ -331,7 +380,7 @@ describe('#checkAnswersController', () => {
 
       expect(row).toHaveLength(1)
       expect(row.find('.govuk-summary-list__value').text().trim()).toBe('Farm manager')
-      expect(row.find('a').attr('href')).toBe('/business-contact?change=true')
+      expect(row.find('a').attr('href')).toBe('/business-contact/en?change=true')
       expect(row.find('.govuk-visually-hidden').text().trim()).toBe('job title or role')
     })
 
@@ -349,7 +398,7 @@ describe('#checkAnswersController', () => {
       expect(row.find('.govuk-summary-list__value').text().trim()).toBe(
         'Another organisation applies PPPs on our behalf'
       )
-      expect(row.find('a').attr('href')).toBe('/using-ppps/who-applies?change=true')
+      expect(row.find('a').attr('href')).toBe('/using-ppps/who-applies/en?change=true')
       expect(row.find('.govuk-visually-hidden').text().trim()).toBe('who applies PPPs')
     })
 
@@ -391,13 +440,13 @@ describe('#checkAnswersController', () => {
         expect(name.next().find('dt').text().trim()).toBe('Contractor address')
 
         expect(name.find('.govuk-summary-list__value').text().trim()).toBe('Spray Contractors Ltd')
-        expect(name.find('a').attr('href')).toBe('/using-ppps/contractor-address?change=true')
+        expect(name.find('a').attr('href')).toBe('/using-ppps/contractor-address/en?change=true')
         expect(name.find('.govuk-visually-hidden').text().trim()).toBe('contractor name')
 
         expect(address.find('.govuk-summary-list__value').html().trim()).toBe(
           '1 High Street<br>York<br>YO1 7HH<br>Wales'
         )
-        expect(address.find('a').attr('href')).toBe('/using-ppps/contractor-address?change=true')
+        expect(address.find('a').attr('href')).toBe('/using-ppps/contractor-address/en?change=true')
         expect(address.find('.govuk-visually-hidden').text().trim()).toBe('contractor address')
       })
 
@@ -429,7 +478,7 @@ describe('#checkAnswersController', () => {
         expect(sectors.find('.govuk-summary-list__value').html().trim()).toBe(
           'Amenity<br>Public Services and Local Authorities'
         )
-        expect(sectors.find('a').attr('href')).toBe('/using-ppps/ppp-sectors?change=true')
+        expect(sectors.find('a').attr('href')).toBe('/using-ppps/ppp-sectors/en?change=true')
         expect(sectors.find('.govuk-visually-hidden').text().trim()).toBe('main sectors of work')
       })
 
@@ -466,7 +515,7 @@ describe('#checkAnswersController', () => {
 
       await server.inject({
         method: 'POST',
-        url: '/business-contact?change=true',
+        url: '/business-contact/en?change=true',
         headers: { cookie },
         payload: {
           contactName: 'Jo Bloggs',
@@ -487,14 +536,14 @@ describe('#checkAnswersController', () => {
 
       await server.inject({
         method: 'POST',
-        url: '/business-name',
+        url: '/business-name/en',
         headers: { cookie },
         payload: { businessName: '<img src=x onerror=alert(1)>' }
       })
 
       const { result } = await server.inject({
         method: 'GET',
-        url: '/check-answers',
+        url: '/check-answers/en',
         headers: { cookie }
       })
 
@@ -529,7 +578,7 @@ describe('#checkAnswersController', () => {
     const submit = (cookie) =>
       server.inject({
         method: 'POST',
-        url: '/check-answers',
+        url: '/check-answers/en',
         ...(cookie ? { headers: { cookie } } : {}),
         payload: {}
       })
@@ -548,7 +597,7 @@ describe('#checkAnswersController', () => {
       const { statusCode, headers } = await submit(cookie)
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/confirmation')
+      expect(headers.location).toBe('/confirmation/en')
     })
 
     test('Should send the answers held in session to the backend', async () => {
@@ -589,7 +638,7 @@ describe('#checkAnswersController', () => {
 
       const { result } = await server.inject({
         method: 'GET',
-        url: '/confirmation',
+        url: '/confirmation/en',
         headers: { cookie }
       })
 
@@ -619,7 +668,7 @@ describe('#checkAnswersController', () => {
       // Nothing was stored, so the confirmation page has no reference to show.
       const confirmation = await server.inject({
         method: 'GET',
-        url: '/confirmation',
+        url: '/confirmation/en',
         headers: { cookie }
       })
 
@@ -634,7 +683,7 @@ describe('#checkAnswersController', () => {
       const { statusCode, headers } = await submit(cookie)
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-name?change=true')
+      expect(headers.location).toBe('/business-name/en?change=true')
       expect(registerCalls(fetchSpy)).toHaveLength(0)
     })
 
@@ -646,7 +695,7 @@ describe('#checkAnswersController', () => {
 
       const [, options] = registerCalls(fetchSpy).at(-1)
 
-      expect(headers.location).toBe('/confirmation')
+      expect(headers.location).toBe('/confirmation/en')
       expect(JSON.parse(options.body)).toEqual({
         businessActivities: [SELLING],
         businessName: 'Pesticides Ltd',
@@ -664,7 +713,7 @@ describe('#checkAnswersController', () => {
       const [, options] = registerCalls(fetchSpy).at(-1)
       const body = JSON.parse(options.body)
 
-      expect(headers.location).toBe('/confirmation')
+      expect(headers.location).toBe('/confirmation/en')
       expect(body.usingPPPs).toEqual(expect.objectContaining({ storing: ['no'], quantity: '60-149' }))
       expect(body).not.toHaveProperty('storing')
       expect(body).not.toHaveProperty('quantity')
@@ -677,7 +726,7 @@ describe('#checkAnswersController', () => {
       await submit(cookie)
       const businessName = await server.inject({
         method: 'GET',
-        url: '/business-name',
+        url: '/business-name/en',
         headers: { cookie }
       })
 
@@ -690,12 +739,12 @@ describe('#checkAnswersController', () => {
 
       await submit(cookie)
       const search = await revisitStep(server, { url: ADDRESS_SEARCH_PAGE, cookie })
-      const select = await server.inject({ method: 'GET', url: ADDRESS_SELECT_PAGE, headers: { cookie } })
+      const select = await server.inject({ method: 'GET', url: withLanguage(ADDRESS_SELECT_PAGE, 'en'), headers: { cookie } })
 
       expect(search('#addressPostcode').val()).toBeFalsy()
       expect(search('#addressBuilding').val()).toBeFalsy()
       expect(select.statusCode).toBe(statusCodes.redirect)
-      expect(select.headers.location).toBe(ADDRESS_SEARCH_PAGE)
+      expect(select.headers.location).toBe(withLanguage(ADDRESS_SEARCH_PAGE, 'en'))
     })
 
     test('Should clear the own storage address search once the registration is submitted', async () => {
@@ -703,7 +752,7 @@ describe('#checkAnswersController', () => {
       const cookie = await completeJourney(server)
       await server.inject({
         method: 'POST',
-        url: OWN_STORAGE_ADDRESS_PAGE,
+        url: withLanguage(OWN_STORAGE_ADDRESS_PAGE, 'en'),
         headers: { cookie },
         payload: { addressPostcode: 'LS1 1AA', addressBuilding: 'Lower Meadow Barn' }
       })
@@ -712,14 +761,14 @@ describe('#checkAnswersController', () => {
       const search = await revisitStep(server, { url: OWN_STORAGE_ADDRESS_PAGE, cookie })
       const select = await server.inject({
         method: 'GET',
-        url: OWN_STORAGE_ADDRESS_SELECT_PAGE,
+        url: withLanguage(OWN_STORAGE_ADDRESS_SELECT_PAGE, 'en'),
         headers: { cookie }
       })
 
       expect(search('#addressPostcode').val()).toBeFalsy()
       expect(search('#addressBuilding').val()).toBeFalsy()
       expect(select.statusCode).toBe(statusCodes.redirect)
-      expect(select.headers.location).toBe(OWN_STORAGE_ADDRESS_PAGE)
+      expect(select.headers.location).toBe(withLanguage(OWN_STORAGE_ADDRESS_PAGE, 'en'))
     })
 
     test('Should not submit the same registration twice', async () => {
@@ -730,7 +779,7 @@ describe('#checkAnswersController', () => {
       const { headers } = await submit(cookie)
 
       expect(registerCalls(fetchSpy)).toHaveLength(1)
-      expect(headers.location).toBe('/business-contact?change=true')
+      expect(headers.location).toBe('/business-contact/en?change=true')
     })
 
     test('Should register a second business in the same session without the first reference', async () => {
@@ -750,7 +799,7 @@ describe('#checkAnswersController', () => {
   })
 
   test('Should tell the browser not to store the page', async () => {
-    const { headers } = await server.inject({ method: 'GET', url: '/check-answers' })
+    const { headers } = await server.inject({ method: 'GET', url: '/check-answers/en' })
 
     expect(headers['cache-control']).toBe('no-store')
   })
@@ -760,20 +809,38 @@ describe('#checkAnswersController', () => {
     const formActionOf = (html) => load(html)('main form').attr('action')
 
     const visit = (url, cookie) =>
-      server.inject({ method: 'GET', url, headers: { cookie } })
+      server.inject({ method: 'GET', url: withLanguage(url, 'en'), headers: { cookie } })
 
     const submit = (url, cookie, payload) =>
-      server.inject({ method: 'POST', url, headers: { cookie }, payload })
+      server.inject({ method: 'POST', url: withLanguage(url, 'en'), headers: { cookie }, payload })
 
     test('Should link each answer to its page in change mode', async () => {
       const cookie = await completeJourney(server)
 
       const { result } = await loadAnswers(cookie)
 
-      expect(result).toEqual(expect.stringContaining('href="/business-name?change=true"'))
-      expect(result).toEqual(expect.stringContaining('href="/business-contact?change=true"'))
-      expect(result).not.toEqual(expect.stringContaining('href="/using-ppps/storing?change=true"'))
-      expect(result).not.toEqual(expect.stringContaining('href="/using-ppps/quantity?change=true"'))
+      expect(result).toEqual(expect.stringContaining('href="/business-name/en?change=true"'))
+      expect(result).toEqual(expect.stringContaining('href="/business-contact/en?change=true"'))
+      expect(result).not.toEqual(expect.stringContaining('href="/using-ppps/storing/en?change=true"'))
+      expect(result).not.toEqual(expect.stringContaining('href="/using-ppps/quantity/en?change=true"'))
+    })
+
+    test('Should keep Welsh through Change and back to check answers', async () => {
+      const cookie = await completeJourney(server)
+
+      const answers = await server.inject({ method: 'GET', url: '/check-answers/cy', headers: { cookie } })
+      const change = await server.inject({ method: 'GET', url: '/business-name/cy?change=true', headers: { cookie } })
+      const { headers } = await server.inject({
+        method: 'POST',
+        url: '/business-name/cy?change=true',
+        headers: { cookie },
+        payload: { businessName: 'Crop Care Ltd' }
+      })
+
+      expect(answers.result).toEqual(expect.stringContaining('href="/business-name/cy?change=true"'))
+      expect(backLinkOf(change.result)).toBe('/check-answers/cy')
+      expect(formActionOf(change.result)).toBe('/business-name/cy?change=true')
+      expect(headers.location).toBe('/check-answers/cy')
     })
 
     test('Should return to check answers with the amended value', async () => {
@@ -785,9 +852,9 @@ describe('#checkAnswersController', () => {
       })
       const { result } = await loadAnswers(cookie)
 
-      expect(formActionOf(page.result)).toBe('/business-name?change=true')
+      expect(formActionOf(page.result)).toBe('/business-name/en?change=true')
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/check-answers')
+      expect(headers.location).toBe('/check-answers/en')
       expect(result).toEqual(expect.stringContaining('Crop Care Ltd'))
       expect(result).not.toEqual(expect.stringContaining('Pesticides Ltd'))
     })
@@ -798,7 +865,7 @@ describe('#checkAnswersController', () => {
       const page = await visit('/business-name?change=true', cookie)
       const { result } = await loadAnswers(cookie)
 
-      expect(backLinkOf(page.result)).toBe('/check-answers')
+      expect(backLinkOf(page.result)).toBe('/check-answers/en')
       expect(result).toEqual(expect.stringContaining('Pesticides Ltd'))
     })
 
@@ -812,9 +879,9 @@ describe('#checkAnswersController', () => {
 
       expect(invalid.statusCode).toBe(statusCodes.ok)
       expect(invalid.result).toEqual(expect.stringContaining('Enter a business name'))
-      expect(backLinkOf(invalid.result)).toBe('/check-answers')
-      expect(formActionOf(invalid.result)).toBe('/business-name?change=true')
-      expect(valid.headers.location).toBe('/check-answers')
+      expect(backLinkOf(invalid.result)).toBe('/check-answers/en')
+      expect(formActionOf(invalid.result)).toBe('/business-name/en?change=true')
+      expect(valid.headers.location).toBe('/check-answers/en')
     })
 
     test('Should ask the PPP questions in turn once using PPPs is ticked', async () => {
@@ -833,11 +900,11 @@ describe('#checkAnswersController', () => {
         quantity: '30-59'
       })
 
-      expect(activities.headers.location).toBe('/using-ppps/who-applies?change=true')
-      expect(whoApplies.headers.location).toBe('/using-ppps/ppp-sectors?change=true')
-      expect(sectors.headers.location).toBe('/using-ppps/storing?change=true')
-      expect(storing.headers.location).toBe('/using-ppps/quantity?change=true')
-      expect(quantity.headers.location).toBe('/check-answers')
+      expect(activities.headers.location).toBe('/using-ppps/who-applies/en?change=true')
+      expect(whoApplies.headers.location).toBe('/using-ppps/ppp-sectors/en?change=true')
+      expect(sectors.headers.location).toBe('/using-ppps/storing/en?change=true')
+      expect(storing.headers.location).toBe('/using-ppps/quantity/en?change=true')
+      expect(quantity.headers.location).toBe('/check-answers/en')
     })
 
     test('Should return to check answers once the business activities are changed', async () => {
@@ -847,7 +914,7 @@ describe('#checkAnswersController', () => {
         businessActivities: [SELLING]
       })
 
-      expect(headers.location).toBe('/check-answers')
+      expect(headers.location).toBe('/check-answers/en')
     })
 
     test('Should remove answers an amended answer makes irrelevant', async () => {
@@ -901,10 +968,10 @@ describe('#checkAnswersController', () => {
       const name = await visit('/business-name', cookie)
       const activities = await visit('/business-activities', cookie)
 
-      expect(backLinkOf(activities.result)).toBe('/business-address')
-      expect(backLinkOf(address.result)).toBe('/business-name')
-      expect(backLinkOf(name.result)).toBe('/verify-email')
-      expect(backLinkOf(contact.result)).toBe('/start')
+      expect(backLinkOf(activities.result)).toBe('/business-address/en')
+      expect(backLinkOf(address.result)).toBe('/business-name/en')
+      expect(backLinkOf(name.result)).toBe('/verify-email/en')
+      expect(backLinkOf(contact.result)).toBe('/start/en')
     })
 
     test('Should not show a back link on check answers', async () => {
@@ -920,7 +987,7 @@ describe('#checkAnswersController', () => {
 
       const { headers } = await submit('/business-name', cookie, { businessName: 'Crop Care Ltd' })
 
-      expect(headers.location).toBe('/business-address')
+      expect(headers.location).toBe('/business-address/en')
     })
 
     test('Should ask the business address and activities before check answers when only selling', async () => {
@@ -935,9 +1002,9 @@ describe('#checkAnswersController', () => {
         '/business-activities',
         '/check-answers'
       ])
-      expect(locations).not.toContain('/sell')
-      expect(backLinkOf(activities.result)).toBe('/business-address')
-      expect(backLinkOf(address.result)).toBe('/business-name')
+      expect(locations).not.toContain('/sell/en')
+      expect(backLinkOf(activities.result)).toBe('/business-address/en')
+      expect(backLinkOf(address.result)).toBe('/business-name/en')
     })
 
     test('Should show the address and contact on check answers when only selling', async () => {
@@ -983,7 +1050,7 @@ describe('#checkAnswersController', () => {
       })
       const { result } = await loadAnswers(cookie)
 
-      expect(headers.location).toBe('/check-answers')
+      expect(headers.location).toBe('/check-answers/en')
       expect(result).toEqual(expect.stringContaining('Seller of amateur plant protection products'))
       expect(result).toEqual(expect.stringContaining('Lower Meadow Barn'))
       expect(result).toEqual(expect.stringContaining('Jo Bloggs'))

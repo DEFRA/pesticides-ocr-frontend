@@ -1,0 +1,58 @@
+{
+  "addressFields": {
+    "addressLine1": "Address line 1",
+    "addressLine2": "Address line 2 (optional)",
+    "town": "Town or city",
+    "postcode": "Postcode",
+    "country": "Country",
+    "errors": {
+      "enterPostcode": "Enter a postcode",
+      "enterRealPostcode": "Enter a real postcode",
+      "enterTown": "Enter town or city",
+      "selectCountry": "Select a country",
+      "addressLine1TooLong": "Address line 1 must be 100 characters or less",
+      "addressLine2TooLong": "Address line 2 must be 100 characters or less",
+      "townTooLong": "Town or city must be 100 characters or less"
+    }
+  },
+  "contactFields": {
+    "errors": {
+      "enterName": "Enter a contact name",
+      "nameTooLong": "Contact name must be 100 characters or less",
+      "jobTitleTooLong": "Job title or role must be 100 characters or less",
+      "enterTelephone": "Enter a telephone number",
+      "telephoneTooLong": "Telephone number must be 20 characters or less",
+      "invalidTelephone": "Enter a valid telephone number",
+      "enterEmail": "Enter an email address",
+      "emailTooLong": "Email address must be 254 characters or less",
+      "invalidEmail": "Enter a valid email address"
+    }
+  },
+  "addressLookup": {
+    "postcode": "Postcode",
+    "postcodeHint": "For example AA3 1AB",
+    "building": "Building name or number (optional)",
+    "buildingHint": "For example, 15 or Prospect Cottage",
+    "findAddress": "Find an address",
+    "orEnterManually": "or {link}",
+    "enterManually": "enter an address manually",
+    "searchAgain": "Search again",
+    "oneAddressFound": "{count} address found",
+    "addressesFound": "{count} addresses found",
+    "foundOne": "{count} address found for {postcode}.",
+    "foundOneWithBuilding": "{count} address found for {postcode} and {building}.",
+    "foundMany": "{count} addresses found for {postcode}.",
+    "foundManyWithBuilding": "{count} addresses found for {postcode} and {building}.",
+    "useThisAddress": "Use this address",
+    "selectAddress": "Select an address",
+    "noResultsHeading": "No address found",
+    "noResultsPageTitle": "No Address Found",
+    "notFound": "We could not find an address for {postcode}.",
+    "notFoundWithBuilding": "We could not find an address for {building} and {postcode}.",
+    "searchAgainOrEnterManually": "{searchAgain} or {enterManually}.",
+    "errors": {
+      "buildingTooLong": "Building name or number must be 100 characters or less",
+      "selectAddress": "Select an address"
+    }
+  }
+}

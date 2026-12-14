@@ -1,0 +1,213 @@
+{
+  "ownStorageAddress": {
+    "heading": "What is the location where you store PPPs?",
+    "intro": "If PPPs are stored at a location without its own postcode, use the nearest associated postcode. You'll be able to enter the address details manually if needed.",
+    "manual": {
+      "intro": "This is the address most relevant to the PPP you store.",
+      "errors": {
+        "enterAddressLine1": "Enter address line 1, typically the building and street"
+      }
+    }
+  },
+  "agriSubsectors": {
+    "pageTitle": "What agricultural sectors do you apply PPPs in?",
+    "heading": "What agricultural sectors do you apply PPPs in?",
+    "hint": "Select all that apply",
+    "otherLabel": "Other",
+    "otherHint": "Describe your main type of work in a few words",
+    "items": {
+      "arable": "Arable",
+      "outdoorVegetables": "Outdoor vegetables",
+      "grasslandsFodder": "Grasslands and fodder crops",
+      "potatoes": "Potatoes"
+    },
+    "errors": {
+      "selectSubsectorOrOther": "Select an agricultural sector or describe your main type of work",
+      "otherTooLong": "Please use 100 characters or fewer"
+    }
+  },
+  "amenitySubsectors": {
+    "pageTitle": "What amenity sectors do you apply PPPs in?",
+    "heading": "What amenity sectors do you apply PPPs in?",
+    "hint": "Select all that apply",
+    "otherLabel": "Other",
+    "otherHint": "Describe your main type of work in a few words",
+    "items": {
+      "gardensLawncare": "Gardens and Lawncare",
+      "infrastructureTransport": "Infrastructure and Transport",
+      "sitePropertyMaintenance": "Site and Property Maintenance",
+      "sportsPublicAmenity": "Sports and Public Amenity land"
+    },
+    "errors": {
+      "selectSubsectorOrOther": "Select an amenity sector or describe your main type of work",
+      "otherTooLong": "Please use 100 characters or fewer"
+    }
+  },
+  "contractorAddress": {
+    "pageTitle": "Who applies PPPs on your behalf?",
+    "heading": "Who applies PPPs on your behalf?",
+    "intro": "Provide details of third parties that apply PPPs on your behalf, for example contract sprayers.",
+    "nameLabel": "Business or company name",
+    "errors": {
+      "enterName": "Enter the business or company name",
+      "nameTooLong": "Business or company name must be 100 characters or less",
+      "enterAddressLine1": "Enter address line 1, typically the building and street"
+    }
+  },
+  "hortiSubsectors": {
+    "pageTitle": "What horticultural sectors do you apply PPPs in?",
+    "heading": "What horticultural sectors do you apply PPPs in?",
+    "hint": "Select all that apply",
+    "otherLabel": "Other",
+    "otherHint": "Describe your main type of work in a few words",
+    "items": {
+      "edibleProtected": "Edible protected crops",
+      "orchards": "Orchards",
+      "ornamentals": "Ornamental Plants",
+      "softFruits": "Soft Fruits – Outdoor and Protected",
+      "viticulture": "Viticulture"
+    },
+    "errors": {
+      "selectSubsectorOrOther": "Select a horticultural sector or describe your main type of work",
+      "otherTooLong": "Please use 100 characters or fewer"
+    }
+  },
+  "memberSchemes": {
+    "pageTitle": "Are you a member of any assurance schemes? (optional)",
+    "heading": "Are you a member of any assurance schemes? (optional)",
+    "hint": "Select all that apply.",
+    "otherLabel": "Other",
+    "otherHint": "Enter the names of any assurance schemes not listed.",
+    "items": {
+      "redTractor": "Red Tractor",
+      "leaf": "LEAF Marque",
+      "soilAssociationOrganic": "Soil Association Organic",
+      "sqc": "Scottish Quality Crops (SQC)"
+    },
+    "itemHints": {
+      "redTractor": "This includes Red Tractor Assurance for crops, fresh produce, sugar beet or salads.",
+      "leaf": "Linking Environment And Farming certification.",
+      "soilAssociationOrganic": "This includes certified organic farming, growing or processing schemes.",
+      "sqc": "For businesses operating under Scottish quality crop assurance guidelines."
+    },
+    "errors": {
+      "selectSchemeOrOther": "Select a member scheme or describe your main type of work",
+      "otherTooLong": "Please use 100 characters or fewer"
+    }
+  },
+  "pppSectors": {
+    "pageTitle": "Which sector are your PPP activities in?",
+    "heading": "Which sector are your PPP activities in?",
+    "intro": "Include activities where PPPs are applied by another organisation on your behalf.",
+    "hint": "Select all that apply.",
+    "otherLabel": "Other",
+    "otherHint": "Describe your main type of work in a few words",
+    "items": {
+      "agriculture": "Agriculture",
+      "amenity": "Amenity",
+      "businessPremises": "Business premises",
+      "forestry": "Forestry",
+      "horticulture": "Horticulture",
+      "publicServices": "Public Services and Local Authorities",
+      "schoolsUniversities": "Schools and universities",
+      "sportsClubs": "Sports Clubs and Facilities"
+    },
+    "itemHints": {
+      "agriculture": "This includes arable, outdoor vegetables, grasslands and fodder crops.",
+      "amenity": "This includes managing public spaces, parks, sports grounds, golf courses, school fields, railway tracks, roadsides and industrial estates.",
+      "businessPremises": "This includes property maintenance and Caretaking.",
+      "forestry": "This includes managing woodlands, commercial timber forests, tree plantations and commercial woodland nurseries.",
+      "horticulture": "This includes edible protected crops, orchards and soft fruit, and ornamentals."
+    },
+    "errors": {
+      "selectSectorOrOther": "Select a sector or describe your main type of work",
+      "otherTooLong": "Please use 100 characters or fewer"
+    }
+  },
+  "quantity": {
+    "pageTitle": "What quantity of PPPs or adjuvants do you use in a typical year?",
+    "heading": "What quantity of PPPs or adjuvants do you use in a typical year?",
+    "hint": "Estimate the total amount of undiluted product used in a typical year. If you use both liquid and solid products, use 1 litre as roughly equivalent to 1 kilogram. Select the range that best matches the total amount in litres or kilograms.",
+    "unit": "litres or kilograms",
+    "items": {
+      "from1To29": "1 to 29",
+      "from30To59": "30 to 59",
+      "from60To149": "60 to 149",
+      "from150To399": "150 to 399",
+      "from400Plus": "400 and over"
+    },
+    "errors": {
+      "selectUsingQuantity": "Select the quantity of PPPs or adjuvants you use in a typical year"
+    }
+  },
+  "storageLocation": {
+    "pageTitle": "Which Of Your Sites Store PPPs",
+    "heading": "Which of your sites store PPPs?",
+    "hint": "Select all that apply",
+    "items": {
+      "mainAddressAt": "At {addressLine1}",
+      "mainAddress": "At the main business address",
+      "anotherAddress": "Another address"
+    },
+    "errors": {
+      "selectStorageLocation": "Select which of your sites store PPPs"
+    }
+  },
+  "storing": {
+    "pageTitle": "Where Are The Products Stored",
+    "heading": "Where are the products stored?",
+    "intro": "Only include sites where more than 50 litres or 50 kilograms of PPPs are stored at any one time.",
+    "hint": "Select all that apply",
+    "items": {
+      "own": "At sites we own",
+      "thirdParty": "By a third party on our behalf",
+      "no": "We do not store PPPs"
+    },
+    "errors": {
+      "selectStoring": "Select where the products are stored",
+      "notStoringWithOthers": "Select where the products are stored, or select ‘We do not store PPPs’"
+    }
+  },
+  "whoApplies": {
+    "pageTitle": "Who mainly applies PPPs for your organisation?",
+    "heading": "Who mainly applies PPPs for your organisation?",
+    "items": {
+      "self": "We apply PPPs ourselves or on behalf of other organisations",
+      "contractor": "Another organisation applies PPPs on our behalf"
+    },
+    "errors": {
+      "selectWhoApplies": "Select who applies PPPs for your organisation"
+    }
+  },
+  "storageAddresses": {
+    "pageTitle": "Additional Storage Addresses",
+    "heading": "Additional storage addresses",
+    "cardTitle": "Storage address {number}",
+    "remove": "Remove",
+    "storageSite": "Storage site",
+    "changeHiddenText": "storage site for {title}",
+    "addAnotherLegend": "Do you want to add another address?",
+    "maximumReached": "You have added the maximum of {max} storage addresses.",
+    "items": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "errors": {
+      "selectAddAnother": "Select yes if you want to add another address"
+    }
+  },
+  "thirdPartyStorageContact": {
+    "pageTitle": "Who stores PPPs on your behalf?",
+    "heading": "Who stores PPPs on your behalf?",
+    "intro": "We may need to contact someone about your organisation's PPP storage. This should be a person with knowledge of these activities.",
+    "contactName": "Contact name",
+    "businessName": "Business name",
+    "jobTitle": "Job title or role (optional)",
+    "telephone": "Telephone number",
+    "email": "Email address",
+    "errors": {
+      "enterBusinessName": "Enter the business name",
+      "businessNameTooLong": "Business name must be 100 characters or less"
+    }
+  }
+}

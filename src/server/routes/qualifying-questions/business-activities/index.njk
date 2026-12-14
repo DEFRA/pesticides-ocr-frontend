@@ -5,16 +5,16 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
 {% block content %}
-{% set question = "Which activities does your organisation carry out?" %}
+{% set question = t("qualifyingQuestions.businessActivities.heading") %}
 
 <div class="govuk-grid-row">
 
   <div class="govuk-grid-column-full">
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
     <h1 class="govuk-heading-l">{{ question }}</h1>
 
-    <p class="govuk-body">These activities must be carried out in Great Britain (England, Scotland or Wales).</p>
+    <p class="govuk-body">{{ t("qualifyingQuestions.businessActivities.intro") }}</p>
 
     <form method="post" action="{{ formAction }}" novalidate>
 
@@ -27,7 +27,7 @@
           }
         },
         hint: {
-          text: "Select all that apply."
+          text: t("qualifyingQuestions.businessActivities.hint")
         },
         errorMessage: errors["businessActivities"] if errors["businessActivities"],
         items: items,
@@ -35,14 +35,14 @@
       }) }}
 
       {{ govukButton({
-        text: "Continue",
+        text: t("common.continue"),
         type: "submit"
       }) }}
 
     </form>
 
     <p class="govuk-body">
-      <a class="govuk-link" href="/not-eligible">I only use plant protection products (PPPs) in my own home or garden</a>
+      <a class="govuk-link" href="{{ langUrl("/not-eligible") }}">{{ t("qualifyingQuestions.businessActivities.notEligibleLink") }}</a>
     </p>
   </div>
 </div>

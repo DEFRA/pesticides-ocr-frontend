@@ -6,16 +6,16 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
 {% block content %}
-{% set question = "Which sector are your PPP activities in?" %}
+{% set question = t("usingPpps.pppSectors.heading") %}
 
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
 
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
     <h1 class="govuk-heading-l">{{ question }}</h1>
 
-    <p class="govuk-body">Include activities where PPPs are applied by another organisation on your behalf.</p>
+    <p class="govuk-body">{{ t("usingPpps.pppSectors.intro") }}</p>
 
     <form method="post" action="{{ formAction }}" novalidate>
 
@@ -29,7 +29,7 @@
           }
         },
         hint: {
-          text: "Select all that apply.",
+          text: t("usingPpps.pppSectors.hint"),
           classes: "govuk-!-margin-bottom-6"
         },
         errorMessage: errors["professionalSectors"] if errors["professionalSectors"],
@@ -42,17 +42,17 @@
         value: values["professionalSectorsOther"] if values,
         id: "professionalSectorsOther",
         label: {
-          text: "Other",
+          text: t("usingPpps.pppSectors.otherLabel"),
           classes: "govuk-!-margin-bottom-3"
         },
         hint: {
-          text: "Describe your main type of work in a few words"
+          text: t("usingPpps.pppSectors.otherHint")
         },
         errorMessage: errors["professionalSectorsOther"] if errors["professionalSectorsOther"]
       }) }}
 
       {{ govukButton({
-        text: "Continue",
+        text: t("common.continue"),
         type: "submit"
       }) }}
 

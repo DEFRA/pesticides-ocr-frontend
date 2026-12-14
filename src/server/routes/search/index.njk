@@ -11,16 +11,16 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
 
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
-    <form method="get" action="/search" novalidate>
+    <form method="get" action="{{ langUrl('/search') }}" novalidate>
       {{ govukInput({
         label: {
-          text: "Search the register",
+          text: t("search.label"),
           classes: "govuk-label--l",
           isPageHeading: true
         },
-        hint: { text: "Search for a reference, such as " + exampleReference + ", or a business name, contact name, email, town or postcode. Use * to match any characters." },
+        hint: { text: t("search.hint", { example: exampleReference }) },
         id: "search",
         name: "search",
         value: search,
@@ -30,15 +30,15 @@
         errorMessage: errors["search"] if errors and errors["search"]
       }) }}
 
-      {{ govukButton({ text: "Search" }) }}
+      {{ govukButton({ text: t("search.button") }) }}
     </form>
 
     {% if operators and operators.length == 0 %}
-    <p class="govuk-body">No results found</p>
+    <p class="govuk-body">{{ t("search.noResults") }}</p>
     {% endif %}
 
     {% if operators.length %}
-    <h2 class="govuk-heading-m">{{ totalRecords }} result{{ "s" if totalRecords != 1 }}</h2>
+    <h2 class="govuk-heading-m">{{ t("search.resultCount.one" if totalRecords == 1 else "search.resultCount.many", { count: totalRecords }) }}</h2>
 
     {% if totalRecords == 1 %}
     {% set operator = operators[0] %}
@@ -59,35 +59,35 @@
           actions: {
             items: [
               {
-                href: "/search/export?reference=" + (operator.reference | urlencode),
-                text: "Export",
+                href: langUrl("/search/export?reference=" + (operator.reference | urlencode)),
+                text: t("search.export"),
                 visuallyHiddenText: operator.reference
               }
             ] if featureFlags.registerExport else []
           }
         },
         rows: [
-          { key: { text: "Reference" }, value: { text: operator.reference } },
-          { key: { text: "Status" }, value: { text: operator.status } },
-          { key: { text: "Registered" }, value: { text: operator.registeredDate | formatDate("d MMMM yyyy") if operator.registeredDate } },
-          { key: { text: "Business activities" }, value: { text: operator.activities | join(", ") } },
-          { key: { text: "Address" }, value: { html: addressHtml } },
-          { key: { text: "Contact" }, value: { html: contactHtml } },
-          { key: { text: "Quantity" }, value: { text: operator.quantity } }
+          { key: { text: t("search.fields.reference") }, value: { text: operator.reference } },
+          { key: { text: t("search.fields.status") }, value: { text: operator.status } },
+          { key: { text: t("search.fields.registered") }, value: { text: dateText(operator.registeredDate) if operator.registeredDate } },
+          { key: { text: t("search.fields.businessActivities") }, value: { text: operator.activities | join(", ") } },
+          { key: { text: t("search.fields.address") }, value: { html: addressHtml } },
+          { key: { text: t("search.fields.contact") }, value: { html: contactHtml } },
+          { key: { text: t("search.fields.quantity") }, value: { text: operator.quantity } }
         ]
       }) }}
     {% else %}
     {{ govukTable({
-      caption: "Search results",
+      caption: t("search.tableCaption"),
       captionClasses: "govuk-visually-hidden",
       classes: "govuk-table--small-text-until-tablet",
       firstCellIsHeader: true,
       head: [
-        { text: "Reference" },
-        { text: "Business name" },
-        { text: "Contact" },
-        { text: "Postcode" },
-        { text: "Registered" }
+        { text: t("search.fields.reference") },
+        { text: t("search.fields.businessName") },
+        { text: t("search.fields.contact") },
+        { text: t("search.fields.postcode") },
+        { text: t("search.fields.registered") }
       ],
       rows: resultRows
     }) }}

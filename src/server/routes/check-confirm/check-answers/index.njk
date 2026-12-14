@@ -8,122 +8,122 @@
 <div class="govuk-grid-row">
 
   <div class="govuk-grid-column-full">
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
-    <h1 class="govuk-heading-l">Check your details</h1>
+    <h1 class="govuk-heading-l">{{ t("checkConfirm.checkAnswers.heading") }}</h1>
 
-    <h2 class="govuk-heading-m">Business details</h2>
+    <h2 class="govuk-heading-m">{{ t("checkConfirm.checkAnswers.businessDetails") }}</h2>
       {{ govukSummaryList({
         rows: [
           {
-            key: { text: "Name" },
+            key: { text: t("checkConfirm.checkAnswers.rows.contactName.key") },
             value: { html: appAnswerList({ values: answers.contactName }) },
-            actions: { items: [{ href: "/business-contact?change=true", text: "Change", visuallyHiddenText: "name" }] }
+            actions: { items: [{ href: langUrl("/business-contact?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.contactName.change") }] }
           } if answers.contactName,
           {
-            key: { text: "Job title or role" },
+            key: { text: t("checkConfirm.checkAnswers.rows.contactJobTitle.key") },
             value: { html: appAnswerList({ values: answers.contactJobTitle }) },
-            actions: { items: [{ href: "/business-contact?change=true", text: "Change", visuallyHiddenText: "job title or role" }] }
+            actions: { items: [{ href: langUrl("/business-contact?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.contactJobTitle.change") }] }
           } if answers.contactJobTitle,
           {
-            key: { text: "Email" },
+            key: { text: t("checkConfirm.checkAnswers.rows.contactEmail.key") },
             value: { html: appAnswerList({ values: answers.contactEmail }) },
-            actions: { items: [{ href: "/business-contact?change=true", text: "Change", visuallyHiddenText: "email" }] }
+            actions: { items: [{ href: langUrl("/business-contact?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.contactEmail.change") }] }
           } if answers.contactEmail,
           {
-            key: { text: "Telephone" },
+            key: { text: t("checkConfirm.checkAnswers.rows.contactTelephone.key") },
             value: { html: appAnswerList({ values: answers.contactTelephone }) },
-            actions: { items: [{ href: "/business-contact?change=true", text: "Change", visuallyHiddenText: "telephone" }] }
+            actions: { items: [{ href: langUrl("/business-contact?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.contactTelephone.change") }] }
           } if answers.contactTelephone,
           {
-            key: { text: "Business name" },
+            key: { text: t("checkConfirm.checkAnswers.rows.businessName.key") },
             value: { html: appAnswerList({ values: answers.businessName }) },
-            actions: { items: [{ href: "/business-name?change=true", text: "Change", visuallyHiddenText: "business name" }] }
+            actions: { items: [{ href: langUrl("/business-name?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.businessName.change") }] }
           } if answers.businessName,
           {
-            key: { text: "Main address" },
+            key: { text: t("checkConfirm.checkAnswers.rows.address.key") },
             value: { html: appAnswerList({ values: answers.address }) },
-            actions: { items: [{ href: (answers.addressChangePage or "/business-address") + "?change=true", text: "Change", visuallyHiddenText: "main address" }] }
+            actions: { items: [{ href: langUrl((answers.addressChangePage or "/business-address") + "?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.address.change") }] }
           } if answers.address,
           {
-            key: { text: "Business PPP activities" },
+            key: { text: t("checkConfirm.checkAnswers.rows.businessActivities.key") },
             value: { html: appAnswerList({ values: answers.businessActivities }) },
-            actions: { items: [{ href: "/business-activities?change=true", text: "Change", visuallyHiddenText: "business PPP activities" }] }
+            actions: { items: [{ href: langUrl("/business-activities?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.businessActivities.change") }] }
           } if answers.businessActivities
         ]
       }) }}
 
-      <h2 class="govuk-heading-m">PPP activity details</h2>
+      <h2 class="govuk-heading-m">{{ t("checkConfirm.checkAnswers.pppActivityDetails") }}</h2>
       {# One row per place PPPs are stored, so they're added to the rows in a loop. #}
       {% set storeLocationRows = [] %}
       {% for location in answers.storeLocations %}
-        {% set key = "PPP store location" + ("" if loop.first else " " + loop.index) %}
+        {% set key = t("checkConfirm.checkAnswers.storeLocation") if loop.first else t("checkConfirm.checkAnswers.storeLocationNumbered", { number: loop.index }) %}
         {% set _ = storeLocationRows.push({
           key: { text: key },
           value: { html: appAnswerList({ values: location.lines }) },
-          actions: { items: [{ href: location.href, text: "Change", visuallyHiddenText: key }] }
+          actions: { items: [{ href: langUrl(location.href), text: t("common.change"), visuallyHiddenText: key }] }
         }) %}
       {% endfor %}
       {{ govukSummaryList({
         rows: [
           {
-            key: { text: "Who applies PPPs" },
+            key: { text: t("checkConfirm.checkAnswers.rows.whoApplies.key") },
             value: { html: appAnswerList({ values: answers.whoApplies }) },
-            actions: { items: [{ href: "/using-ppps/who-applies?change=true", text: "Change", visuallyHiddenText: "who applies PPPs" }] }
+            actions: { items: [{ href: langUrl("/using-ppps/who-applies?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.whoApplies.change") }] }
           } if answers.whoApplies,
           {
-            key: { text: "Contractor name" },
+            key: { text: t("checkConfirm.checkAnswers.rows.contractorName.key") },
             value: { html: appAnswerList({ values: answers.contractorName }) },
-            actions: { items: [{ href: "/using-ppps/contractor-address?change=true", text: "Change", visuallyHiddenText: "contractor name" }] }
+            actions: { items: [{ href: langUrl("/using-ppps/contractor-address?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.contractorName.change") }] }
           } if answers.contractorName,
           {
-            key: { text: "Contractor address" },
+            key: { text: t("checkConfirm.checkAnswers.rows.contractorAddress.key") },
             value: { html: appAnswerList({ values: answers.contractorAddress }) },
-            actions: { items: [{ href: "/using-ppps/contractor-address?change=true", text: "Change", visuallyHiddenText: "contractor address" }] }
+            actions: { items: [{ href: langUrl("/using-ppps/contractor-address?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.contractorAddress.change") }] }
           } if answers.contractorAddress,
           {
-            key: { text: "Main sectors of work" },
+            key: { text: t("checkConfirm.checkAnswers.rows.professionalSectors.key") },
             value: { html: appAnswerList({ values: answers.professionalSectors }) },
-            actions: { items: [{ href: "/using-ppps/ppp-sectors?change=true", text: "Change", visuallyHiddenText: "main sectors of work" }] }
+            actions: { items: [{ href: langUrl("/using-ppps/ppp-sectors?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.professionalSectors.change") }] }
           } if answers.professionalSectors,
           {
-            key: { text: "Agricultural sectors" },
+            key: { text: t("checkConfirm.checkAnswers.rows.agriSubsectors.key") },
             value: { html: appAnswerList({ values: answers.agriSubsectors }) },
-            actions: { items: [{ href: "/using-ppps/agri-subsectors?change=true", text: "Change", visuallyHiddenText: "agricultural sectors" }] }
+            actions: { items: [{ href: langUrl("/using-ppps/agri-subsectors?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.agriSubsectors.change") }] }
           } if answers.agriSubsectors,
           {
-            key: { text: "Amenity sectors" },
+            key: { text: t("checkConfirm.checkAnswers.rows.amenitySubsectors.key") },
             value: { html: appAnswerList({ values: answers.amenitySubsectors }) },
-            actions: { items: [{ href: "/using-ppps/amenity-subsectors?change=true", text: "Change", visuallyHiddenText: "amenity sectors" }] }
+            actions: { items: [{ href: langUrl("/using-ppps/amenity-subsectors?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.amenitySubsectors.change") }] }
           } if answers.amenitySubsectors,
           {
-            key: { text: "Horticultural sectors" },
+            key: { text: t("checkConfirm.checkAnswers.rows.hortiSubsectors.key") },
             value: { html: appAnswerList({ values: answers.hortiSubsectors }) },
-            actions: { items: [{ href: "/using-ppps/horti-subsectors?change=true", text: "Change", visuallyHiddenText: "horticultural sectors" }] }
+            actions: { items: [{ href: langUrl("/using-ppps/horti-subsectors?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.hortiSubsectors.change") }] }
           } if answers.hortiSubsectors,
           {
-            key: { text: "Assurance schemes" },
+            key: { text: t("checkConfirm.checkAnswers.rows.memberSchemes.key") },
             value: { html: appAnswerList({ values: answers.memberSchemes }) },
-            actions: { items: [{ href: "/using-ppps/member-schemes?change=true", text: "Change", visuallyHiddenText: "assurance schemes" }] }
+            actions: { items: [{ href: langUrl("/using-ppps/member-schemes?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.memberSchemes.change") }] }
           } if answers.memberSchemes,
           {
-            key: { text: "Storing products" },
+            key: { text: t("checkConfirm.checkAnswers.rows.storing.key") },
             value: { html: appAnswerList({ values: answers.storing }) },
-            actions: { items: [{ href: "/using-ppps/storing?change=true", text: "Change", visuallyHiddenText: "storing products" }] }
+            actions: { items: [{ href: langUrl("/using-ppps/storing?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.storing.change") }] }
           } if answers.storing
         ].concat(storeLocationRows, [
           {
-            key: { text: "Quantity of PPPs or adjuvants used in the last year" },
+            key: { text: t("checkConfirm.checkAnswers.rows.usingQuantity.key") },
             value: { html: appAnswerList({ values: answers.usingQuantity }) },
-            actions: { items: [{ href: "/using-ppps/quantity?change=true", text: "Change", visuallyHiddenText: "quantity of PPPs or adjuvants used in the last year" }] }
+            actions: { items: [{ href: langUrl("/using-ppps/quantity?change=true"), text: t("common.change"), visuallyHiddenText: t("checkConfirm.checkAnswers.rows.usingQuantity.change") }] }
           } if answers.usingQuantity
         ])
       }) }}
 
 
-      <form method="post" action="/check-answers" novalidate>
+      <form method="post" action="{{ langUrl("/check-answers") }}" novalidate>
         {{ govukButton({
-          text: "Save and continue",
+          text: t("checkConfirm.checkAnswers.saveAndContinue"),
           type: "submit"
         }) }}
       </form>

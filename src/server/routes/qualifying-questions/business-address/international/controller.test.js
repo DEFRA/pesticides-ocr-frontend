@@ -8,7 +8,7 @@ import {
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { getSessionCookie } from '#/test-helpers/session-helpers.js'
 
-const url = '/business-address/international'
+const url = '/business-address/international/en'
 const internationalAddress = 'Rue de la Paix 12\n\n  75002 Paris  \nFrance'
 
 describe('#internationalAddressController', () => {
@@ -50,12 +50,12 @@ describe('#internationalAddressController', () => {
       const page = await revisitStep(server, { url })
       const changing = await revisitStep(server, { url: `${url}?change=true` })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/business-address/manual')
-      expect(changing('.govuk-back-link').attr('href')).toBe('/business-address/manual?change=true')
+      expect(page('.govuk-back-link').attr('href')).toBe('/business-address/manual/en')
+      expect(changing('.govuk-back-link').attr('href')).toBe('/business-address/manual/en?change=true')
     })
 
     test('Should be linked to from the manual address page', async () => {
-      const page = await revisitStep(server, { url: '/business-address/manual' })
+      const page = await revisitStep(server, { url: '/business-address/manual/en' })
 
       expect(page(`a[href="${url}"]`).text().trim()).toBe(
         'Our main business address is outside of Great Britain'
@@ -76,7 +76,7 @@ describe('#internationalAddressController', () => {
       const { statusCode, headers } = await post({ internationalAddress }, cookie)
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-activities')
+      expect(headers.location).toBe('/business-activities/en')
     })
 
     test('Should fill the textarea with the saved address', async () => {
@@ -113,16 +113,16 @@ describe('#internationalAddressController', () => {
 
     test('Should replace an address in Great Britain, and be replaced by one', async () => {
       const cookie = await answerStep(server, {
-        url: '/business-address/manual',
+        url: '/business-address/manual/en',
         payload: MANUAL_BUSINESS_ADDRESS
       })
       await post({ internationalAddress }, cookie)
 
-      const manual = await revisitStep(server, { url: '/business-address/manual', cookie })
+      const manual = await revisitStep(server, { url: '/business-address/manual/en', cookie })
 
       expect(manual('#addressLine1').val()).toBeFalsy()
 
-      await answerStep(server, { url: '/business-address/manual', payload: MANUAL_BUSINESS_ADDRESS, cookie })
+      await answerStep(server, { url: '/business-address/manual/en', payload: MANUAL_BUSINESS_ADDRESS, cookie })
 
       const international = await revisitStep(server, { url, cookie })
 
@@ -132,7 +132,7 @@ describe('#internationalAddressController', () => {
 
   describe('On check answers', () => {
     const answersFor = async (cookie) => {
-      const page = await revisitStep(server, { url: '/check-answers', cookie })
+      const page = await revisitStep(server, { url: '/check-answers/en', cookie })
 
       return page('.govuk-summary-list__row').filter(
         (_index, row) => page(row).find('dt').text().trim() === 'Main address'
@@ -156,7 +156,7 @@ describe('#internationalAddressController', () => {
 
       const { headers } = await post({ internationalAddress }, cookie, '?change=true')
 
-      expect(headers.location).toBe('/check-answers')
+      expect(headers.location).toBe('/check-answers/en')
     })
 
     test('Should link a Great Britain address to the address search', async () => {
@@ -164,7 +164,7 @@ describe('#internationalAddressController', () => {
 
       const row = await answersFor(cookie)
 
-      expect(row.find('a').attr('href')).toBe('/business-address?change=true')
+      expect(row.find('a').attr('href')).toBe('/business-address/en?change=true')
     })
   })
 })

@@ -21,7 +21,7 @@ describe('#memberSchemesController', () => {
     test('Should return view', async () => {
       const { result, statusCode } = await server.inject({
         method: 'GET',
-        url: '/using-ppps/member-schemes'
+        url: '/using-ppps/member-schemes/en'
       })
 
       expect(result).toEqual(
@@ -31,7 +31,7 @@ describe('#memberSchemesController', () => {
     })
 
     test('Should show the question, the schemes with their hints, and Other', async () => {
-      const page = await revisitStep(server, { url: '/using-ppps/member-schemes' })
+      const page = await revisitStep(server, { url: '/using-ppps/member-schemes/en' })
       const textsOf = (selector) =>
         page(selector)
           .map((_index, element) => page(element).text().trim())
@@ -61,7 +61,7 @@ describe('#memberSchemesController', () => {
     test('Should not tick an option whose value is part of a single rejected value', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/using-ppps/member-schemes',
+        url: '/using-ppps/member-schemes/en',
         payload: { memberSchemes: 'leaf-x' }
       })
 
@@ -75,7 +75,7 @@ describe('#memberSchemesController', () => {
     const postSchemes = (payload) =>
       injectWithSession(server, {
         method: 'POST',
-        url: '/using-ppps/member-schemes',
+        url: '/using-ppps/member-schemes/en',
         payload
       })
 
@@ -86,7 +86,7 @@ describe('#memberSchemesController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/using-ppps/storing')
+      expect(headers.location).toBe('/using-ppps/storing/en')
     })
 
     test('Should redirect to storing products when several schemes are selected', async () => {
@@ -96,7 +96,7 @@ describe('#memberSchemesController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/using-ppps/storing')
+      expect(headers.location).toBe('/using-ppps/storing/en')
     })
 
     test('Should redirect to storing products when only Other is given', async () => {
@@ -105,7 +105,7 @@ describe('#memberSchemesController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/using-ppps/storing')
+      expect(headers.location).toBe('/using-ppps/storing/en')
     })
 
     test('Should redirect to storing products when neither is given, as the question is optional', async () => {
@@ -114,18 +114,18 @@ describe('#memberSchemesController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/using-ppps/storing')
+      expect(headers.location).toBe('/using-ppps/storing/en')
     })
 
     test('Should save no schemes as an empty list when neither is given', async () => {
       const cookie = await answerStep(server, {
-        url: '/using-ppps/member-schemes',
+        url: '/using-ppps/member-schemes/en',
         payload: { memberSchemesOther: '' }
       })
 
       const { result } = await server.inject({
         method: 'GET',
-        url: '/check-answers',
+        url: '/check-answers/en',
         headers: { cookie }
       })
 
@@ -142,7 +142,7 @@ describe('#memberSchemesController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/using-ppps/storing')
+      expect(headers.location).toBe('/using-ppps/storing/en')
     })
 
     test.each([
@@ -169,7 +169,7 @@ describe('#memberSchemesController', () => {
   })
 
   describe('Pre-populating from the session', () => {
-    const url = '/using-ppps/member-schemes'
+    const url = '/using-ppps/member-schemes/en'
 
     test('Should check the options held in the session', async () => {
       const cookie = await answerStep(server, { url, payload: { memberSchemes: ['leaf'] } })

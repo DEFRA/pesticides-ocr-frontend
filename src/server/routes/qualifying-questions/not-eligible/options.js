@@ -1,3 +1,3 @@
 export const app = {
-  pageTitle: 'Not Eligible'
+  pageTitle: 'qualifyingQuestions.notEligible.pageTitle'
 }

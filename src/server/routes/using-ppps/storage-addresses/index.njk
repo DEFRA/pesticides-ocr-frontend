@@ -10,9 +10,9 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
 
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
-    <h1 class="govuk-heading-l">Additional storage addresses</h1>
+    <h1 class="govuk-heading-l">{{ t("usingPpps.storageAddresses.heading") }}</h1>
 
     {#
       The summary card markup is written out rather than using govukSummaryList's
@@ -20,15 +20,15 @@
       has to be a POST.
     #}
     {% for storageAddress in storageAddresses %}
-      {% set title = "Storage address " + storageAddress.number %}
+      {% set title = t("usingPpps.storageAddresses.cardTitle", { number: storageAddress.number }) %}
       <div class="govuk-summary-card">
         <div class="govuk-summary-card__title-wrapper">
           <h2 class="govuk-summary-card__title">{{ title }}</h2>
           <ul class="govuk-summary-card__actions">
             <li class="govuk-summary-card__action">
-              <form method="post" action="{{ removeAction }}" novalidate>
+              <form method="post" action="{{ langUrl(removeAction) }}" novalidate>
                 <input type="hidden" name="address" value="{{ storageAddress.number }}">
-                <button type="submit" class="govuk-link app-link-button">Remove<span class="govuk-visually-hidden"> {{ title | lower }}</span></button>
+                <button type="submit" class="govuk-link app-link-button">{{ t("usingPpps.storageAddresses.remove") }}<span class="govuk-visually-hidden"> {{ title | lower }}</span></button>
               </form>
             </li>
           </ul>
@@ -37,14 +37,14 @@
           {{ govukSummaryList({
             rows: [
               {
-                key: { text: "Storage site" },
+                key: { text: t("usingPpps.storageAddresses.storageSite") },
                 value: { html: appAnswerList({ values: storageAddress.lines }) },
                 actions: {
                   items: [
                     {
-                      href: storageAddress.changeHref,
-                      text: "Change",
-                      visuallyHiddenText: "storage site for " + (title | lower)
+                      href: langUrl(storageAddress.changeHref),
+                      text: t("common.change"),
+                      visuallyHiddenText: t("usingPpps.storageAddresses.changeHiddenText", { title: title | lower })
                     }
                   ]
                 }
@@ -63,7 +63,7 @@
           value: values["addAnother"] if values,
           fieldset: {
             legend: {
-              text: "Do you want to add another address?",
+              text: t("usingPpps.storageAddresses.addAnotherLegend"),
               classes: "govuk-fieldset__legend--m"
             }
           },
@@ -71,12 +71,12 @@
           items: items
         }) }}
       {% else %}
-        <p class="govuk-body">You have added the maximum of {{ maxAddresses }} storage addresses.</p>
+        <p class="govuk-body">{{ t("usingPpps.storageAddresses.maximumReached", { max: maxAddresses }) }}</p>
         <input type="hidden" name="addAnother" value="no">
       {% endif %}
 
       {{ govukButton({
-        text: "Continue",
+        text: t("common.continue"),
         type: "submit"
       }) }}
 

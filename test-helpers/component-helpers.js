@@ -6,6 +6,7 @@ import { camelCase } from 'lodash'
 
 import * as filters from '#/config/nunjucks/filters/filters.js'
 import * as globals from '#/config/nunjucks/globals/globals.js'
+import { english } from '#/server/common/helpers/i18n.js'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const nunjucksTestEnv = nunjucks.configure(
@@ -34,7 +35,8 @@ export function renderComponent(componentName, params, callBlock) {
     componentName.charAt(0).toUpperCase() + camelCase(componentName.slice(1))
   }`
   const macroParams = JSON.stringify(params, null, 2)
-  let macroString = `{%- from "${macroPath}" import ${macroName} -%}`
+  // Imported with context, so components that show text get the page's t() (English here).
+  let macroString = `{%- from "${macroPath}" import ${macroName} with context -%}`
 
   if (callBlock) {
     macroString += `{%- call ${macroName}(${macroParams}) -%}${callBlock}{%- endcall -%}`
@@ -42,5 +44,5 @@ export function renderComponent(componentName, params, callBlock) {
     macroString += `{{- ${macroName}(${macroParams}) -}}`
   }
 
-  return load(nunjucksTestEnv.renderString(macroString, {}))
+  return load(nunjucksTestEnv.renderString(macroString, { t: english }))
 }
