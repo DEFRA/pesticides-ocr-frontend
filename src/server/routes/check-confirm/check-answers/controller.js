@@ -29,6 +29,45 @@ export const get = {
   }
 }
 
+// Handles the backend's non-created responses, returning a redirect/error
+// response, or undefined when the caller should continue to treat it as created.
+const handleRejectedResponse = async (response, request, h) => {
+  if (response.status === statusCodes.forbidden) {
+    const { code } = await errorBody(response)
+
+    // The verification is too old for the backend, or was for another
+    // address, so the address is confirmed again. The other answers are kept.
+    if (code === 'EMAIL_NOT_VERIFIED') {
+      clearEmailVerification(request)
+      request.yar.flash(EMAIL_NOT_VERIFIED_FLASH, true)
+      return h.redirect(`${EMAIL_PAGE}?change=true`)
+    }
+  }
+
+  // A rejected journey token means the two services disagree on the secret,
+  // which the applicant can't fix, so it is a server error.
+  if (response.status === statusCodes.unauthorized) {
+    const { code } = await errorBody(response)
+    const codeSuffix = code ? ` ${code}` : ''
+    throw backendError(
+      statusCodes.badGateway,
+      `OCR backend registration returned ${response.status}${codeSuffix}`
+    )
+  }
+
+  if (response.status === statusCodes.serviceUnavailable) {
+    throw backendError(statusCodes.serviceUnavailable, 'OCR backend registration returned 503')
+  }
+
+  if (response.status !== statusCodes.created) {
+    return Boom.boomify(new Error(`Failed to submit form data: ${response.statusText}`), {
+      statusCode: response.status
+    })
+  }
+
+  return undefined
+}
+
 export const post = {
   async handler(request, h) {
     const formSession = getSession(request, 'formSession')
@@ -66,37 +105,9 @@ export const post = {
       return Boom.internal(`Failed to submit form data: ${error.message}`)
     }
 
-    if (response.status === statusCodes.forbidden) {
-      const { code } = await errorBody(response)
-
-      // The verification is too old for the backend, or was for another
-      // address, so the address is confirmed again. The other answers are kept.
-      if (code === 'EMAIL_NOT_VERIFIED') {
-        clearEmailVerification(request)
-        request.yar.flash(EMAIL_NOT_VERIFIED_FLASH, true)
-        return h.redirect(`${EMAIL_PAGE}?change=true`)
-      }
-    }
-
-    // A rejected journey token means the two services disagree on the secret,
-    // which the applicant can't fix, so it is a server error.
-    if (response.status === statusCodes.unauthorized) {
-      const { code } = await errorBody(response)
-      const codeSuffix = code ? ` ${code}` : ''
-      throw backendError(
-        statusCodes.badGateway,
-        `OCR backend registration returned ${response.status}${codeSuffix}`
-      )
-    }
-
-    if (response.status === statusCodes.serviceUnavailable) {
-      throw backendError(statusCodes.serviceUnavailable, 'OCR backend registration returned 503')
-    }
-
-    if (response.status !== statusCodes.created) {
-      return Boom.boomify(new Error(`Failed to submit form data: ${response.statusText}`), {
-        statusCode: response.status
-      })
+    const rejectedResult = await handleRejectedResponse(response, request, h)
+    if (rejectedResult) {
+      return rejectedResult
     }
 
     const responseData = await response.json()

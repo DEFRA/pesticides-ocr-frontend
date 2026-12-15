@@ -71,7 +71,7 @@ const resendCooldown = (seconds) =>
     : 'Wait a minute before requesting another email'
 
 const rateLimited = (seconds) => {
-  if (!(seconds > 0)) {
+  if (!seconds || seconds <= 0) {
     return 'You have requested too many emails. Try again later.'
   }
   const minutes = plural(Math.ceil(seconds / SECONDS_PER_MINUTE), 'minute')
