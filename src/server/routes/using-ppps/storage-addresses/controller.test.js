@@ -2,7 +2,11 @@ import { createServer } from '#/server/server.js'
 import { answerUpToStoring, completeJourney, revisitStep } from '#/test-helpers/journey-helpers.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { getSessionCookie } from '#/test-helpers/session-helpers.js'
+import { mockEmailVerification } from '#/test-helpers/email-verification-helpers.js'
 import { withLanguage } from '#/server/common/helpers/language-path.js'
+
+// The journey confirms the email address with the backend, which these tests don't call.
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
 const url = '/using-ppps/storage-addresses'
 const searchUrl = '/using-ppps/own-storage-address'
@@ -28,6 +32,10 @@ const millRoad = {
 }
 
 describe('#storageAddressesController', () => {
+  beforeEach(() => {
+    mockEmailVerification()
+  })
+
   let server
 
   beforeAll(async () => {

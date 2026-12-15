@@ -68,7 +68,7 @@ describe('#language plugin', () => {
 
     expect(result).toMatch(/govuk-phase-banner[\s\S]*<div class="app-top-nav">[\s\S]*id="main-content"/)
     expect(result).toMatch(
-      /<div class="app-top-nav">\s*<a href="\/verify-email\/cy" class="govuk-back-link">[\s\S]*?<\/a>\s*<div class="app-top-nav__language">\s*<nav class="govuk-language-navigation"/
+      /<div class="app-top-nav">\s*<a href="\/check-your-email\/cy" class="govuk-back-link">[\s\S]*?<\/a>\s*<div class="app-top-nav__language">\s*<nav class="govuk-language-navigation"/
     )
   })
 

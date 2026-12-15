@@ -5,6 +5,10 @@ import { answerStep, completeJourney, revisitStep } from '#/test-helpers/journey
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { findAddresses } from '#/server/common/helpers/address-lookup.js'
+import { mockEmailVerification } from '#/test-helpers/email-verification-helpers.js'
+
+// The journey confirms the email address with the backend, which these tests don't call.
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
 // The real lookup finds nothing, so these tests use made-up addresses unless a
 // test says otherwise.
@@ -18,6 +22,10 @@ vi.mock('#/server/common/helpers/address-lookup.js', async () => {
 const en = (path) => withLanguage(path, 'en')
 
 describe('#businessAddressSelectController', () => {
+  beforeEach(() => {
+    mockEmailVerification()
+  })
+
   let server
 
   beforeAll(async () => {

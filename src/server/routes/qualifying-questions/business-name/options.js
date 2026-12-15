@@ -2,7 +2,7 @@ import Joi from 'joi'
 import { requiredText } from '#/server/common/helpers/address-fields.js'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
 import { FEATURE_FLAGS } from '#/server/common/constants/feature-flags.js'
-import { VERIFY_EMAIL_PAGE } from '#/server/common/helpers/journey.js'
+import { CHECK_YOUR_EMAIL_PAGE } from '#/server/common/helpers/journey.js'
 
 // Text is keys into the locale files (see common/helpers/i18n.js).
 const ENTER_BUSINESS_NAME_MESSAGE = 'qualifyingQuestions.businessName.errors.enterName'
@@ -17,7 +17,7 @@ export const app = {
   backLink: (_formSession, request) =>
     request?.featureFlags?.isEnabled(FEATURE_FLAGS.EMAIL_VERIFICATION) === false
       ? '/business-contact'
-      : VERIFY_EMAIL_PAGE
+      : CHECK_YOUR_EMAIL_PAGE
 }
 
 export const validate = {

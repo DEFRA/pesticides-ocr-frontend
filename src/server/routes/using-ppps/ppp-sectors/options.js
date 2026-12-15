@@ -5,6 +5,7 @@ import { pppSectorsItems, pppSectorsValues } from './items.js'
 // Text is keys into the locale files (see common/helpers/i18n.js).
 const selectSectorOrOther = 'usingPpps.pppSectors.errors.selectSectorOrOther'
 const otherTooLong = 'usingPpps.pppSectors.errors.otherTooLong'
+const otherIsASector = 'usingPpps.pppSectors.errors.otherIsASector'
 
 export const app = {
   pageTitle: 'usingPpps.pppSectors.pageTitle',
@@ -28,9 +29,16 @@ export const validate = {
         'array.min': selectSectorOrOther,
         'array.base': selectSectorOrOther
       }),
-    professionalSectorsOther: Joi.string().trim().max(100).empty('').messages({
-      'string.max': otherTooLong
-    })
+    professionalSectorsOther: Joi.string()
+      .trim()
+      .max(100)
+      .empty('')
+      .invalid(...pppSectorsValues)
+      .insensitive()
+      .messages({
+        'string.max': otherTooLong,
+        'any.invalid': otherIsASector
+      })
   }),
   failAction: viewFailAction('using-ppps/ppp-sectors/index')
 }

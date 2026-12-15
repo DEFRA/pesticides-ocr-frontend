@@ -4,21 +4,20 @@
 {% block content %}
 
 <div class="govuk-grid-row">
-  <div class="govuk-grid-column-full">
+  <div class="govuk-grid-column-two-thirds">
 
-    <h1 class="govuk-heading-l">{{ t("qualifyingQuestions.verifyEmail.heading") }}</h1>
+    <h1 class="govuk-heading-l">{{ heading }}</h1>
 
-    {% set emailHtml %}<strong>{{ contactEmail }}</strong>{% endset %}
-    <p class="govuk-body">{{ tHtml("qualifyingQuestions.verifyEmail.noEmailSent", { email: emailHtml | safe }) }}</p>
+    {% for paragraph in paragraphs %}
+      <p class="govuk-body">{{ paragraph }}</p>
+    {% endfor %}
 
-    {# Temporary: lets people carry on until email verification exists. Removed in EQ-802. #}
-    {{ govukButton({
-      text: t("qualifyingQuestions.verifyEmail.alreadyVerified"),
-      href: langUrl(continueLink),
-      classes: "govuk-button--secondary"
-    }) }}
+    {% if action %}
+      <form method="post" action="{{ langUrl(action.action) }}" novalidate>
+        {{ govukButton({ text: action.text }) }}
+      </form>
+    {% endif %}
 
   </div>
 </div>
-
 {% endblock %}

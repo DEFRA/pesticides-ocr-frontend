@@ -23,7 +23,8 @@
     },
     "errors": {
       "selectSubsectorOrOther": "Select an agricultural sector or describe your main type of work",
-      "otherTooLong": "Please use 100 characters or fewer"
+      "otherTooLong": "Please use 100 characters or fewer",
+      "otherIsASector": "Describe work that isn't in the list above"
     }
   },
   "amenitySubsectors": {
@@ -40,7 +41,8 @@
     },
     "errors": {
       "selectSubsectorOrOther": "Select an amenity sector or describe your main type of work",
-      "otherTooLong": "Please use 100 characters or fewer"
+      "otherTooLong": "Please use 100 characters or fewer",
+      "otherIsASector": "Describe work that isn't in the list above"
     }
   },
   "contractorAddress": {
@@ -69,7 +71,8 @@
     },
     "errors": {
       "selectSubsectorOrOther": "Select a horticultural sector or describe your main type of work",
-      "otherTooLong": "Please use 100 characters or fewer"
+      "otherTooLong": "Please use 100 characters or fewer",
+      "otherIsASector": "Describe work that isn't in the list above"
     }
   },
   "memberSchemes": {
@@ -92,7 +95,8 @@
     },
     "errors": {
       "selectSchemeOrOther": "Select a member scheme or describe your main type of work",
-      "otherTooLong": "Please use 100 characters or fewer"
+      "otherTooLong": "Please use 100 characters or fewer",
+      "otherIsAScheme": "Describe work that isn't in the list above"
     }
   },
   "pppSectors": {
@@ -121,7 +125,8 @@
     },
     "errors": {
       "selectSectorOrOther": "Select a sector or describe your main type of work",
-      "otherTooLong": "Please use 100 characters or fewer"
+      "otherTooLong": "Please use 100 characters or fewer",
+      "otherIsASector": "Describe work that isn't in the list above"
     }
   },
   "quantity": {
