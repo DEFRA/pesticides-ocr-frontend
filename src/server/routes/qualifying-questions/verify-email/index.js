@@ -1,7 +1,6 @@
-import { get } from './controller.js'
-import { app } from './options.js'
-import { NO_STORE_CACHE } from '#/server/common/constants/cache-control.js'
-import { VERIFY_EMAIL_PAGE } from '#/server/common/helpers/journey.js'
+import { get, post } from './controller.js'
+import { options } from './options.js'
+import { VERIFY_EMAIL_PAGE } from '#/server/common/helpers/email-verification.js'
 
 export const verifyEmail = {
   plugin: {
@@ -12,10 +11,13 @@ export const verifyEmail = {
           method: 'GET',
           path: VERIFY_EMAIL_PAGE,
           ...get,
-          options: {
-            cache: NO_STORE_CACHE,
-            app
-          }
+          options
+        },
+        {
+          method: 'POST',
+          path: VERIFY_EMAIL_PAGE,
+          ...post,
+          options
         }
       ])
     }

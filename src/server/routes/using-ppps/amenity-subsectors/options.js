@@ -5,6 +5,7 @@ import { amenitySubsectorsItems, amenitySubsectorsValues } from './items.js'
 // Text is keys into the locale files (see common/helpers/i18n.js).
 const selectSubsectorOrOther = 'usingPpps.amenitySubsectors.errors.selectSubsectorOrOther'
 const otherTooLong = 'usingPpps.amenitySubsectors.errors.otherTooLong'
+const otherIsASector = 'usingPpps.amenitySubsectors.errors.otherIsASector'
 
 export const app = {
   pageTitle: 'usingPpps.amenitySubsectors.pageTitle',
@@ -28,9 +29,16 @@ export const validate = {
         'array.min': selectSubsectorOrOther,
         'array.base': selectSubsectorOrOther
       }),
-    amenitySubsectorsOther: Joi.string().trim().max(100).empty('').messages({
-      'string.max': otherTooLong
-    })
+    amenitySubsectorsOther: Joi.string()
+      .trim()
+      .max(100)
+      .empty('')
+      .invalid(...amenitySubsectorsValues)
+      .insensitive()
+      .messages({
+        'string.max': otherTooLong,
+        'any.invalid': otherIsASector
+      })
   }),
   failAction: viewFailAction('using-ppps/amenity-subsectors/index')
 }

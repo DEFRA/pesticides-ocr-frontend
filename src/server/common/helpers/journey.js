@@ -13,6 +13,10 @@ export const CHECK_ANSWERS_PAGE = '/check-answers'
 // Check your email, after the business contact. It isn't an answer, so it sits
 // outside the map: business contact always redirects to it, and business name's
 // back link points to it.
+export const CHECK_YOUR_EMAIL_PAGE = '/check-your-email'
+
+// Where the link in the verification email lands. The backend builds the link
+// to this path, so it must match the backend's VERIFY_EMAIL_PATH.
 export const VERIFY_EMAIL_PAGE = '/verify-email'
 
 // Every using PPPs page sits under /using-ppps, and its answer under
