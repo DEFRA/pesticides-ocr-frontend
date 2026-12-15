@@ -9,6 +9,8 @@ export const app = {
 
 // Text is keys into the locale files (see common/helpers/i18n.js).
 const selectSchemeOrOther = 'usingPpps.memberSchemes.errors.selectSchemeOrOther'
+const otherTooLong = 'usingPpps.memberSchemes.errors.otherTooLong'
+const otherIsAScheme = 'usingPpps.memberSchemes.errors.otherIsAScheme'
 
 export const validate = {
   payload: Joi.object({
@@ -25,8 +27,11 @@ export const validate = {
       .trim()
       .max(100)
       .empty('')
+      .invalid(...memberSchemesValues)
+      .insensitive()
       .messages({
-        'string.max': 'usingPpps.memberSchemes.errors.otherTooLong'
+        'string.max': otherTooLong,
+        'any.invalid': otherIsAScheme
       })
   }),
   failAction: viewFailAction('using-ppps/member-schemes/index')
