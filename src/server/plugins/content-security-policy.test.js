@@ -15,7 +15,7 @@ describe('#contentSecurityPolicy', () => {
   test('Should set the CSP policy header', async () => {
     const resp = await server.inject({
       method: 'GET',
-      url: '/'
+      url: '/en'
     })
 
     expect(resp.headers['content-security-policy']).toBeDefined()
@@ -24,7 +24,7 @@ describe('#contentSecurityPolicy', () => {
   test('form-action allows the Entra login host so POST sign-out can redirect to it', async () => {
     const resp = await server.inject({
       method: 'GET',
-      url: '/'
+      url: '/en'
     })
 
     const csp = resp.headers['content-security-policy']
@@ -33,7 +33,7 @@ describe('#contentSecurityPolicy', () => {
   })
 
   test('allows Google Tag Manager / Analytics in the correct directives (EQ-388)', async () => {
-    const resp = await server.inject({ method: 'GET', url: '/' })
+    const resp = await server.inject({ method: 'GET', url: '/en' })
     const csp = resp.headers['content-security-policy']
     const directive = (name) =>
       csp

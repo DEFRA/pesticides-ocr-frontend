@@ -1,11 +1,13 @@
 import Joi from 'joi'
+import { getTranslator, translateItems } from '#/server/common/helpers/i18n.js'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
-import { startItems, startValues } from './items.js'
+import { availableStartItems, startItems, startValues } from './items.js'
 
-const selectWhatToDo = 'Select what you would like to do'
+// Text is keys into the locale files (see common/helpers/i18n.js).
+export const selectWhatToDo = 'qualifyingQuestions.start.errors.selectWhatToDo'
 
 export const app = {
-  pageTitle: 'What Would You Like To Do',
+  pageTitle: 'qualifyingQuestions.start.pageTitle',
   // Outside the journey map, so the back link can't be worked out from the answers.
   backLink: '/',
   items: startItems
@@ -23,5 +25,7 @@ export const validate = {
         'string.empty': selectWhatToDo
       })
   }),
-  failAction: viewFailAction('qualifying-questions/start/index')
+  failAction: viewFailAction('qualifying-questions/start/index', (request) => ({
+    items: translateItems(availableStartItems(request), getTranslator(request))
+  }))
 }

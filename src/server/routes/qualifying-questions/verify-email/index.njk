@@ -6,14 +6,15 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
 
-    <h1 class="govuk-heading-l">Check your email</h1>
+    <h1 class="govuk-heading-l">{{ t("qualifyingQuestions.verifyEmail.heading") }}</h1>
 
-    <p class="govuk-body">Email verification isn't live yet, so no email has been sent to <strong>{{ contactEmail }}</strong>.</p>
+    {% set emailHtml %}<strong>{{ contactEmail }}</strong>{% endset %}
+    <p class="govuk-body">{{ tHtml("qualifyingQuestions.verifyEmail.noEmailSent", { email: emailHtml | safe }) }}</p>
 
     {# Temporary: lets people carry on until email verification exists. Removed in EQ-802. #}
     {{ govukButton({
-      text: "I have already verified",
-      href: continueLink,
+      text: t("qualifyingQuestions.verifyEmail.alreadyVerified"),
+      href: langUrl(continueLink),
       classes: "govuk-button--secondary"
     }) }}
 

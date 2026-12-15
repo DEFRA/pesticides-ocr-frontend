@@ -1,0 +1,46 @@
+{
+  "pageTitle": "Search the register",
+  "pageTitleWithPage": "Search the register (page {page} of {totalPages})",
+  "label": "Search the register",
+  "hint": "Search for a reference, such as {example}, or a business name, contact name, email, town or postcode. Use * to match any characters.",
+  "button": "Search",
+  "noResults": "No results found",
+  "resultCount": {
+    "one": "{count} result",
+    "many": "{count} results"
+  },
+  "tableCaption": "Search results",
+  "export": "Export",
+  "fields": {
+    "reference": "Reference",
+    "status": "Status",
+    "registered": "Registered",
+    "businessActivities": "Business activities",
+    "address": "Address",
+    "contact": "Contact",
+    "quantity": "Quantity",
+    "businessName": "Business name",
+    "postcode": "Postcode"
+  },
+  "status": {
+    "registered": "Registered",
+    "pending": "Pending",
+    "suspended": "Suspended"
+  },
+  "pagination": {
+    "landmark": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "pageVisuallyHidden": "page",
+    "pageNumber": "Page {number}"
+  },
+  "errors": {
+    "oneTerm": "Enter one search term",
+    "enterTerm": "Enter a reference, business name, contact name, email, town or postcode",
+    "tooLong": "Search must be {limit} characters or fewer",
+    "wildcardOnly": "Search must include more than just *",
+    "tooManyWildcards": "Search must use * no more than {limit} times",
+    "invalidReference": "Enter a reference in the correct format, like {example}",
+    "forbidden": "You do not have permission to search the register"
+  }
+}

@@ -3,13 +3,14 @@ import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
 import { memberSchemesItems, memberSchemesValues } from './items.js'
 
 export const app = {
-  pageTitle: 'Are you a member of any assurance schemes? (optional)',
+  pageTitle: 'usingPpps.memberSchemes.pageTitle',
   items: memberSchemesItems
 }
 
-const selectSchemeOrOther =
-  'Select a member scheme or describe your main type of work'
-const otherIsAScheme = "Describe work that isn't in the list above"
+// Text is keys into the locale files (see common/helpers/i18n.js).
+const selectSchemeOrOther = 'usingPpps.memberSchemes.errors.selectSchemeOrOther'
+const otherTooLong = 'usingPpps.memberSchemes.errors.otherTooLong'
+const otherIsAScheme = 'usingPpps.memberSchemes.errors.otherIsAScheme'
 
 export const validate = {
   payload: Joi.object({
@@ -29,7 +30,7 @@ export const validate = {
       .invalid(...memberSchemesValues)
       .insensitive()
       .messages({
-        'string.max': 'Please use 100 characters or fewer',
+        'string.max': otherTooLong,
         'any.invalid': otherIsAScheme
       })
   }),

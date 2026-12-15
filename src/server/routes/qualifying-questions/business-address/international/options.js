@@ -2,13 +2,14 @@ import Joi from 'joi'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
 import { internationalPageContext } from './controller.js'
 
-const ENTER_ADDRESS_MESSAGE = 'Enter your main business address'
-const ADDRESS_TOO_LONG_MESSAGE = 'Business address must be 500 characters or less'
+// Text is keys into the locale files (see common/helpers/i18n.js).
+const ENTER_ADDRESS_MESSAGE = 'qualifyingQuestions.businessAddress.international.errors.enterAddress'
+const ADDRESS_TOO_LONG_MESSAGE = 'qualifyingQuestions.businessAddress.international.errors.addressTooLong'
 
 const INTERNATIONAL_ADDRESS_MAX_LENGTH = 500
 
 export const app = {
-  pageTitle: 'What Is Your Main Business Address'
+  pageTitle: 'qualifyingQuestions.businessAddress.international.pageTitle'
 }
 
 export const validate = {

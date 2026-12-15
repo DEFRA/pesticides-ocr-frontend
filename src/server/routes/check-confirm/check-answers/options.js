@@ -2,7 +2,7 @@ import Joi from 'joi'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
 
 export const app = {
-  pageTitle: 'Check Answers',
+  pageTitle: 'checkConfirm.checkAnswers.pageTitle',
   hideBackLink: true
 }
 

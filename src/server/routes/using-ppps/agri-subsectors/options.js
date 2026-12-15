@@ -2,12 +2,13 @@ import Joi from 'joi'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
 import { agriSubsectorsItems, agriSubsectorsValues } from './items.js'
 
-const selectSubsectorOrOther = 'Select an agricultural sector or describe your main type of work'
-const otherTooLong = 'Please use 100 characters or fewer'
-const otherIsASector = "Describe work that isn't in the list above"
+// Text is keys into the locale files (see common/helpers/i18n.js).
+const selectSubsectorOrOther = 'usingPpps.agriSubsectors.errors.selectSubsectorOrOther'
+const otherTooLong = 'usingPpps.agriSubsectors.errors.otherTooLong'
+const otherIsASector = 'usingPpps.agriSubsectors.errors.otherIsASector'
 
 export const app = {
-  pageTitle: 'What agricultural sectors do you apply PPPs in?',
+  pageTitle: 'usingPpps.agriSubsectors.pageTitle',
   items: agriSubsectorsItems
 }
 

@@ -1,5 +1,8 @@
+import { withLanguage } from '#/server/common/helpers/language-path.js'
+
+// Pages are asked for in English (/en) unless the URL already has a language.
 export async function getSessionCookie(server, url) {
-  const { headers } = await server.inject({ method: 'GET', url })
+  const { headers } = await server.inject({ method: 'GET', url: withLanguage(url, 'en') })
   const [setCookie] = headers['set-cookie'] ?? []
 
   return setCookie ? setCookie.split(';')[0] : null

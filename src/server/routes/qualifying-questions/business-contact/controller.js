@@ -1,5 +1,6 @@
 import { getSession } from '#/server/common/helpers/get-session.js'
-import { VERIFY_EMAIL_PAGE } from '#/server/common/helpers/journey.js'
+import { FEATURE_FLAGS } from '#/server/common/constants/feature-flags.js'
+import { CHECK_ANSWERS_PAGE, VERIFY_EMAIL_PAGE } from '#/server/common/helpers/journey.js'
 
 export const get = {
   handler(request, h) {
@@ -21,6 +22,10 @@ export const post = {
 
     formSession['primaryContact'] = payload
     request.yar.set('formSession', formSession)
+
+    if (!request.featureFlags.isEnabled(FEATURE_FLAGS.EMAIL_VERIFICATION)) {
+      return h.redirect(request.query?.change === 'true' ? CHECK_ANSWERS_PAGE : '/business-name')
+    }
 
     return h.redirect(`${VERIFY_EMAIL_PAGE}${request.url.search}`)
   }

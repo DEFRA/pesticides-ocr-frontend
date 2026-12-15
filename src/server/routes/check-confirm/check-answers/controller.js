@@ -3,6 +3,7 @@ import { statusCodes } from '#/server/common/constants/status-codes.js'
 import Boom from '@hapi/boom'
 import { config } from '#/config/config.js'
 import { getSession } from '#/server/common/helpers/get-session.js'
+import { getTranslator } from '#/server/common/helpers/i18n.js'
 import { CHECK_ANSWERS_PAGE, findFirstMissingPage } from '#/server/common/helpers/journey.js'
 import {
   ADDRESS_SEARCH_KEY,
@@ -15,7 +16,7 @@ export const get = {
     request.yar.set('formSession', formData)
 
     return h.view('check-confirm/check-answers/index', {
-      answers: buildAnswers(formData)
+      answers: buildAnswers(formData, getTranslator(request))
     })
   }
 }

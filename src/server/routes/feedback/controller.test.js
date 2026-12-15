@@ -41,20 +41,20 @@ describe('feedback routes', () => {
   const cookieFrom = (response) => response.headers['set-cookie'][0].split(';')[0]
 
   test('opens the survey without forwarding request query data; counts starts and returns once with the same signed session token', async () => {
-    const first = await server.inject({ method: 'GET', url: '/feedback?journey=must-not-forward' })
+    const first = await server.inject({ method: 'GET', url: '/feedback/en?journey=must-not-forward' })
     expect(first.statusCode).toBe(302)
     expect(first.headers.location).toBe('https://survey.test/satisfaction')
     expect(first.headers['cache-control']).toContain('no-store')
     expect(first.headers['referrer-policy']).toBe('no-referrer')
     const cookie = cookieFrom(first)
 
-    await server.inject({ method: 'GET', url: '/feedback', headers: { cookie } })
-    const thankYou = await server.inject({ method: 'GET', url: '/feedback/thank-you', headers: { cookie } })
-    await server.inject({ method: 'GET', url: '/feedback/thank-you', headers: { cookie } })
+    await server.inject({ method: 'GET', url: '/feedback/en', headers: { cookie } })
+    const thankYou = await server.inject({ method: 'GET', url: '/feedback/thank-you/en', headers: { cookie } })
+    await server.inject({ method: 'GET', url: '/feedback/thank-you/en', headers: { cookie } })
 
     expect(thankYou.statusCode).toBe(200)
     expect(thankYou.result).toContain('Thank you for your feedback')
-    expect(thankYou.result).toContain('href="/">Return to the service start page</a>')
+    expect(thankYou.result).toContain('href="/en">Return to the service start page</a>')
     expect(fetch).toHaveBeenCalledTimes(2)
     expect(fetch.mock.calls.map(([url]) => url.toString())).toEqual([
       'https://backend.test/metrics/feedback-starts',
@@ -67,12 +67,12 @@ describe('feedback routes', () => {
   })
 
   test('direct thank-you visits create a signed session without requiring an applicant journey', async () => {
-    const first = await server.inject({ method: 'GET', url: '/feedback/thank-you' })
+    const first = await server.inject({ method: 'GET', url: '/feedback/thank-you/en' })
     expect(first.statusCode).toBe(200)
     expect(first.headers['cache-control']).toContain('no-store')
     await server.inject({
       method: 'GET',
-      url: '/feedback/thank-you',
+      url: '/feedback/thank-you/en',
       headers: { cookie: cookieFrom(first) }
     })
     expect(fetch).toHaveBeenCalledTimes(1)
@@ -81,15 +81,15 @@ describe('feedback routes', () => {
 
   test('backend delivery failures do not prevent redirect or thank-you rendering', async () => {
     fetch.mockRejectedValue(new Error('backend unavailable'))
-    const first = await server.inject({ method: 'GET', url: '/feedback' })
-    const second = await server.inject({ method: 'GET', url: '/feedback/thank-you' })
+    const first = await server.inject({ method: 'GET', url: '/feedback/en' })
+    const second = await server.inject({ method: 'GET', url: '/feedback/thank-you/en' })
     expect(first.statusCode).toBe(302)
     expect(second.statusCode).toBe(200)
   })
 
   test('an unconfigured survey fails explicitly without recording a start', async () => {
     config.set('feedbackSurveyUrl', '')
-    const response = await server.inject({ method: 'GET', url: '/feedback' })
+    const response = await server.inject({ method: 'GET', url: '/feedback/en' })
     expect(response.statusCode).toBe(503)
     expect(fetch).not.toHaveBeenCalled()
   })

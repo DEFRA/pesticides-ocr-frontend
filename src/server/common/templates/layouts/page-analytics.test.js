@@ -6,6 +6,7 @@ import {
   signInCaseOfficer
 } from '#/test-helpers/session-helpers.js'
 import { completeJourney } from '#/test-helpers/journey-helpers.js'
+import { withLanguage } from '#/server/common/helpers/language-path.js'
 
 vi.mock(import('#/config/config.js'), async (importOriginal) => {
   const originalModule = await importOriginal()
@@ -35,7 +36,9 @@ describe('#pageLayout analytics', () => {
     await server.stop({ timeout: 0 })
   })
 
-  const get = (url, headers = {}) => server.inject({ method: 'GET', url, headers })
+  // Pages are asked for in English, as /<page>/en.
+  const get = (url, headers = {}) =>
+    server.inject({ method: 'GET', url: withLanguage(url, 'en'), headers })
 
   test('renders the GTM config and cookie banner on a public page', async () => {
     const { statusCode, result } = await get('/')

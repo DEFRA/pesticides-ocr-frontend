@@ -27,7 +27,7 @@ describe('#businessActivitiesController', () => {
     test('Should return view', async () => {
       const { result, statusCode } = await server.inject({
         method: 'GET',
-        url: '/business-activities'
+        url: '/business-activities/en'
       })
 
       expect(result).toEqual(expect.stringContaining('Business Activities |'))
@@ -36,7 +36,7 @@ describe('#businessActivitiesController', () => {
     })
 
     test('Should ask the question as the page heading, with the extra content before the checkboxes', async () => {
-      const { result } = await server.inject({ method: 'GET', url: '/business-activities' })
+      const { result } = await server.inject({ method: 'GET', url: '/business-activities/en' })
       const page = load(result)
 
       expect(page('h1').text().trim()).toBe('Which activities does your organisation carry out?')
@@ -50,7 +50,7 @@ describe('#businessActivitiesController', () => {
     })
 
     test('Should offer only the using and selling activities', async () => {
-      const { result } = await server.inject({ method: 'GET', url: '/business-activities' })
+      const { result } = await server.inject({ method: 'GET', url: '/business-activities/en' })
       const page = load(result)
 
       expect(checkedValues(page, 'businessActivities')).toEqual([])
@@ -73,14 +73,14 @@ describe('#businessActivitiesController', () => {
       await answer('/business-name', { businessName: 'Pesticides Ltd' })
       await answer('/business-address/manual', MANUAL_BUSINESS_ADDRESS)
 
-      const page = await revisitStep(server, { url: '/business-activities', cookie })
+      const page = await revisitStep(server, { url: '/business-activities/en', cookie })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/business-address')
+      expect(page('.govuk-back-link').attr('href')).toBe('/business-address/en')
     })
 
     test('Should link to the not eligible page for home and garden users', async () => {
-      const { result } = await server.inject({ method: 'GET', url: '/business-activities' })
-      const link = load(result)('a[href="/not-eligible"]')
+      const { result } = await server.inject({ method: 'GET', url: '/business-activities/en' })
+      const link = load(result)('a[href="/not-eligible/en"]')
 
       expect(link.text()).toBe(
         'I only use plant protection products (PPPs) in my own home or garden'
@@ -89,18 +89,18 @@ describe('#businessActivitiesController', () => {
   })
 
   test('shows the activities already chosen when the user comes back', async () => {
-    const first = await server.inject({ method: 'GET', url: '/business-activities' })
+    const first = await server.inject({ method: 'GET', url: '/business-activities/en' })
     const cookie = first.headers['set-cookie'][0].split(';')[0]
     await server.inject({
       method: 'POST',
-      url: '/business-activities',
+      url: '/business-activities/en',
       headers: { cookie },
       payload: { businessActivities: [USING, SELLING] }
     })
 
     const { result } = await server.inject({
       method: 'GET',
-      url: '/business-activities',
+      url: '/business-activities/en',
       headers: { cookie }
     })
 
@@ -112,13 +112,13 @@ describe('#businessActivitiesController', () => {
 
   describe('POST /business-activities', () => {
     test.each([
-      [[USING], '/using-ppps/who-applies'],
-      [[USING, SELLING], '/using-ppps/who-applies'],
-      [[SELLING], '/check-answers']
+      [[USING], '/using-ppps/who-applies/en'],
+      [[USING, SELLING], '/using-ppps/who-applies/en'],
+      [[SELLING], '/check-answers/en']
     ])('Should redirect %o to %s', async (businessActivities, nextPage) => {
       const { statusCode, headers } = await injectWithSession(server, {
         method: 'POST',
-        url: '/business-activities',
+        url: '/business-activities/en',
         payload: { businessActivities }
       })
 
@@ -129,7 +129,7 @@ describe('#businessActivitiesController', () => {
     test('Should return view with error message', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-activities',
+        url: '/business-activities/en',
         payload: { businessActivities: [] }
       })
 
@@ -140,7 +140,7 @@ describe('#businessActivitiesController', () => {
     test('Should reject an old activity code', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-activities',
+        url: '/business-activities/en',
         payload: { businessActivities: ['seller-amateur'] }
       })
 
@@ -153,7 +153,7 @@ describe('#businessActivitiesController', () => {
       async (businessActivity) => {
         const { result, statusCode } = await server.inject({
           method: 'POST',
-          url: '/business-activities',
+          url: '/business-activities/en',
           payload: { businessActivities: [businessActivity] }
         })
 
@@ -165,7 +165,7 @@ describe('#businessActivitiesController', () => {
     test('Should not tick an activity whose value is part of a single rejected value', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-activities',
+        url: '/business-activities/en',
         payload: { businessActivities: 'using-x' }
       })
 
@@ -176,7 +176,7 @@ describe('#businessActivitiesController', () => {
   })
 
   describe('Pre-populating from the session', () => {
-    const url = '/business-activities'
+    const url = '/business-activities/en'
 
     test('Should check the activities held in the session', async () => {
       const cookie = await answerStep(server, {

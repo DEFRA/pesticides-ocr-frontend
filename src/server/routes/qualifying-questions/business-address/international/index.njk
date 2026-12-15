@@ -8,11 +8,11 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
 
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
-    <h1 class="govuk-heading-l">What is your main business address?</h1>
+    <h1 class="govuk-heading-l">{{ t("qualifyingQuestions.businessAddress.international.heading") }}</h1>
 
-    <p class="govuk-body">If your main business address is outside Great Britain, enter the details below.</p>
+    <p class="govuk-body">{{ t("qualifyingQuestions.businessAddress.international.intro") }}</p>
 
     <form method="post" action="{{ formAction }}" novalidate>
 
@@ -21,14 +21,14 @@
         id: "internationalAddress",
         rows: 6,
         label: {
-          text: "Enter your business address"
+          text: t("qualifyingQuestions.businessAddress.international.label")
         },
         value: values["internationalAddress"] if values,
         errorMessage: errors["internationalAddress"] if errors["internationalAddress"]
       }) }}
 
       {{ govukButton({
-        text: "Continue",
+        text: t("common.continue"),
         type: "submit"
       }) }}
 

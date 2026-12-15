@@ -20,7 +20,7 @@ describe('#storageLocationController', () => {
     await server.stop({ timeout: 0 })
   })
 
-  const url = '/using-ppps/storage-location'
+  const url = '/using-ppps/storage-location/en'
 
   describe('GET /using-ppps/storage-location', () => {
     test('Should return view', async () => {
@@ -44,7 +44,7 @@ describe('#storageLocationController', () => {
     test('Should name the first line of an international main business address', async () => {
       const cookie = await answerUpToStoring(server)
       await answerStep(server, {
-        url: '/business-address/international',
+        url: '/business-address/international/en',
         payload: { internationalAddress: 'Rue de la Paix 12\n75002 Paris\nFrance' },
         cookie
       })
@@ -64,11 +64,11 @@ describe('#storageLocationController', () => {
 
     test('Should link back to storing products once the route up to it is answered', async () => {
       const cookie = await answerUpToStoring(server)
-      await answerStep(server, { url: '/using-ppps/storing', payload: { storing: 'own' }, cookie })
+      await answerStep(server, { url: '/using-ppps/storing/en', payload: { storing: 'own' }, cookie })
 
       const page = await revisitStep(server, { url, cookie })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/using-ppps/storing')
+      expect(page('.govuk-back-link').attr('href')).toBe('/using-ppps/storing/en')
     })
   })
 
@@ -87,9 +87,9 @@ describe('#storageLocationController', () => {
     })
 
     test.each([
-      [['main-address'], '/using-ppps/quantity'],
-      [['another-address'], '/using-ppps/storage-addresses'],
-      [['main-address', 'another-address'], '/using-ppps/storage-addresses']
+      [['main-address'], '/using-ppps/quantity/en'],
+      [['another-address'], '/using-ppps/storage-addresses/en'],
+      [['main-address', 'another-address'], '/using-ppps/storage-addresses/en']
     ])('Should redirect %o to %s', async (storageLocation, location) => {
       const { statusCode, headers } = await postStorageLocation({ storageLocation })
 
@@ -99,11 +99,11 @@ describe('#storageLocationController', () => {
 
     test('Should save the answer under usingPPPs', async () => {
       const cookie = await answerUpToStoring(server)
-      await answerStep(server, { url: '/using-ppps/storing', payload: { storing: 'own' }, cookie })
+      await answerStep(server, { url: '/using-ppps/storing/en', payload: { storing: 'own' }, cookie })
       await answerStep(server, { url, payload: { storageLocation: 'main-address' }, cookie })
-      await answerStep(server, { url: '/using-ppps/quantity', payload: { quantity: '1-29' }, cookie })
+      await answerStep(server, { url: '/using-ppps/quantity/en', payload: { quantity: '1-29' }, cookie })
 
-      const page = await revisitStep(server, { url: '/check-answers', cookie })
+      const page = await revisitStep(server, { url: '/check-answers/en', cookie })
 
       expect(page('main').text()).toEqual(expect.stringContaining('At the main business address'))
     })

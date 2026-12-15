@@ -10,12 +10,14 @@ import { nunjucksConfig } from '#/config/nunjucks/nunjucks.js'
 import { requestTracing } from './plugins/request-tracing.js'
 import { requestLogger } from './plugins/request-logger.js'
 import { sessionCache } from './plugins/session-cache.js'
+import { language } from './plugins/language.js'
 import { getCacheEngine } from './common/helpers/session-cache/cache-engine.js'
 import { secureContext } from '@defra/hapi-secure-context'
 import { contentSecurityPolicy } from './plugins/content-security-policy.js'
 import { metrics } from '@defra/cdp-metrics'
 import { hapiOidcAuth } from '@defra/hapi-oidc-auth'
 import { applyMockIdentity } from './common/helpers/mock-identity.js'
+import { featureFlags } from './plugins/feature-flags.js'
 
 // In mock mode, normalise the signed-in demo identity to the configured display
 // name so the header and the account page agree (see mock-identity.js). No-op in
@@ -109,6 +111,9 @@ export async function createServer() {
     metrics,
     secureContext,
     pulse,
+    // Reads the page's language from the end of its URL (/en or /cy) before
+    // routing, so it's registered ahead of the plugins that add routes.
+    language,
     sessionCache,
     nunjucksConfig,
     Scooter,
@@ -117,6 +122,7 @@ export async function createServer() {
     // after sessionCache (@hapi/yar) and nunjucksConfig (@hapi/vision) since it
     // relies on both. The applicant register journey stays unauthenticated.
     entraAuthPlugin(),
+    featureFlags,
     router // Register all the controllers/routes defined in src/server/router.js
   ])
 
