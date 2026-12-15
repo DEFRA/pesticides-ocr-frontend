@@ -97,7 +97,7 @@ npm run dev
 
 #### Case-officer search
 
-The case-officer search (`/search`) reads from [pesticides-ocr-backend](https://github.com/DEFRA/pesticides-ocr-backend); there is no local sample data. To use it locally, run the backend (its auth defaults to mock mode locally) and point this service at it in `.env`:
+The case-officer search (`/search`) reads from [pesticides-ocr-backend](https://github.com/DEFRA/pesticides-ocr-backend); there is no local sample data. To use it locally, run the backend (its auth defaults to mock mode locally) and point this service at it in `.env` (copy [.env.example](.env.example) to get started):
 
 ```bash
 OCR_BACKEND_URL='http://localhost:3001'
@@ -105,6 +105,16 @@ REFERENCE_PREFIX='PPP'
 ```
 
 `REFERENCE_PREFIX` must match the backend's, and defaults to `PPP`. In mock sign-in mode (the local default), the frontend forwards an unsigned token built from the mock identity, which only a backend in mock auth mode accepts.
+
+#### Email verification
+
+The applicant confirms their email address by magic link before the journey continues past `/business-contact`. Entering the address sends a link through the backend's `POST /email-verifications` and shows `/check-your-email`, where the applicant can request a new link. The applicant carries on in the browser where the link is opened, which must be the one that holds their answers (a new tab is fine). A link confirmed on another browser or device still confirms the address, but the applicant must return to the original browser and select Continue on `/check-your-email`; carrying on the journey on the other device is not supported yet. The link in the email is `/verify-email?token=...`, which only confirms when the applicant presses the button. Every call sends the signed per-session journey token in `x-journey-token`, so locally set the same `JOURNEY_TOKEN_SECRET` as the backend as well as `OCR_BACKEND_URL`:
+
+```bash
+JOURNEY_TOKEN_SECRET='any-local-only-value'
+```
+
+Without it, the journey shows the error page at the email address. The backend's `EMAIL_VERIFICATION_LINK_BASE_URL` must be this frontend's origin. The verification state is kept in the session under `emailVerification`, not in the answers sent to `/register`, and changing the address clears it.
 
 #### Service metrics
 

@@ -2,10 +2,23 @@ import { createServer } from '#/server/server.js'
 import { load } from 'cheerio'
 import { answerStep, revisitStep } from '#/test-helpers/journey-helpers.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import {
+  applicantError,
+  linkSent,
+  mockEmailVerification
+} from '#/test-helpers/email-verification-helpers.js'
+import { requestEmailVerification } from '#/server/common/helpers/email-verification-client.js'
 import { injectWithSession } from '#/test-helpers/session-helpers.js'
+
+// The journey confirms the email address with the backend, which these tests don't call.
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
 describe('#businessContactController', () => {
   let server
+
+  beforeEach(() => {
+    mockEmailVerification()
+  })
 
   beforeAll(async () => {
     server = await createServer()
@@ -28,7 +41,7 @@ describe('#businessContactController', () => {
     })
 
     test('Should show the question, the guidance and the inset text', async () => {
-      const page = await revisitStep(server, { url: '/business-contact/en' })
+      const page = await revisitStep(server, { url: '/business-contact' })
 
       expect(page('h1').text().trim()).toBe('Who should we contact about your PPP activities?')
       expect(page('main p.govuk-body').first().text().trim()).toBe(
@@ -40,7 +53,7 @@ describe('#businessContactController', () => {
     })
 
     test('Should label each field', async () => {
-      const page = await revisitStep(server, { url: '/business-contact/en' })
+      const page = await revisitStep(server, { url: '/business-contact' })
       const labelFor = (field) => page(`label[for="${field}"]`).text().trim()
 
       expect(labelFor('contactName')).toBe('Contact name')
@@ -50,7 +63,7 @@ describe('#businessContactController', () => {
     })
 
     test('Should link back to the start page', async () => {
-      const page = await revisitStep(server, { url: '/business-contact/en' })
+      const page = await revisitStep(server, { url: '/business-contact' })
 
       expect(page('.govuk-back-link').attr('href')).toBe('/start/en')
     })
@@ -60,7 +73,7 @@ describe('#businessContactController', () => {
     test('Should redirect to the check your email page', async () => {
       const { statusCode, headers } = await injectWithSession(server, {
         method: 'POST',
-        url: '/business-contact/en',
+        url: '/business-contact',
         payload: {
           contactName: 'John Smith',
           contactTelephone: '01234 567890',
@@ -69,13 +82,69 @@ describe('#businessContactController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/verify-email/en')
+      expect(headers.location).toBe('/check-your-email')
+    })
+
+    const contact = {
+      contactName: 'John Smith',
+      contactTelephone: '01234 567890',
+      contactEmail: 'John.Smith@pesticides.co.uk'
+    }
+
+    test('Should ask the backend to send the link to the email address entered', async () => {
+      await injectWithSession(server, { method: 'POST', url: '/business-contact', payload: contact })
+
+      expect(requestEmailVerification).toHaveBeenCalledWith(expect.anything(), contact.contactEmail)
+    })
+
+    test('Should show the backend error against the email address and not continue', async () => {
+      vi.mocked(requestEmailVerification).mockResolvedValueOnce(applicantError('VALIDATION_ERROR'))
+
+      const { statusCode, result } = await injectWithSession(server, {
+        method: 'POST',
+        url: '/business-contact',
+        payload: contact
+      })
+      const page = load(result)
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(page('.govuk-error-summary').text()).toContain('Enter an email address in the correct format')
+      expect(page('#contactEmail-error').length).toBe(1)
+    })
+
+    test('Should keep the link already sent when coming back with the same address', async () => {
+      const cookie = await answerStep(server, { url: '/business-contact', payload: contact })
+      vi.mocked(requestEmailVerification).mockClear()
+
+      const { headers } = await server.inject({
+        method: 'POST',
+        url: '/business-contact?change=true',
+        headers: { cookie },
+        payload: contact
+      })
+
+      expect(requestEmailVerification).not.toHaveBeenCalled()
+      expect(headers.location).toBe('/check-your-email?change=true')
+    })
+
+    test('Should send a new link when the email address changes', async () => {
+      const cookie = await answerStep(server, { url: '/business-contact', payload: contact })
+      vi.mocked(requestEmailVerification).mockResolvedValue(linkSent())
+
+      await server.inject({
+        method: 'POST',
+        url: '/business-contact',
+        headers: { cookie },
+        payload: { ...contact, contactEmail: 'other@pesticides.co.uk' }
+      })
+
+      expect(requestEmailVerification).toHaveBeenLastCalledWith(expect.anything(), 'other@pesticides.co.uk')
     })
 
     test('Should return view with error message', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-contact/en',
+        url: '/business-contact',
         payload: {
           contactName: '',
           contactTelephone: '',
@@ -102,7 +171,7 @@ describe('#businessContactController', () => {
 
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-contact/en',
+        url: '/business-contact',
         payload
       })
 
@@ -114,7 +183,7 @@ describe('#businessContactController', () => {
     test('Should show an error for a telephone number with invalid characters', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-contact/en',
+        url: '/business-contact',
         payload: {
           contactName: 'John Smith',
           contactTelephone: 'not-a-number',
@@ -129,7 +198,7 @@ describe('#businessContactController', () => {
     test('Should accept a job title or role and continue to check your email', async () => {
       const { statusCode, headers } = await injectWithSession(server, {
         method: 'POST',
-        url: '/business-contact/en',
+        url: '/business-contact',
         payload: {
           contactName: 'John Smith',
           contactJobTitle: 'Farm manager',
@@ -139,13 +208,13 @@ describe('#businessContactController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/verify-email/en')
+      expect(headers.location).toBe('/check-your-email')
     })
 
     test('Should continue when the job title or role is left empty', async () => {
       const { statusCode, headers } = await injectWithSession(server, {
         method: 'POST',
-        url: '/business-contact/en',
+        url: '/business-contact',
         payload: {
           contactName: 'John Smith',
           contactJobTitle: '',
@@ -155,13 +224,13 @@ describe('#businessContactController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/verify-email/en')
+      expect(headers.location).toBe('/check-your-email')
     })
 
     test('Should show an error when the job title or role is over 100 characters', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-contact/en',
+        url: '/business-contact',
         payload: {
           contactName: 'John Smith',
           contactJobTitle: 'a'.repeat(101),
@@ -181,7 +250,7 @@ describe('#businessContactController', () => {
     test('Should accept a job title or role of exactly 100 characters', async () => {
       const { statusCode, headers } = await injectWithSession(server, {
         method: 'POST',
-        url: '/business-contact/en',
+        url: '/business-contact',
         payload: {
           contactName: 'John Smith',
           contactJobTitle: 'a'.repeat(100),
@@ -191,12 +260,12 @@ describe('#businessContactController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/verify-email/en')
+      expect(headers.location).toBe('/check-your-email')
     })
   })
 
   describe('Pre-populating from the session', () => {
-    const url = '/business-contact/en'
+    const url = '/business-contact'
 
     const contact = {
       contactName: 'Jo Bloggs',
@@ -261,7 +330,7 @@ describe('#businessContactController', () => {
     })
 
     test('Should tell the browser not to store the page', async () => {
-      const { headers } = await server.inject({ method: 'GET', url })
+      const { headers } = await server.inject({ method: 'GET', url: `${url}/en` })
 
       expect(headers['cache-control']).toBe('no-store')
     })
