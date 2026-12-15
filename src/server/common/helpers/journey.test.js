@@ -854,4 +854,40 @@ describe('#journey', () => {
       expect(formSession.businessName).toBe('Pesticides Ltd')
     })
   })
+
+  describe('#currentJourneyAnswers', () => {
+    const answers = {
+      ...sellsPpps,
+      usingPPPs: { whoApplies: 'self', professionalSectors: ['forestry'] }
+    }
+
+    test('Should keep the answers to pages the journey still has, unchanged', () => {
+      expect(journey.currentJourneyAnswers(answers)).toEqual(answers)
+    })
+
+    test.each(['mainCustomer', 'addressActivities'])(
+      'Should drop %s, an answer to a page the journey no longer has',
+      (key) => {
+        expect(journey.currentJourneyAnswers({ ...answers, [key]: 'stale' })).toEqual(answers)
+      }
+    )
+
+    test('Should drop a stale answer inside usingPPPs', () => {
+      const formSession = journey.currentJourneyAnswers({
+        ...answers,
+        usingPPPs: { ...answers.usingPPPs, retiredAnswer: 'stale' }
+      })
+
+      expect(formSession).toEqual(answers)
+    })
+
+    test('Should remove usingPPPs when no current answer is left in it', () => {
+      const formSession = journey.currentJourneyAnswers({
+        ...sellsPpps,
+        usingPPPs: { retiredAnswer: 'stale' }
+      })
+
+      expect(formSession).toEqual(sellsPpps)
+    })
+  })
 })

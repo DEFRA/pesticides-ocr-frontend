@@ -4,7 +4,12 @@ import Boom from '@hapi/boom'
 import { config } from '#/config/config.js'
 import { getSession } from '#/server/common/helpers/get-session.js'
 import { getTranslator } from '#/server/common/helpers/i18n.js'
-import { CHECK_ANSWERS_PAGE, findFirstMissingPage } from '#/server/common/helpers/journey.js'
+import {
+  CHECK_ANSWERS_PAGE,
+  currentJourneyAnswers,
+  findFirstMissingPage,
+  removeSkippedAnswers
+} from '#/server/common/helpers/journey.js'
 import { getJourneyToken, TOKEN_HEADER } from '#/server/common/helpers/journey-beacon.js'
 import { backendError, errorBody } from '#/server/common/helpers/ocr-backend-client.js'
 import {
@@ -88,6 +93,9 @@ export const post = {
       )
     }
 
+    // Only the answers to pages the journey still has, on the route these
+    // answers take, are sent.
+    const answers = removeSkippedAnswers(currentJourneyAnswers(formSession))
     const url = `${config.get('ocrBackend.url')}/register`
     const postOptions = {
       method: 'POST',
@@ -95,7 +103,7 @@ export const post = {
         'Content-Type': 'application/json',
         ...(journeyToken && { [TOKEN_HEADER]: journeyToken })
       },
-      body: JSON.stringify(formSession)
+      body: JSON.stringify(answers)
     }
 
     let response
