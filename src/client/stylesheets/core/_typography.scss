@@ -1,0 +1,5 @@
+// For unbroken text such as email addresses, so it wraps instead of making the
+// page scroll sideways at 400% zoom (WCAG 1.4.10 Reflow).
+.app-text-break-word {
+  overflow-wrap: anywhere;
+}
