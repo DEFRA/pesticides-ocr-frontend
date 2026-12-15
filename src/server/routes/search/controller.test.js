@@ -5,6 +5,7 @@ import { createServer } from '#/server/server.js'
 import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
+import { STAFF_ACTION } from '#/server/common/constants/staff-actions.js'
 import { signInCaseOfficer } from '#/test-helpers/session-helpers.js'
 
 const BACKEND_URL = 'http://ocr-backend.test'
@@ -360,6 +361,60 @@ describe('#search (EQ-227, EQ-402)', () => {
 
       expect(statusCode).toBe(statusCodes.redirect)
       expect(headers.location).toContain('/auth/entra/sign-in')
+    })
+  })
+
+  describe('without the action', () => {
+    const getAs = (officerCookie, url) =>
+      server.inject({
+        method: 'GET',
+        url: withLanguage(url, 'en'),
+        headers: { cookie: officerCookie }
+      })
+
+    test.each([
+      ['the search page', '/search'],
+      ['a search', '/search?search=Green'],
+      ['an invalid search, before validation', '/search?search=%20'],
+      ['a search page number, before validation', '/search?search=Green&page=0']
+    ])(
+      '%s is not found without registration:search, and the backend is not called',
+      async (_name, url) => {
+        const officer = await signInCaseOfficer(server, {
+          actions: [STAFF_ACTION.EXPORT]
+        })
+
+        const { statusCode } = await getAs(officer, url)
+
+        expect(statusCode).toBe(statusCodes.notFound)
+        expect(fetch).not.toHaveBeenCalled()
+      }
+    )
+
+    test.each([
+      ['by reference', '/search/export?reference=PPP-1A2-B3C'],
+      ['by term', '/search/export?search=Green'],
+      ['with an invalid reference, before validation', '/search/export?reference=nope']
+    ])(
+      'an export %s is not found without registration:export, and the backend is not called',
+      async (_name, url) => {
+        const officer = await signInCaseOfficer(server, {
+          actions: [STAFF_ACTION.SEARCH]
+        })
+
+        const { statusCode } = await getAs(officer, url)
+
+        expect(statusCode).toBe(statusCodes.notFound)
+        expect(fetch).not.toHaveBeenCalled()
+      }
+    )
+
+    test('an officer with no actions at all gets not found, not a sign-in loop', async () => {
+      const officer = await signInCaseOfficer(server, { actions: [] })
+
+      const { statusCode } = await getAs(officer, '/search')
+
+      expect(statusCode).toBe(statusCodes.notFound)
     })
   })
 })

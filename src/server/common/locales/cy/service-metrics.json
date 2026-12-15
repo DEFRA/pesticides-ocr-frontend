@@ -28,8 +28,5 @@
     "feedbackReturned": "Applicants who came back from the survey to the thank-you page. This is not a verified survey completion."
   },
   "approximate": "Each browser session counts once. A journey can start in one month and finish in the next, and a few starts may not be recorded, so the figures are approximate.",
-  "backToDashboard": "Back to the dashboard",
-  "errors": {
-    "forbidden": "You do not have permission to view the service metrics"
-  }
+  "backToDashboard": "Back to the dashboard"
 }

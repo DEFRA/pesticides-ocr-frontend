@@ -4,6 +4,7 @@ import { load } from 'cheerio'
 import { createServer } from '#/server/server.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { config } from '#/config/config.js'
+import { STAFF_ACTION } from '#/server/common/constants/staff-actions.js'
 import { signInCaseOfficer } from '#/test-helpers/session-helpers.js'
 
 const BACKEND_URL = 'http://ocr-backend.test'
@@ -135,15 +136,28 @@ describe('#serviceMetrics (EQ-472)', () => {
     expect(headers.location).toBe('/auth/entra/sign-in?error=session-expired')
   })
 
-  test('explains a missing permission', async () => {
+  test('is not found without metrics:read, and the backend is not called', async () => {
+    const searchOnly = await signInCaseOfficer(server, {
+      actions: [STAFF_ACTION.SEARCH]
+    })
+
+    const { statusCode } = await server.inject({
+      method: 'GET',
+      url: '/dashboard/metrics/en',
+      headers: { cookie: searchOnly }
+    })
+
+    expect(statusCode).toBe(statusCodes.notFound)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  test('a backend 403 shows the not-found page', async () => {
     respondWith(statusCodes.forbidden)
 
     const { statusCode, result } = await get()
 
-    expect(statusCode).toBe(statusCodes.ok)
-    expect(load(result)('.govuk-error-summary').text()).toContain(
-      'You do not have permission to view the service metrics'
-    )
+    expect(statusCode).toBe(statusCodes.notFound)
+    expect(load(result)('title').text()).toContain('Page not found')
     expect(load(result)('table')).toHaveLength(0)
   })
 
