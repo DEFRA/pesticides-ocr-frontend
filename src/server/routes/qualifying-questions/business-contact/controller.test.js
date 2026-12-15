@@ -20,7 +20,7 @@ describe('#businessContactController', () => {
     test('Should return view', async () => {
       const { result, statusCode } = await server.inject({
         method: 'GET',
-        url: '/business-contact'
+        url: '/business-contact/en'
       })
 
       expect(result).toEqual(expect.stringContaining('Business Contact |'))
@@ -28,7 +28,7 @@ describe('#businessContactController', () => {
     })
 
     test('Should show the question, the guidance and the inset text', async () => {
-      const page = await revisitStep(server, { url: '/business-contact' })
+      const page = await revisitStep(server, { url: '/business-contact/en' })
 
       expect(page('h1').text().trim()).toBe('Who should we contact about your PPP activities?')
       expect(page('main p.govuk-body').first().text().trim()).toBe(
@@ -40,7 +40,7 @@ describe('#businessContactController', () => {
     })
 
     test('Should label each field', async () => {
-      const page = await revisitStep(server, { url: '/business-contact' })
+      const page = await revisitStep(server, { url: '/business-contact/en' })
       const labelFor = (field) => page(`label[for="${field}"]`).text().trim()
 
       expect(labelFor('contactName')).toBe('Contact name')
@@ -50,9 +50,9 @@ describe('#businessContactController', () => {
     })
 
     test('Should link back to the start page', async () => {
-      const page = await revisitStep(server, { url: '/business-contact' })
+      const page = await revisitStep(server, { url: '/business-contact/en' })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/start')
+      expect(page('.govuk-back-link').attr('href')).toBe('/start/en')
     })
   })
 
@@ -60,7 +60,7 @@ describe('#businessContactController', () => {
     test('Should redirect to the check your email page', async () => {
       const { statusCode, headers } = await injectWithSession(server, {
         method: 'POST',
-        url: '/business-contact',
+        url: '/business-contact/en',
         payload: {
           contactName: 'John Smith',
           contactTelephone: '01234 567890',
@@ -69,13 +69,13 @@ describe('#businessContactController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/verify-email')
+      expect(headers.location).toBe('/verify-email/en')
     })
 
     test('Should return view with error message', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-contact',
+        url: '/business-contact/en',
         payload: {
           contactName: '',
           contactTelephone: '',
@@ -102,7 +102,7 @@ describe('#businessContactController', () => {
 
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-contact',
+        url: '/business-contact/en',
         payload
       })
 
@@ -114,7 +114,7 @@ describe('#businessContactController', () => {
     test('Should show an error for a telephone number with invalid characters', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-contact',
+        url: '/business-contact/en',
         payload: {
           contactName: 'John Smith',
           contactTelephone: 'not-a-number',
@@ -129,7 +129,7 @@ describe('#businessContactController', () => {
     test('Should accept a job title or role and continue to check your email', async () => {
       const { statusCode, headers } = await injectWithSession(server, {
         method: 'POST',
-        url: '/business-contact',
+        url: '/business-contact/en',
         payload: {
           contactName: 'John Smith',
           contactJobTitle: 'Farm manager',
@@ -139,13 +139,13 @@ describe('#businessContactController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/verify-email')
+      expect(headers.location).toBe('/verify-email/en')
     })
 
     test('Should continue when the job title or role is left empty', async () => {
       const { statusCode, headers } = await injectWithSession(server, {
         method: 'POST',
-        url: '/business-contact',
+        url: '/business-contact/en',
         payload: {
           contactName: 'John Smith',
           contactJobTitle: '',
@@ -155,13 +155,13 @@ describe('#businessContactController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/verify-email')
+      expect(headers.location).toBe('/verify-email/en')
     })
 
     test('Should show an error when the job title or role is over 100 characters', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/business-contact',
+        url: '/business-contact/en',
         payload: {
           contactName: 'John Smith',
           contactJobTitle: 'a'.repeat(101),
@@ -181,7 +181,7 @@ describe('#businessContactController', () => {
     test('Should accept a job title or role of exactly 100 characters', async () => {
       const { statusCode, headers } = await injectWithSession(server, {
         method: 'POST',
-        url: '/business-contact',
+        url: '/business-contact/en',
         payload: {
           contactName: 'John Smith',
           contactJobTitle: 'a'.repeat(100),
@@ -191,12 +191,12 @@ describe('#businessContactController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/verify-email')
+      expect(headers.location).toBe('/verify-email/en')
     })
   })
 
   describe('Pre-populating from the session', () => {
-    const url = '/business-contact'
+    const url = '/business-contact/en'
 
     const contact = {
       contactName: 'Jo Bloggs',

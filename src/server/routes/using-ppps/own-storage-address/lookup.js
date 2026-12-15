@@ -13,15 +13,18 @@ import {
   addressSearchPage,
   addressSelectPage
 } from '#/server/common/helpers/address-lookup-pages.js'
+import { getSession } from '#/server/common/helpers/get-session.js'
 import {
   getUsingPPPsAnswers,
   setUsingPPPsAnswer
 } from '#/server/common/helpers/using-ppps-answers.js'
 
-export const OWN_STORAGE_ADDRESS_HEADING = 'What is the location where you store PPPs?'
+export const MAX_OWN_STORAGE_ADDRESSES = 20
 
-const OWN_STORAGE_ADDRESS_INTRO =
-  "If PPPs are stored at a location without its own postcode, use the nearest associated postcode. You'll be able to enter the address details manually if needed."
+// Keys into the locale files.
+export const OWN_STORAGE_ADDRESS_HEADING = 'usingPpps.ownStorageAddress.heading'
+
+const OWN_STORAGE_ADDRESS_INTRO = 'usingPpps.ownStorageAddress.intro'
 
 // The own storage addresses are a list, added to one at a time by this lookup
 // (or the manual page) and shown on the storage addresses page.
@@ -47,6 +50,29 @@ export const changeQuery = (request) => (request.query?.change === 'true' ? '?ch
 
 export const storageAddressesPage = (request) => `${STORAGE_ADDRESSES_PAGE}${changeQuery(request)}`
 
+export const canAddOwnStorageAddress = (formSession) =>
+  readOwnStorageAddresses(formSession).length < MAX_OWN_STORAGE_ADDRESSES
+
+function redirectWhenFull(request, h) {
+  if (canAddOwnStorageAddress(getSession(request, 'formSession'))) {
+    return h.continue
+  }
+
+  return h.redirect(storageAddressesPage(request)).takeover()
+}
+
+export const requireRoomForAnotherAddress = { method: redirectWhenFull }
+
+export const requireRoomUnlessChangingAddress = {
+  method(request, h) {
+    if (request.query?.address !== undefined) {
+      return h.continue
+    }
+
+    return redirectWhenFull(request, h)
+  }
+}
+
 const ownStorageAddressLookup = {
   searchPage: OWN_STORAGE_ADDRESS_PAGE,
   selectPage: OWN_STORAGE_ADDRESS_SELECT_PAGE,
@@ -58,7 +84,7 @@ const ownStorageAddressLookup = {
     search: OWN_STORAGE_ADDRESS_HEADING,
     select: OWN_STORAGE_ADDRESS_HEADING,
     confirm: OWN_STORAGE_ADDRESS_HEADING,
-    noResults: 'No Address Found'
+    noResults: 'components.addressLookup.noResultsPageTitle'
   },
   views: {
     search: 'using-ppps/own-storage-address/index',

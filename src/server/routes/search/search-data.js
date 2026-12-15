@@ -19,15 +19,18 @@ import { toOperatorView } from './registration-mapper.js'
  * @property {{ name: string, email: string, telephone: string }} contact
  * @property {string} quantity           quantity used in a typical year (e.g. '60 to 149 litres or kilograms')
  * @property {string} registeredDate     ISO date (yyyy-mm-dd)
- * @property {string} status             'Registered' | 'Pending' | 'Suspended'
+ * @property {string} status             status label in the page's language (an unknown backend value is shown as it is)
  */
 
 /**
  * Search the register a page at a time. `token` is forwarded to the backend.
- * @param {{ query: string, page?: number, token?: string }} options
+ * @param {{ query: string, page?: number, token?: string, t?: Function }} options
  * @returns {Promise<{ operators: Operator[], pagination: object }>}
  */
-export async function searchRegister({ query, page = 1, token = '' }) {
+export async function searchRegister({ query, page = 1, token = '', t }) {
   const { data, pagination } = await fetchSearchResults({ query, page, token })
-  return { operators: data.map(toOperatorView), pagination }
+  return {
+    operators: data.map((doc) => toOperatorView(doc, t)),
+    pagination
+  }
 }

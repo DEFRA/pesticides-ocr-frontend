@@ -27,7 +27,7 @@ export const getFeedback = {
 }
 
 export const getThankYou = {
-  options: { app: { pageTitle: 'Thank you for your feedback' } },
+  options: { app: { pageTitle: 'feedback.pageTitle' } },
   handler(request, h) {
     recordOncePerSession(request, {
       sessionKey: 'feedbackReturned',

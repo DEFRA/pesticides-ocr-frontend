@@ -27,7 +27,9 @@
     "server:debug": "nodemon --inspect-brk=0.0.0.0 --ext js,json --legacy-watch --watch ./src/server --watch ./src/config --env-file-if-exists=.env ./src",
     "prestart": "npm run build:frontend",
     "start": "NODE_ENV=production node .",
-    "setup:husky": "node -e \"try { (await import('husky')).default() } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e }\" --input-type module"
+    "setup:husky": "node -e \"try { (await import('husky')).default() } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e }\" --input-type module",
+    "translations:export": "node scripts/translations.js export",
+    "translations:import": "node scripts/translations.js import"
   },
   "imports": {
     "#/*": "./src/*",
@@ -42,6 +44,7 @@
     "@defra/hapi-secure-context": "0.4.1",
     "@defra/hapi-tracing": "1.30.1",
     "@elastic/ecs-pino-format": "1.5.0",
+    "@hapi/boom": "10.0.1",
     "@hapi/catbox-memory": "6.0.2",
     "@hapi/catbox-redis": "7.1.0",
     "@hapi/hapi": "21.4.10",

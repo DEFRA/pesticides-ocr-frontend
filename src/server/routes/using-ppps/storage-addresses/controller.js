@@ -1,6 +1,7 @@
 import { OWN_STORAGE_ADDRESS_SEARCH_KEY } from '#/server/common/constants/session-keys.js'
 import { addressLines } from '#/server/common/helpers/answer-lines.js'
 import { getSession } from '#/server/common/helpers/get-session.js'
+import { getTranslator } from '#/server/common/helpers/i18n.js'
 import { redirectToNextPage } from '#/server/common/helpers/journey-navigation.js'
 import {
   getNextPage,
@@ -9,6 +10,8 @@ import {
   STORAGE_ADDRESSES_PAGE
 } from '#/server/common/helpers/journey.js'
 import {
+  MAX_OWN_STORAGE_ADDRESSES,
+  canAddOwnStorageAddress,
   changeQuery,
   readOwnStorageAddresses,
   saveOwnStorageAddresses,
@@ -23,16 +26,19 @@ const searchPage = (request) => `${OWN_STORAGE_ADDRESS_PAGE}${changeQuery(reques
 // A card per address, numbered from 1 as on check answers.
 export function storageAddressesContext(request) {
   const query = changeQuery(request)
+  const formSession = getSession(request, 'formSession')
 
   return {
-    storageAddresses: readOwnStorageAddresses(getSession(request, 'formSession')).map(
+    storageAddresses: readOwnStorageAddresses(formSession).map(
       (address, index) => ({
         number: index + 1,
-        lines: addressLines(address),
+        lines: addressLines(address, getTranslator(request)),
         changeHref: `${OWN_STORAGE_ADDRESS_MANUAL_PAGE}?address=${index + 1}${query.replace('?', '&')}`
       })
     ),
-    removeAction: `${STORAGE_ADDRESSES_PAGE}/remove${query}`
+    removeAction: `${STORAGE_ADDRESSES_PAGE}/remove${query}`,
+    canAddAnother: canAddOwnStorageAddress(formSession),
+    maxAddresses: MAX_OWN_STORAGE_ADDRESSES
   }
 }
 

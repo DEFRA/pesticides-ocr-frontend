@@ -2,11 +2,12 @@ import Joi from 'joi'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
 import { amenitySubsectorsItems, amenitySubsectorsValues } from './items.js'
 
-const selectSubsectorOrOther = 'Select an amenity sector or describe your main type of work'
-const otherTooLong = 'Please use 100 characters or fewer'
+// Text is keys into the locale files (see common/helpers/i18n.js).
+const selectSubsectorOrOther = 'usingPpps.amenitySubsectors.errors.selectSubsectorOrOther'
+const otherTooLong = 'usingPpps.amenitySubsectors.errors.otherTooLong'
 
 export const app = {
-  pageTitle: 'What amenity sectors do you apply PPPs in?',
+  pageTitle: 'usingPpps.amenitySubsectors.pageTitle',
   items: amenitySubsectorsItems
 }
 

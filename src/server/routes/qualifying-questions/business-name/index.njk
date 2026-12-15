@@ -8,9 +8,9 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
 
-    {% if errorList %}{{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}{% endif %}
+    {% if errorList %}{{ govukErrorSummary({ titleText: t("common.errorSummaryTitle"), errorList: errorList }) }}{% endif %}
 
-    <h1 class="govuk-heading-l">What is your business or organisation name?</h1>
+    <h1 class="govuk-heading-l">{{ t("qualifyingQuestions.businessName.heading") }}</h1>
 
     <form method="post" action="{{ formAction }}" novalidate>
 
@@ -19,14 +19,14 @@
         name: "businessName",
         value: values["businessName"] if values,
         label: {
-          text: "Enter your business or organisation name"
+          text: t("qualifyingQuestions.businessName.label")
         },
         classes: "govuk-!-width-two-thirds",
         errorMessage: errors["businessName"] if errors["businessName"]
       }) }}
 
       {{ govukButton({
-        text: "Continue",
+        text: t("common.continue"),
         type: "submit"
       }) }}
 
