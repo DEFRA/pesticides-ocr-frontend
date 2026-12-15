@@ -11,7 +11,7 @@ import { mockEmailVerification } from '#/test-helpers/email-verification-helpers
 // The journey confirms the email address with the backend, which these tests don't call.
 vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
-const url = '/using-ppps/third-party-storage-contact'
+const url = '/using-ppps/third-party-storage-contact/en'
 const question = 'Who stores PPPs on your behalf?'
 
 const contact = {
@@ -74,14 +74,14 @@ describe('#storageContactController', () => {
     test('Should link back to storing products once the route up to it is answered', async () => {
       const cookie = await answerUpToStoring(server)
       await answerStep(server, {
-        url: '/using-ppps/storing',
+        url: '/using-ppps/storing/en',
         payload: { storing: 'third-party' },
         cookie
       })
 
       const page = await revisitStep(server, { url, cookie })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/using-ppps/storing')
+      expect(page('.govuk-back-link').attr('href')).toBe('/using-ppps/storing/en')
     })
   })
 
@@ -94,7 +94,7 @@ describe('#storageContactController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/using-ppps/quantity')
+      expect(headers.location).toBe('/using-ppps/quantity/en')
     })
 
     test('Should accept a contact at the length limits', async () => {

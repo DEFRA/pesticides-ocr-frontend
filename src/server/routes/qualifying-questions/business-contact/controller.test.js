@@ -33,7 +33,7 @@ describe('#businessContactController', () => {
     test('Should return view', async () => {
       const { result, statusCode } = await server.inject({
         method: 'GET',
-        url: '/business-contact'
+        url: '/business-contact/en'
       })
 
       expect(result).toEqual(expect.stringContaining('Business Contact |'))
@@ -65,7 +65,7 @@ describe('#businessContactController', () => {
     test('Should link back to the start page', async () => {
       const page = await revisitStep(server, { url: '/business-contact' })
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/start')
+      expect(page('.govuk-back-link').attr('href')).toBe('/start/en')
     })
   })
 
@@ -330,7 +330,7 @@ describe('#businessContactController', () => {
     })
 
     test('Should tell the browser not to store the page', async () => {
-      const { headers } = await server.inject({ method: 'GET', url })
+      const { headers } = await server.inject({ method: 'GET', url: `${url}/en` })
 
       expect(headers['cache-control']).toBe('no-store')
     })

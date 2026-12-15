@@ -6,6 +6,7 @@ import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { getSessionCookie } from '#/test-helpers/session-helpers.js'
 import { verifyEmailToken } from '#/server/common/helpers/email-verification-client.js'
 import { backendError } from '#/server/common/helpers/ocr-backend-client.js'
+import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { linkRejected, linkVerified, mockEmailVerification } from '#/test-helpers/email-verification-helpers.js'
 
 vi.mock(import('#/server/common/helpers/email-verification-client.js'))
@@ -35,7 +36,9 @@ describe('#verifyEmailController', () => {
     contactEmail: 'jo@example.com'
   }
 
-  const visit = (cookie, url = '/verify-email') => server.inject({ method: 'GET', url, headers: { cookie } })
+  // Pages are asked for in English, as /<page>/en.
+  const visit = (cookie, url = '/verify-email') =>
+    server.inject({ method: 'GET', url: withLanguage(url, 'en'), headers: { cookie } })
 
   const post = (cookie, url = '/verify-email', payload) =>
     server.inject({ method: 'POST', url, headers: { cookie }, payload })
@@ -83,13 +86,13 @@ describe('#verifyEmailController', () => {
       const { statusCode, headers } = await visit(cookie, `/verify-email?token=${TOKEN}`)
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/verify-email')
+      expect(headers.location).toBe('/verify-email/en')
       expect(headers['referrer-policy']).toBe('no-referrer')
       expect(verifyEmailToken).not.toHaveBeenCalled()
     })
 
     test('Should keep the token for a browser with no session yet', async () => {
-      const opened = await server.inject({ method: 'GET', url: `/verify-email?token=${TOKEN}` })
+      const opened = await server.inject({ method: 'GET', url: `/verify-email/en?token=${TOKEN}` })
       const cookie = opened.headers['set-cookie'][0].split(';')[0]
 
       expect(pageOf(await visit(cookie)).heading).toBe('Confirm your email address')
@@ -122,7 +125,7 @@ describe('#verifyEmailController', () => {
       expect(response.result).not.toEqual(expect.stringContaining(TOKEN))
       expect(heading).toBe('Confirm your email address')
       expect(text).toEqual(expect.stringContaining('Select the button to confirm this is your email address.'))
-      expect(forms).toEqual([{ action: '/verify-email', method: 'post', button: 'Confirm email address' }])
+      expect(forms).toEqual([{ action: '/verify-email/en', method: 'post', button: 'Confirm email address' }])
       expect(load(response.result)('.govuk-back-link')).toHaveLength(0)
     })
 
@@ -158,6 +161,17 @@ describe('#verifyEmailController', () => {
       expect(headers['referrer-policy']).toBe('no-referrer')
       expect(verifyEmailToken).toHaveBeenCalledTimes(1)
       expect(verifyEmailToken).toHaveBeenCalledWith(expect.objectContaining({ path: '/verify-email' }), TOKEN)
+    })
+
+    test('Should keep the Welsh language on the confirm button and after confirming', async () => {
+      const cookie = await openLink(await journeyBrowser())
+      vi.mocked(verifyEmailToken).mockResolvedValueOnce(linkVerified())
+
+      const { forms } = pageOf(await visit(cookie, '/verify-email/cy'))
+      const { headers } = await post(cookie, '/verify-email/cy')
+
+      expect(forms.map(({ action }) => action)).toEqual(['/verify-email/cy'])
+      expect(headers.location).toBe('/verify-email/cy')
     })
 
     test('Should clear the token so it is only sent once', async () => {
@@ -208,8 +222,8 @@ describe('#verifyEmailController', () => {
       expect(heading).toBe('Your email address has been verified')
       expect(text).toEqual(expect.stringContaining('You can now continue with your registration.'))
       expect(text).not.toEqual(expect.stringContaining('Go back to the browser'))
-      expect(forms).toEqual([{ action: '/check-your-email', method: 'post', button: 'Continue' }])
-      expect(next.headers.location).toBe('/business-name')
+      expect(forms).toEqual([{ action: '/check-your-email/en', method: 'post', button: 'Continue' }])
+      expect(next.headers.location).toBe('/business-name/en')
       expect((await visit(cookie, '/business-name')).statusCode).toBe(statusCodes.ok)
     })
 
@@ -230,7 +244,7 @@ describe('#verifyEmailController', () => {
 
       expect(text).toEqual(expect.stringContaining('Go back to the browser where you started to continue.'))
       expect(forms).toEqual([])
-      expect((await visit(cookie, '/using-ppps/who-applies')).headers.location).toBe('/check-your-email')
+      expect((await visit(cookie, '/using-ppps/who-applies')).headers.location).toBe('/check-your-email/en')
     })
 
     test('Should offer a new link for an expired link in the browser where the applicant started', async () => {
@@ -240,7 +254,7 @@ describe('#verifyEmailController', () => {
 
       expect(heading).toBe('The verification link has expired')
       expect(text).toEqual(expect.stringContaining('Verification links expire 15 minutes after we send them and you can only use them once.'))
-      expect(forms).toEqual([{ action: '/check-your-email/resend', method: 'post', button: 'Request a new verification link' }])
+      expect(forms).toEqual([{ action: '/check-your-email/resend/en', method: 'post', button: 'Request a new verification link' }])
     })
 
     test('Should send the applicant back to their first browser for a new link', async () => {
@@ -249,7 +263,7 @@ describe('#verifyEmailController', () => {
       const { heading, forms } = pageOf(await confirm(cookie, linkRejected('TOKEN_EXPIRED')))
 
       expect(heading).toBe('The verification link has expired')
-      expect(forms).toEqual([{ action: '/check-your-email/resend', method: 'post', button: 'Request a new verification link' }])
+      expect(forms).toEqual([{ action: '/check-your-email/resend/en', method: 'post', button: 'Request a new verification link' }])
     })
 
     test('Should say the link is not valid', async () => {
@@ -261,7 +275,7 @@ describe('#verifyEmailController', () => {
       expect(text).toEqual(
         expect.stringContaining('Check you used the full link from the most recent email, or request a new one.')
       )
-      expect(forms).toEqual([{ action: '/check-your-email/resend', method: 'post', button: 'Request a new verification link' }])
+      expect(forms).toEqual([{ action: '/check-your-email/resend/en', method: 'post', button: 'Request a new verification link' }])
     })
 
     test('Should point to the most recent email for a replaced link', async () => {
@@ -283,7 +297,7 @@ describe('#verifyEmailController', () => {
 
       expect(heading).toBe('Email address already confirmed')
       expect(text).toEqual(expect.stringContaining('This email address has already been confirmed.'))
-      expect(forms).toEqual([{ action: '/check-your-email', method: 'post', button: 'Continue' }])
+      expect(forms).toEqual([{ action: '/check-your-email/en', method: 'post', button: 'Continue' }])
       expect((await visit(cookie, '/business-name')).statusCode).toBe(statusCodes.ok)
     })
 
@@ -300,7 +314,7 @@ describe('#verifyEmailController', () => {
           'Your email could not be verified as the link has expired. Links work once and expire 15 minutes after being sent.'
         )
       )
-      expect(forms).toEqual([{ action: '/check-your-email/resend', method: 'post', button: 'Request a new verification link' }])
+      expect(forms).toEqual([{ action: '/check-your-email/resend/en', method: 'post', button: 'Request a new verification link' }])
     })
 
     test('Should offer a new link when the link was already used but this journey cannot continue', async () => {
@@ -310,7 +324,7 @@ describe('#verifyEmailController', () => {
 
       expect(heading).toBe('The verification link has already been used')
       expect(forms).toEqual([
-        { action: '/check-your-email/resend', method: 'post', button: 'Request a new verification link' }
+        { action: '/check-your-email/resend/en', method: 'post', button: 'Request a new verification link' }
       ])
     })
 

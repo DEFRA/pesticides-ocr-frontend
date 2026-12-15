@@ -55,12 +55,12 @@ describe('#emailVerification with the emailVerification flag off', () => {
 
     const { statusCode } = await server.inject({
       method: 'GET',
-      url: '/business-name',
+      url: '/business-name/en',
       headers: { cookie }
     })
     const checkYourEmail = await server.inject({
       method: 'GET',
-      url: '/check-your-email',
+      url: '/check-your-email/en',
       headers: { cookie }
     })
 

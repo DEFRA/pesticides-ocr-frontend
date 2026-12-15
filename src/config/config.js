@@ -150,6 +150,12 @@ export const config = convict({
     default: 'https://defragroup.eu.qualtrics.com/jfe/form/SV_5zNPlVmqjyQZxye',
     env: 'FEEDBACK_SURVEY_URL'
   },
+  showLanguageLabel: {
+    doc: 'Show the temporary en/cy tag that says which language a page is in, until the Welsh text arrives. Off in production by default; set SHOW_LANGUAGE_LABEL=true to show it.',
+    format: Boolean,
+    default: !isProduction,
+    env: 'SHOW_LANGUAGE_LABEL'
+  },
   analytics: {
     enabled: {
       doc: 'Load Google Tag Manager + show the cookie banner. Production only by default; set ANALYTICS_ENABLED=true to exercise it locally (EQ-388/EQ-363).',

@@ -15,7 +15,7 @@ import { mockEmailVerification } from '#/test-helpers/email-verification-helpers
 // The journey confirms the email address with the backend, which these tests don't call.
 vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
-const url = '/using-ppps/horti-subsectors'
+const url = '/using-ppps/horti-subsectors/en'
 const question = 'What horticultural sectors do you apply PPPs in?'
 const selectSubsectorOrOther = 'Select a horticultural sector or describe your main type of work'
 
@@ -103,7 +103,7 @@ describe('#hortiSubsectorsController', () => {
 
       const revisited = await revisitStep(server, { url, cookie })
 
-      expect(revisited('.govuk-back-link').attr('href')).toBe('/using-ppps/ppp-sectors')
+      expect(revisited('.govuk-back-link').attr('href')).toBe('/using-ppps/ppp-sectors/en')
     })
   })
 
@@ -111,7 +111,7 @@ describe('#hortiSubsectorsController', () => {
     test('Should not tick an option whose value is part of a single rejected value', async () => {
       const { result, statusCode } = await server.inject({
         method: 'POST',
-        url: '/using-ppps/horti-subsectors',
+        url: '/using-ppps/horti-subsectors/en',
         payload: { hortiSubsectors: 'ornamentals-x' }
       })
 
@@ -125,7 +125,7 @@ describe('#hortiSubsectorsController', () => {
     // Ticks the PPP sectors first, since they decide where the page goes next.
     const afterSectors = async (professionalSectors, payload) => {
       const cookie = await answerStep(server, {
-        url: '/using-ppps/ppp-sectors',
+        url: '/using-ppps/ppp-sectors/en',
         payload: { professionalSectors, professionalSectorsOther: '' }
       })
 
@@ -133,9 +133,9 @@ describe('#hortiSubsectorsController', () => {
     }
 
     test.each([
-      [['horticulture'], '/using-ppps/member-schemes'],
-      [['agriculture', 'amenity', 'horticulture'], '/using-ppps/member-schemes'],
-      [['horticulture', 'forestry'], '/using-ppps/member-schemes']
+      [['horticulture'], '/using-ppps/member-schemes/en'],
+      [['agriculture', 'amenity', 'horticulture'], '/using-ppps/member-schemes/en'],
+      [['horticulture', 'forestry'], '/using-ppps/member-schemes/en']
     ])('Should go on from the sectors %o to %s', async (professionalSectors, location) => {
       const { statusCode, headers } = await afterSectors(professionalSectors, {
         hortiSubsectors: ['ornamentals'],
@@ -158,7 +158,7 @@ describe('#hortiSubsectorsController', () => {
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/using-ppps/member-schemes')
+      expect(headers.location).toBe('/using-ppps/member-schemes/en')
     })
 
     test.each([

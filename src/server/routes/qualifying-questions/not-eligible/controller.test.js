@@ -17,7 +17,7 @@ describe('#notEligibleController', () => {
     test('Should return view', async () => {
       const { result, statusCode } = await server.inject({
         method: 'GET',
-        url: '/not-eligible'
+        url: '/not-eligible/en'
       })
 
       expect(result).toEqual(expect.stringContaining('Not Eligible |'))
@@ -26,7 +26,7 @@ describe('#notEligibleController', () => {
   })
 
   test('Should tell the browser not to store the page', async () => {
-    const { headers } = await server.inject({ method: 'GET', url: '/not-eligible' })
+    const { headers } = await server.inject({ method: 'GET', url: '/not-eligible/en' })
 
     expect(headers['cache-control']).toBe('no-store')
   })

@@ -18,7 +18,7 @@
       {{ govukInsetText({ text: "You can request a new link after " ~ retryTime }) }}
     {% endif %}
 
-    {{ govukButton({ text: "Continue", href: continueHref }) }}
+    {{ govukButton({ text: "Continue", href: langUrl(continueHref) }) }}
 
   </div>
 </div>

@@ -15,6 +15,7 @@ vi.mock('./search-client.js', () => ({
 }))
 
 import { createServer } from '#/server/server.js'
+import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { signInCaseOfficer } from '#/test-helpers/session-helpers.js'
 import { fetchSearchResults, fetchExport } from './search-client.js'
@@ -41,7 +42,9 @@ describe('#search backend-response pipeline (EQ-442)', () => {
     await server.stop({ timeout: 0 })
   })
 
-  const get = (url) => server.inject({ method: 'GET', url, headers: { cookie } })
+  // Pages are asked for in English.
+  const get = (url) =>
+    server.inject({ method: 'GET', url: withLanguage(url, 'en'), headers: { cookie } })
   const searchText = () => get('/search?search=Green')
 
   const searchResponse = (
@@ -81,9 +84,10 @@ describe('#search backend-response pipeline (EQ-442)', () => {
       'Green One'
     )
     expect(card.find('.govuk-summary-list').text()).toContain('PPP-1A2-B3C')
+    expect(card.find('.govuk-summary-list').text()).toContain('11 March 2026')
     const exportLink = card.find('.govuk-summary-card__actions a')
     expect(exportLink.attr('href')).toBe(
-      '/search/export?reference=PPP-1A2-B3C'
+      '/search/export/en?reference=PPP-1A2-B3C'
     )
     expect(exportLink.text()).toContain('Export')
     expect($('#search').val()).toBe('PPP-1A2-B3C')
@@ -184,7 +188,7 @@ describe('#search backend-response pipeline (EQ-442)', () => {
     expect($('h2').text()).toContain('12 results')
     expect($('.govuk-table')).toHaveLength(1)
     expect($('.govuk-pagination__prev a').attr('href')).toBe(
-      '/search?search=Green&page=1'
+      '/search/en?search=Green&page=1'
     )
     expect($('.govuk-pagination__item--current').text()).toContain('2')
   })

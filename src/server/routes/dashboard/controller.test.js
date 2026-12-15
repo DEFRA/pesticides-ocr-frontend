@@ -17,7 +17,7 @@ describe('#dashboardController (protected)', () => {
   test('redirects an unauthenticated visitor to the Entra sign-in', async () => {
     const { statusCode, headers } = await server.inject({
       method: 'GET',
-      url: '/dashboard'
+      url: '/dashboard/en'
     })
 
     expect(statusCode).toBe(statusCodes.redirect)
@@ -29,13 +29,14 @@ describe('#dashboardController (protected)', () => {
 
     const { statusCode, result } = await server.inject({
       method: 'GET',
-      url: '/dashboard',
+      url: '/dashboard/en',
       headers: { cookie }
     })
 
     expect(statusCode).toBe(statusCodes.ok)
     expect(result).toEqual(expect.stringContaining('OCR Register dashboard'))
-    expect(result).toEqual(expect.stringContaining('href="/dashboard/metrics"'))
+    expect(result).toMatch(/You are signed in as <strong>[^<]+<\/strong>/)
+    expect(result).toEqual(expect.stringContaining('href="/dashboard/metrics/en"'))
   })
 
   test('sign-in lands on the dashboard when it is on', async () => {

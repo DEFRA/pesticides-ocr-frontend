@@ -4,6 +4,7 @@ import { load } from 'cheerio'
 import { createServer } from '#/server/server.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { getSessionCookie } from '#/test-helpers/session-helpers.js'
+import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { completeJourney } from '#/test-helpers/journey-helpers.js'
 import {
   getCurrentEmailVerification,
@@ -41,8 +42,9 @@ describe('#checkYourEmailController', () => {
     contactEmail: 'jo@example.com'
   }
 
+  // Pages are asked for in English, as /<page>/en.
   const visit = (cookie, url = '/check-your-email') =>
-    server.inject({ method: 'GET', url, headers: { cookie } })
+    server.inject({ method: 'GET', url: withLanguage(url, 'en'), headers: { cookie } })
 
   const post = (cookie, url, payload) =>
     server.inject({ method: 'POST', url, headers: { cookie }, payload })
@@ -76,7 +78,7 @@ describe('#checkYourEmailController', () => {
       expect(page('main strong').text()).toBe('jo@example.com')
       expect(result).toEqual(expect.stringContaining('The link expires in 15 minutes.'))
       expect(page('main').text()).toEqual(expect.stringContaining('containing a verification link.'))
-      expect(page('.govuk-back-link').attr('href')).toBe('/business-contact')
+      expect(page('.govuk-back-link').attr('href')).toBe('/business-contact/en')
     })
 
     test('Should offer another email inside "Not received an email?"', async () => {
@@ -88,7 +90,7 @@ describe('#checkYourEmailController', () => {
       expect(details.find('.govuk-details__summary-text').text().trim()).toBe('Not received an email?')
       expect(details.attr('open')).toBeUndefined()
       expect(details.text()).toEqual(expect.stringContaining('check your spam or junk folder'))
-      expect(details.find('form').attr('action')).toBe('/check-your-email/resend')
+      expect(details.find('form').attr('action')).toBe('/check-your-email/resend/en')
       expect(details.find('form').attr('method')).toBe('post')
       expect(details.find('button').text().trim()).toBe('request a new verification link')
       expect(details.text()).toEqual(expect.stringContaining('check that the email address shown is correct'))
@@ -98,7 +100,7 @@ describe('#checkYourEmailController', () => {
       const cookie = await enterEmail()
 
       const page = load((await visit(cookie)).result)
-      const continueForm = page('main form').filter((_index, form) => form.attribs.action === '/check-your-email')
+      const continueForm = page('main form').filter((_index, form) => form.attribs.action === '/check-your-email/en')
 
       expect(page('main form')).toHaveLength(2)
       expect(continueForm.attr('method')).toBe('post')
@@ -114,15 +116,26 @@ describe('#checkYourEmailController', () => {
       expect(page('main a:contains("Change email address")')).toHaveLength(0)
     })
 
+    test('Should keep the Welsh language on both forms', async () => {
+      const cookie = await enterEmail()
+
+      const page = load((await visit(cookie, '/check-your-email/cy')).result)
+      const actions = page('main form')
+        .map((_index, form) => form.attribs.action)
+        .get()
+
+      expect(actions).toEqual(['/check-your-email/resend/cy', '/check-your-email/cy'])
+    })
+
     test('Should keep change mode in the form', async () => {
       const cookie = await enterEmail('/business-contact?change=true')
 
       const page = load((await visit(cookie, '/check-your-email?change=true')).result)
 
-      expect(page('.govuk-back-link').attr('href')).toBe('/check-answers')
+      expect(page('.govuk-back-link').attr('href')).toBe('/check-answers/en')
       expect(page('main form').map((_index, form) => form.attribs.action).get()).toEqual([
-        '/check-your-email/resend?change=true',
-        '/check-your-email?change=true'
+        '/check-your-email/resend/en?change=true',
+        '/check-your-email/en?change=true'
       ])
     })
 
@@ -143,7 +156,7 @@ describe('#checkYourEmailController', () => {
       const { statusCode, headers } = await visit(cookie)
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/business-contact')
+      expect(headers.location).toBe('/business-contact/en')
     })
   })
 
@@ -194,7 +207,7 @@ describe('#checkYourEmailController', () => {
       expect(errorSummaryOf(result)).toBe(message)
       expect(page('details.govuk-details').attr('open') !== undefined).toBe(opensResend)
       expect(page('main button:contains("Continue")')).toHaveLength(opensResend ? 0 : 1)
-      expect((await visit(cookie, '/business-name')).headers.location).toBe('/check-your-email')
+      expect((await visit(cookie, '/business-name')).headers.location).toBe('/check-your-email/en')
     })
 
     test('Should show the error page for an unknown status', async () => {
@@ -251,7 +264,7 @@ describe('#checkYourEmailController', () => {
 
       await post(cookie, '/check-your-email/resend')
 
-      expect((await visit(cookie, '/business-name')).headers.location).toBe('/check-your-email')
+      expect((await visit(cookie, '/business-name')).headers.location).toBe('/check-your-email/en')
     })
 
     test.each([
@@ -318,7 +331,7 @@ describe('#checkYourEmailController', () => {
 
       pages.forEach(({ statusCode, headers }) => {
         expect(statusCode).toBe(statusCodes.redirect)
-        expect(headers.location).toBe('/check-your-email')
+        expect(headers.location).toBe('/check-your-email/en')
       })
     })
 
@@ -328,7 +341,7 @@ describe('#checkYourEmailController', () => {
       const answers = await visit(cookie, '/check-answers')
       const submit = await post(cookie, '/check-answers')
 
-      expect(answers.headers.location).toBe('/check-your-email?change=true')
+      expect(answers.headers.location).toBe('/check-your-email/en?change=true')
       expect(submit.headers.location).toBe('/check-your-email?change=true')
     })
 

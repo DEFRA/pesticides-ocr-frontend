@@ -7,6 +7,7 @@ import {
 } from '#/test-helpers/session-helpers.js'
 import { completeJourney } from '#/test-helpers/journey-helpers.js'
 import { mockEmailVerification } from '#/test-helpers/email-verification-helpers.js'
+import { withLanguage } from '#/server/common/helpers/language-path.js'
 
 // The journey confirms the email address with the backend, which these tests don't call.
 vi.mock(import('#/server/common/helpers/email-verification-client.js'))
@@ -41,7 +42,9 @@ describe('#pageLayout analytics', () => {
     await server.stop({ timeout: 0 })
   })
 
-  const get = (url, headers = {}) => server.inject({ method: 'GET', url, headers })
+  // Pages are asked for in English, as /<page>/en.
+  const get = (url, headers = {}) =>
+    server.inject({ method: 'GET', url: withLanguage(url, 'en'), headers })
 
   test('renders the GTM config and cookie banner on a public page', async () => {
     const { statusCode, result } = await get('/')

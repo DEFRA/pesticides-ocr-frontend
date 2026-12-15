@@ -1,11 +1,12 @@
+// `text` holds keys into the locale files (see common/helpers/i18n.js).
 export const whoAppliesItems = [
   {
     value: 'self',
-    text: 'We apply PPPs ourselves or on behalf of other organisations'
+    text: 'usingPpps.whoApplies.items.self'
   },
   {
     value: 'contractor',
-    text: 'Another organisation applies PPPs on our behalf'
+    text: 'usingPpps.whoApplies.items.contractor'
   }
 ]
 

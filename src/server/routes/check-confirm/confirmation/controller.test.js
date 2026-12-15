@@ -34,7 +34,7 @@ describe('#confirmationController', () => {
   const loadConfirmation = async (cookie) => {
     const { result, statusCode } = await server.inject({
       method: 'GET',
-      url: '/confirmation',
+      url: '/confirmation/en',
       ...(cookie ? { headers: { cookie } } : {})
     })
 
@@ -54,7 +54,7 @@ describe('#confirmationController', () => {
 
     await server.inject({
       method: 'POST',
-      url: '/check-answers',
+      url: '/check-answers/en',
       headers: { cookie },
       payload: {}
     })
@@ -91,7 +91,7 @@ describe('#confirmationController', () => {
 
       expect(result).toEqual(
         expect.stringContaining(
-          'href="/feedback" target="_blank" rel="noopener noreferrer">What did you think of this service? (opens in new tab)</a>'
+          'href="/feedback/en" target="_blank" rel="noopener noreferrer">What did you think of this service? (opens in new tab)</a>'
         )
       )
     })
@@ -119,13 +119,13 @@ describe('#confirmationController', () => {
 
       const { statusCode, headers } = await server.inject({
         method: 'POST',
-        url: '/check-answers',
+        url: '/check-answers/en',
         headers: { cookie },
         payload: {}
       })
 
       expect(statusCode).toBe(statusCodes.redirect)
-      expect(headers.location).toBe('/confirmation')
+      expect(headers.location).toBe('/confirmation/en')
 
       const { result } = await loadConfirmation(cookie)
 

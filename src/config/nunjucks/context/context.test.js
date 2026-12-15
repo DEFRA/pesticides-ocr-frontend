@@ -56,6 +56,7 @@ describe('context and cache', () => {
 
       test('Should provide expected context', () => {
         expect(contextResult).toEqual({
+          showLanguageLabel: true,
           assetPath: '/public/assets',
           account: null,
           analyticsEnabled: false,
@@ -79,8 +80,16 @@ describe('context and cache', () => {
           ],
           items: undefined,
           pageTitle: undefined,
-          serviceName: 'OCR Register',
-          serviceUrl: '/'
+          serviceUrl: '/',
+          // No /en or /cy on the request, so it's English with no language navigation.
+          htmlLang: 'en',
+          lang: undefined,
+          languageNavigation: undefined,
+          t: expect.any(Function),
+          appText: expect.any(Function),
+          tHtml: expect.any(Function),
+          dateText: expect.any(Function),
+          langUrl: expect.any(Function)
         })
       })
 
@@ -153,6 +162,7 @@ describe('context and cache', () => {
 
       test('Should provide expected context', () => {
         expect(contextResult).toEqual({
+          showLanguageLabel: true,
           assetPath: '/public/assets',
           account: null,
           analyticsEnabled: false,
@@ -176,8 +186,16 @@ describe('context and cache', () => {
           ],
           items: undefined,
           pageTitle: undefined,
-          serviceName: 'OCR Register',
-          serviceUrl: '/'
+          serviceUrl: '/',
+          // No /en or /cy on the request, so it's English with no language navigation.
+          htmlLang: 'en',
+          lang: undefined,
+          languageNavigation: undefined,
+          t: expect.any(Function),
+          appText: expect.any(Function),
+          tHtml: expect.any(Function),
+          dateText: expect.any(Function),
+          langUrl: expect.any(Function)
         })
       })
     })

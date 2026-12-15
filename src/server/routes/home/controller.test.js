@@ -18,7 +18,7 @@ describe('#homeController', () => {
   test('Should provide expected response', async () => {
     const { result, statusCode } = await server.inject({
       method: 'GET',
-      url: '/'
+      url: '/en'
     })
 
     expect(result).toEqual(expect.stringContaining('Home |'))
@@ -26,13 +26,13 @@ describe('#homeController', () => {
   })
 
   test('Should start the journey at the register or update page', async () => {
-    const { result } = await server.inject({ method: 'GET', url: '/' })
+    const { result } = await server.inject({ method: 'GET', url: '/en' })
 
-    expect(load(result)('.govuk-button--start').attr('href')).toBe('/start')
+    expect(load(result)('.govuk-button--start').attr('href')).toBe('/start/en')
   })
 
   test('Should show the v1.4 start page content', async () => {
-    const { result } = await server.inject({ method: 'GET', url: '/' })
+    const { result } = await server.inject({ method: 'GET', url: '/en' })
     const page = load(result)
 
     expect(page('h1').text().trim()).toBe('Register work involving pesticides')

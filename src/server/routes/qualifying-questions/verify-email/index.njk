@@ -13,7 +13,7 @@
     {% endfor %}
 
     {% if action %}
-      <form method="post" action="{{ action.action }}" novalidate>
+      <form method="post" action="{{ langUrl(action.action) }}" novalidate>
         {{ govukButton({ text: action.text }) }}
       </form>
     {% endif %}

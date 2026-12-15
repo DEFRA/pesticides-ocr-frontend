@@ -2,10 +2,11 @@ import Joi from 'joi'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
 import { businessActivityItems, businessActivityValues } from './items.js'
 
-const selectAtLeastOne = 'Select at least one business activity'
+// Text is keys into the locale files (see common/helpers/i18n.js).
+const selectAtLeastOne = 'qualifyingQuestions.businessActivities.errors.selectAtLeastOne'
 
 export const app = {
-  pageTitle: 'Business Activities',
+  pageTitle: 'qualifyingQuestions.businessActivities.pageTitle',
   items: businessActivityItems
 }
 
