@@ -14,11 +14,11 @@ import {
 } from '#/server/common/constants/address-pages.js'
 import {
   CHECK_ANSWERS_PAGE,
+  CHECK_YOUR_EMAIL_PAGE,
   JOURNEY,
   OWN_STORAGE_ADDRESS_MANUAL_PAGE,
   OWN_STORAGE_ADDRESS_PAGE,
-  STORAGE_ADDRESSES_PAGE,
-  VERIFY_EMAIL_PAGE
+  STORAGE_ADDRESSES_PAGE
 } from '#/server/common/helpers/journey.js'
 import { pppSectorsValues } from '#/server/routes/using-ppps/ppp-sectors/items.js'
 import { agriSubsectorsValues } from '#/server/routes/using-ppps/agri-subsectors/items.js'
@@ -29,6 +29,9 @@ import { ADD_ANOTHER } from '#/server/routes/using-ppps/storage-addresses/items.
 import { getSessionCookie } from '#/test-helpers/session-helpers.js'
 import { DEFAULT_LANGUAGE } from '#/server/common/helpers/i18n.js'
 import { splitLanguage, withLanguage } from '#/server/common/helpers/language-path.js'
+import { mockEmailVerification, useJourneyTokenSecret } from '#/test-helpers/email-verification-helpers.js'
+
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
 // Example submissions that between them take every branch of the journey. The
 // backend has an identical copy and checks POST /register accepts each one; see
@@ -118,7 +121,7 @@ const inEnglish = (url) => withLanguage(url, DEFAULT_LANGUAGE)
 // walks type the addresses in on the manual pages instead.
 const PAGES_TO_VISIT = [
   ...Object.keys(JOURNEY).filter((page) => page !== ADDRESS_SEARCH_PAGE),
-  VERIFY_EMAIL_PAGE,
+  CHECK_YOUR_EMAIL_PAGE,
   ADDRESS_MANUAL_PAGE,
   INTERNATIONAL_ADDRESS_PAGE,
   OWN_STORAGE_ADDRESS_MANUAL_PAGE,
@@ -174,13 +177,7 @@ async function walkJourney(server, submission, sent, visitedPages = new Set()) {
 
   // Each step answers a page and returns the path of the next page.
   const steps = {
-    [VERIFY_EMAIL_PAGE]: async () => {
-      const href = load((await get(VERIFY_EMAIL_PAGE)).result)('a.govuk-button').attr('href')
-      if (!href) {
-        throw new Error(`${VERIFY_EMAIL_PAGE} has no button to continue with`)
-      }
-      return pathOf(href)
-    },
+    [CHECK_YOUR_EMAIL_PAGE]: () => answer(CHECK_YOUR_EMAIL_PAGE, {}),
     [ADDRESS_SEARCH_PAGE]: () =>
       submission.address.internationalAddress
         ? answer(INTERNATIONAL_ADDRESS_PAGE, submission.address)
@@ -226,6 +223,12 @@ async function walkJourney(server, submission, sent, visitedPages = new Set()) {
 describe('The journey builds each example submission for POST /register (contract)', () => {
   let server
   const sent = {}
+
+  useJourneyTokenSecret()
+
+  beforeEach(() => {
+    mockEmailVerification()
+  })
 
   beforeAll(async () => {
     vi.stubGlobal(
