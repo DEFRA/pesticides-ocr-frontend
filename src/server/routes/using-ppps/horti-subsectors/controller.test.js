@@ -10,12 +10,20 @@ import {
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { getSessionCookie, injectWithSession } from '#/test-helpers/session-helpers.js'
 import { USING } from '#/server/routes/qualifying-questions/business-activities/items.js'
+import { mockEmailVerification } from '#/test-helpers/email-verification-helpers.js'
+
+// The journey confirms the email address with the backend, which these tests don't call.
+vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
 const url = '/using-ppps/horti-subsectors/en'
 const question = 'What horticultural sectors do you apply PPPs in?'
 const selectSubsectorOrOther = 'Select a horticultural sector or describe your main type of work'
 
 describe('#hortiSubsectorsController', () => {
+  beforeEach(() => {
+    mockEmailVerification()
+  })
+
   let server
 
   beforeAll(async () => {
@@ -82,6 +90,8 @@ describe('#hortiSubsectorsController', () => {
         contactTelephone: '01234 567890',
         contactEmail: 'jo@example.com'
       })
+
+      await answer('/check-your-email')
       await answer('/business-name', { businessName: 'Pesticides Ltd' })
       await answer('/business-address/manual', MANUAL_BUSINESS_ADDRESS)
       await answer('/business-activities', { businessActivities: [USING] })
@@ -170,6 +180,18 @@ describe('#hortiSubsectorsController', () => {
       expect(statusCode).toBe(statusCodes.ok)
       expect(result).toEqual(expect.stringContaining('Please use 100 characters or fewer'))
     })
+
+    test.each(['orchards', 'ORCHARDS'])(
+      'Should show an error when Other is a sector from the list, %s',
+      async (other) => {
+        const { statusCode, result } = await postHortiSubsectors({ hortiSubsectorsOther: other })
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(load(result)('.govuk-error-summary').text()).toContain(
+          "Describe work that isn't in the list above"
+        )
+      }
+    )
   })
 
   describe('Pre-populating from the session', () => {

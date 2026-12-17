@@ -5,6 +5,7 @@ import { agriSubsectorsItems, agriSubsectorsValues } from './items.js'
 // Text is keys into the locale files (see common/helpers/i18n.js).
 const selectSubsectorOrOther = 'usingPpps.agriSubsectors.errors.selectSubsectorOrOther'
 const otherTooLong = 'usingPpps.agriSubsectors.errors.otherTooLong'
+const otherIsASector = 'usingPpps.agriSubsectors.errors.otherIsASector'
 
 export const app = {
   pageTitle: 'usingPpps.agriSubsectors.pageTitle',
@@ -28,9 +29,16 @@ export const validate = {
         'array.min': selectSubsectorOrOther,
         'array.base': selectSubsectorOrOther
       }),
-    agriSubsectorsOther: Joi.string().trim().max(100).empty('').messages({
-      'string.max': otherTooLong
-    })
+    agriSubsectorsOther: Joi.string()
+      .trim()
+      .max(100)
+      .empty('')
+      .invalid(...agriSubsectorsValues)
+      .insensitive()
+      .messages({
+        'string.max': otherTooLong,
+        'any.invalid': otherIsASector
+      })
   }),
   failAction: viewFailAction('using-ppps/agri-subsectors/index')
 }

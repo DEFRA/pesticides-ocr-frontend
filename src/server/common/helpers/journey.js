@@ -13,6 +13,10 @@ export const CHECK_ANSWERS_PAGE = '/check-answers'
 // Check your email, after the business contact. It isn't an answer, so it sits
 // outside the map: business contact always redirects to it, and business name's
 // back link points to it.
+export const CHECK_YOUR_EMAIL_PAGE = '/check-your-email'
+
+// Where the link in the verification email lands. The backend builds the link
+// to this path, so it must match the backend's VERIFY_EMAIL_PATH.
 export const VERIFY_EMAIL_PAGE = '/verify-email'
 
 // Every using PPPs page sits under /using-ppps, and its answer under
@@ -269,6 +273,29 @@ function withoutUsingPPPsKeys(formSession, keys) {
   return Object.keys(remaining).length
     ? { ...formSession, [USING_PPPS_KEY]: remaining }
     : withoutKeys(formSession, new Set([USING_PPPS_KEY]))
+}
+
+const onlyKeys = (answers, keys) =>
+  Object.fromEntries(Object.entries(answers).filter(([key]) => keys.has(key)))
+
+// Keeps only the answers to pages in the journey map, unchanged. A session
+// started before a page was removed can still hold its answer (for example
+// mainCustomer or addressActivities), which mustn't be sent on.
+export function currentJourneyAnswers(formSession) {
+  const answers = onlyKeys(
+    formSession,
+    new Set([...keysIn(JOURNEY_PAGES, false), USING_PPPS_KEY])
+  )
+
+  if (!answers[USING_PPPS_KEY]) {
+    return answers
+  }
+
+  const usingPPPs = onlyKeys(answers[USING_PPPS_KEY], keysIn(JOURNEY_PAGES, true))
+
+  return Object.keys(usingPPPs).length
+    ? { ...answers, [USING_PPPS_KEY]: usingPPPs }
+    : withoutKeys(answers, new Set([USING_PPPS_KEY]))
 }
 
 export function removeSkippedAnswers(formSession) {
