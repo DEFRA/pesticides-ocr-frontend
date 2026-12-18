@@ -10,18 +10,20 @@
         </p>
       {% endif %}
       <p class="govuk-body">{{ t("dashboard.intro") }}</p>
-      {% if not (featureFlags.registerSearch or featureFlags.serviceMetrics) %}
+      {% set showSearch = featureFlags.registerSearch and staffCan.SEARCH %}
+      {% set showMetrics = featureFlags.serviceMetrics and staffCan.METRICS %}
+      {% if not (showSearch or showMetrics) %}
         <p class="govuk-body">{{ t("dashboard.noFeatures") }}</p>
       {% endif %}
 
       <ul class="govuk-list">
-        {% if featureFlags.registerSearch %}
+        {% if showSearch %}
           <li>
             <a class="govuk-link" href="{{ langUrl('/search') }}">{{ t("dashboard.searchLink") }}</a>
             {{ t("dashboard.searchDescription") }}
           </li>
         {% endif %}
-        {% if featureFlags.serviceMetrics %}
+        {% if showMetrics %}
           <li>
             <a class="govuk-link" href="{{ langUrl('/dashboard/metrics') }}">{{ t("dashboard.metricsLink") }}</a>
             {{ t("dashboard.metricsDescription") }}

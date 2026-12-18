@@ -47,9 +47,6 @@ function apiErrorContext(t, statusCode, isReference) {
   if (statusCode === statusCodes.badRequest && isReference) {
     return errorContext(t, invalidReferenceMessage(t), { onField: true })
   }
-  if (statusCode === statusCodes.forbidden) {
-    return errorContext(t, t('search.errors.forbidden'))
-  }
   return errorContext(t, t('common.serviceUnavailable'))
 }
 
