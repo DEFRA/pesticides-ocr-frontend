@@ -14,13 +14,14 @@
     {% if resent %}
       {{ govukNotificationBanner({
         type: "success",
-        text: "We have sent another email to " ~ email
+        text: "We have sent another email to " ~ email,
+        classes: "app-text-break-word"
       }) }}
     {% endif %}
 
     <h1 class="govuk-heading-l">Check your email</h1>
 
-    <p class="govuk-body">We’ve sent an email to <strong>{{ email }}</strong> containing a verification link.</p>
+    <p class="govuk-body">We’ve sent an email to <strong class="app-text-break-word">{{ email }}</strong> containing a verification link.</p>
 
     {% if linkExpired %}
       <p class="govuk-body">The link expires in 15 minutes.</p>
