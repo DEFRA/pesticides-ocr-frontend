@@ -3,8 +3,8 @@ import { formatPostcode } from '#/server/common/helpers/postcode.js'
 // Made-up addresses for tests of the address select pages. The real
 // findAddresses finds nothing, so these tests swap it for findTestAddresses:
 //
-//   vi.mock('#/server/common/helpers/address-lookup.js', async () => {
-//     const { findTestAddresses } = await import('#/test-helpers/address-lookup-helpers.js')
+//   vi.mock('#/server/common/helpers/address-service.js', async () => {
+//     const { findTestAddresses } = await import('#/test-helpers/address-service-helpers.js')
 //
 //     return { findAddresses: vi.fn(findTestAddresses) }
 //   })

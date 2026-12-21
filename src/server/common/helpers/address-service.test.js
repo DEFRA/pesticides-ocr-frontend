@@ -1,4 +1,4 @@
-import { findAddresses } from './address-lookup.js'
+import { findAddresses } from './address-service.js'
 
 describe('#findAddresses', () => {
   test.each([
@@ -6,7 +6,7 @@ describe('#findAddresses', () => {
     [{ postcode: 'aa31ab', building: 'Lower Meadow Barn' }],
     [{}],
     [undefined]
-  ])('Should find no addresses for %o, as no lookup service is connected', async (search) => {
+  ])('Should find no addresses for %o, as the address service is not connected', async (search) => {
     expect(await findAddresses(search)).toEqual([])
   })
 })

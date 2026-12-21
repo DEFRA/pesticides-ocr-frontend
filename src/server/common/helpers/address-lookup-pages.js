@@ -24,7 +24,7 @@
 // address is chosen the journey carries on from it.
 
 import Joi from 'joi'
-import { findAddresses } from './address-lookup.js'
+import { findAddresses } from './address-service.js'
 import { addressLines } from './answer-lines.js'
 import { ukPostcode } from './address-fields.js'
 import { buildErrorSummary } from './build-error-summary.js'
@@ -59,11 +59,14 @@ const addressesFound = (count, t) =>
 
 // The dropdown values are positions in this list, so the chosen address is
 // always looked up again rather than taken from the form.
-const lookUpAddresses = (addressSearch) =>
-  findAddresses({
-    postcode: addressSearch['addressPostcode'],
-    building: addressSearch['addressBuilding']
-  })
+const lookUpAddresses = (request, addressSearch) =>
+  findAddresses(
+    {
+      postcode: addressSearch['addressPostcode'],
+      building: addressSearch['addressBuilding']
+    },
+    request
+  )
 
 export function addressSearchPage(lookup) {
   const searchContext = (request) => ({
@@ -151,7 +154,7 @@ function selectFailAction(lookup) {
       return redirectToSearch(lookup, request, h).takeover()
     }
 
-    const addresses = await lookUpAddresses(addressSearch)
+    const addresses = await lookUpAddresses(request, addressSearch)
 
     return renderSelectPage(lookup, request, h, {
       addressSearch,
@@ -191,7 +194,7 @@ export function addressSelectPage(lookup) {
           return redirectToSearch(lookup, request, h)
         }
 
-        const addresses = await lookUpAddresses(addressSearch)
+        const addresses = await lookUpAddresses(request, addressSearch)
         const savedIndex = addresses.findIndex((address) =>
           isSameAddress(address, lookup.readAddress(formSession))
         )
@@ -213,7 +216,7 @@ export function addressSelectPage(lookup) {
           return redirectToSearch(lookup, request, h)
         }
 
-        const addresses = await lookUpAddresses(addressSearch)
+        const addresses = await lookUpAddresses(request, addressSearch)
         const address = addresses[Number(request.payload['address'])]
 
         if (!address) {
