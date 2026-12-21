@@ -20,7 +20,7 @@ describe('#notEligibleController', () => {
         url: '/not-eligible/en'
       })
 
-      expect(result).toEqual(expect.stringContaining('Not Eligible |'))
+      expect(result).toEqual(expect.stringContaining('You do not need to register |'))
       expect(statusCode).toBe(statusCodes.ok)
     })
   })
