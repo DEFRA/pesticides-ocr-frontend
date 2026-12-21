@@ -90,6 +90,8 @@
     "homeOrGarden": "You do not need to register if you only use products such as weedkillers, slug pellets or garden sprays in your own home or garden.",
     "moreInformation": "More information",
     "guidanceLink": "Guidance on using pesticides safely in your home and garden",
-    "databaseLink": "Search the database of authorised amateur garden products"
+    "guidanceUrl": "https://www.hse.gov.uk/pesticides/using-pesticides/garden-home.htm",
+    "databaseLink": "Search the database of authorised amateur garden products",
+    "databaseUrl": "https://secure.pesticides.gov.uk/garden/prodsearch.asp"
   }
 }

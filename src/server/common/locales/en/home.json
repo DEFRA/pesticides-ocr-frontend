@@ -34,7 +34,8 @@
     "duration": "It takes about 10 minutes to register.",
     "noSaving": "You cannot save your progress, so you must complete the registration in one session.",
     "guidance": "{link} if you need help deciding whether to register or complete your registration.",
-    "guidanceLink": "Read the guidance on plant protection products (PPPs)"
+    "guidanceLink": "Read the guidance on plant protection products (PPPs)",
+    "guidanceUrl": "https://www.hse.gov.uk/pesticides/register.htm"
   },
   "start": "Start",
   "yourInformation": {
