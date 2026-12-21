@@ -1,0 +1,7 @@
+// GOV.UK Frontend gives legends `display: table`, and a table grows to fit its
+// content, ignoring the 1px width of `govuk-visually-hidden`. With the
+// visually hidden `white-space: nowrap`, a hidden legend becomes one long line
+// that makes the page scroll sideways at 400% zoom (WCAG 1.4.10 Reflow).
+.govuk-fieldset__legend.govuk-visually-hidden {
+  display: block;
+}
