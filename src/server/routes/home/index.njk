@@ -40,7 +40,7 @@
     <p class="govuk-body">{{ t("home.howLong.duration") }}</p>
     <p class="govuk-body">{{ t("home.howLong.noSaving") }}</p>
     {# The guidance isn't published yet, so this link has no target. #}
-    {% set guidanceLinkHtml %}<a class="govuk-link" href="#">{{ t("home.howLong.guidanceLink") }}</a>{% endset %}
+    {% set guidanceLinkHtml %}<a class="govuk-link" href="{{ t('home.howLong.guidanceUrl') }}">{{ t("home.howLong.guidanceLink") }}</a>{% endset %}
     <p class="govuk-body">{{ tHtml("home.howLong.guidance", { link: guidanceLinkHtml | safe }) }}</p>
 
     {% if featureFlags.registrationJourney %}
