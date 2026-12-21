@@ -76,6 +76,7 @@ describe('#checkYourEmailController', () => {
       expect(result).toEqual(expect.stringContaining('Check your email |'))
       expect(page('h1').text()).toBe('Check your email')
       expect(page('main strong').text()).toBe('jo@example.com')
+      expect(page('main strong').hasClass('app-text-break-word')).toBe(true)
       expect(result).toEqual(expect.stringContaining('The link expires in 15 minutes.'))
       expect(page('main').text()).toEqual(expect.stringContaining('containing a verification link.'))
       expect(page('.govuk-back-link').attr('href')).toBe('/business-contact/en')
@@ -256,6 +257,7 @@ describe('#checkYourEmailController', () => {
       expect(load(first.result)('.govuk-notification-banner--success').text()).toEqual(
         expect.stringContaining('We have sent another email to jo@example.com')
       )
+      expect(load(first.result)('.govuk-notification-banner--success').hasClass('app-text-break-word')).toBe(true)
       expect(load(second.result)('.govuk-notification-banner')).toHaveLength(0)
     })
 
