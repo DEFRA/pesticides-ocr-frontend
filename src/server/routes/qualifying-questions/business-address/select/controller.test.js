@@ -66,6 +66,17 @@ describe('#businessAddressSelectController', () => {
       expect(statusCode).toBe(statusCodes.ok)
     })
 
+    test('Should search with the postcode and building, passing the request on for the journey token and flags', async () => {
+      const cookie = await searchFor({ addressPostcode: 'AA3 1AB', addressBuilding: 'Barn' })
+
+      await server.inject({ method: 'GET', url: en(url), headers: { cookie } })
+
+      expect(findAddresses).toHaveBeenCalledWith(
+        { postcode: 'AA3 1AB', building: 'Barn' },
+        expect.objectContaining({ yar: expect.anything(), featureFlags: expect.anything() })
+      )
+    })
+
     test('Should list the addresses found in a dropdown, each on one line', async () => {
       const cookie = await searchFor({ addressPostcode: 'aa31ab' })
 
