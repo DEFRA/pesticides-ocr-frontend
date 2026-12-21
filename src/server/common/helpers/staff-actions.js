@@ -10,6 +10,9 @@ import { backendError, backendGet, parseJson } from './ocr-backend-client.js'
 export const getStaffActions = (request) =>
   (request?.yar?.id && request.yar.get(STAFF_ACTIONS_KEY)) ?? []
 
+export const hasStaffActions = (request) =>
+  Boolean(request?.yar?.id) && request.yar.get(STAFF_ACTIONS_KEY) != null
+
 export function staffCan(request) {
   const actions = getStaffActions(request)
   return Object.fromEntries(
@@ -36,13 +39,13 @@ async function fetchAllowedActions(token) {
 }
 
 export async function storeStaffActions(request) {
-  let actions = []
   try {
-    actions = await fetchAllowedActions(getForwardedToken(request))
+    const actions = await fetchAllowedActions(getForwardedToken(request))
+    request.yar.set(STAFF_ACTIONS_KEY, actions)
   } catch (err) {
+    request.yar.clear(STAFF_ACTIONS_KEY)
     request.logger.error(err, `Whoami API error: ${err.message}`)
   }
-  request.yar.set(STAFF_ACTIONS_KEY, actions)
 }
 
 export function requireAction(action) {

@@ -110,6 +110,18 @@ describe('#staffActions plugin (EQ-881)', () => {
     expect(whoamiCalls()).toHaveLength(0)
   })
 
+  test('fetches the actions again on the next page when whoami failed at sign-in', async () => {
+    fetch.mockResolvedValueOnce(json(statusCodes.internalServerError, {}))
+    const cookie = await signIn()
+    fetch.mockResolvedValue(json(statusCodes.ok, { actions: [STAFF_ACTION.SEARCH] }))
+
+    const { $ } = await dashboard(cookie)
+    await dashboard(cookie)
+
+    expect($('a[href="/search/en"]')).toHaveLength(1)
+    expect(whoamiCalls()).toHaveLength(2)
+  })
+
   test.each([
     ['an error status', () => fetch.mockResolvedValue(json(statusCodes.internalServerError, {}))],
     ['a 403', () => fetch.mockResolvedValue(json(statusCodes.forbidden, {}))],

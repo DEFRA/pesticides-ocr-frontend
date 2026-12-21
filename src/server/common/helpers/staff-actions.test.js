@@ -7,6 +7,7 @@ import { STAFF_ACTION } from '#/server/common/constants/staff-actions.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import {
   getStaffActions,
+  hasStaffActions,
   requireAction,
   staffCan,
   storeStaffActions
@@ -27,6 +28,9 @@ const requestWith = (store = {}) => ({
     get: (key) => store[key],
     set: (key, value) => {
       store[key] = value
+    },
+    clear: (key) => {
+      delete store[key]
     }
   },
   logger: { error: vi.fn() }
@@ -112,7 +116,7 @@ describe('#staffActions helpers', () => {
       expect(request.logger.error).not.toHaveBeenCalled()
     })
 
-    test('stores no actions and logs when the backend call fails', async () => {
+    test('clears the stored actions and logs when the backend call fails', async () => {
       fetch.mockResolvedValue({
         ok: false,
         status: statusCodes.internalServerError,
@@ -124,14 +128,14 @@ describe('#staffActions helpers', () => {
 
       await storeStaffActions(request)
 
-      expect(getStaffActions(request)).toEqual([])
+      expect(hasStaffActions(request)).toBe(false)
       expect(request.logger.error).toHaveBeenCalledWith(
         expect.any(Error),
         expect.stringContaining('Whoami API error')
       )
     })
 
-    test('stores no actions and logs when the body has no actions list', async () => {
+    test('stores nothing and logs when the body has no actions list', async () => {
       fetch.mockResolvedValue({
         ok: true,
         status: statusCodes.ok,
@@ -141,7 +145,7 @@ describe('#staffActions helpers', () => {
 
       await storeStaffActions(request)
 
-      expect(getStaffActions(request)).toEqual([])
+      expect(hasStaffActions(request)).toBe(false)
       expect(request.logger.error).toHaveBeenCalledWith(
         expect.any(Error),
         expect.stringContaining('unexpected body')
