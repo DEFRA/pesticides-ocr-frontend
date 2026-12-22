@@ -315,9 +315,9 @@ export const config = convict({
       env: 'ENTRA_SIGN_OUT_REDIRECT_URL'
     },
     roleValues: {
-      doc: 'Entra app-role value(s) that grant case-officer access, comma-separated (e.g. "case_officer" or "case_officer,admin")',
+      doc: 'Entra app-role value(s) allowed to sign in as staff, comma-separated. The backend decides what each role can do',
       format: String,
-      default: 'case_officer',
+      default: 'case_officer,hse_user,dg_england,dg_scotland,dg_wales',
       env: 'ENTRA_CASE_OFFICER_ROLE_VALUES'
     },
     postLoginRedirect: {
