@@ -63,7 +63,7 @@
                 text: t("search.export"),
                 visuallyHiddenText: operator.reference
               }
-            ] if featureFlags.registerExport else []
+            ] if featureFlags.registerExport and staffCan.EXPORT else []
           }
         },
         rows: [

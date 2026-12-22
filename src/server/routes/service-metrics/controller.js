@@ -1,4 +1,3 @@
-import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { backendErrorResponse } from '#/server/common/helpers/backend-error-response.js'
 import { getForwardedToken } from '#/server/common/helpers/forwarded-token.js'
 import { dateText } from '#/server/common/helpers/date-text.js'
@@ -36,17 +35,10 @@ const toRows = (metrics, t) => [
   )
 ]
 
-const errorView = (h, statusCode, t) =>
+const errorView = (h, t) =>
   h.view(VIEW, {
     pageTitle: `${t('common.errorPrefix')} ${t(app.pageTitle)}`,
-    errorList: [
-      {
-        text:
-          statusCode === statusCodes.forbidden
-            ? t('serviceMetrics.errors.forbidden')
-            : t('common.serviceUnavailable')
-      }
-    ]
+    errorList: [{ text: t('common.serviceUnavailable') }]
   })
 
 export const serviceMetricsController = {
@@ -58,7 +50,7 @@ export const serviceMetricsController = {
     } catch (err) {
       return backendErrorResponse(err, request, h, {
         label: 'Metrics',
-        render: (statusCode) => errorView(h, statusCode, t)
+        render: () => errorView(h, t)
       })
     }
   }

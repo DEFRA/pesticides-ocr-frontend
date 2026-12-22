@@ -17,6 +17,7 @@ vi.mock('./search-client.js', () => ({
 import { createServer } from '#/server/server.js'
 import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { STAFF_ACTION } from '#/server/common/constants/staff-actions.js'
 import { signInCaseOfficer } from '#/test-helpers/session-helpers.js'
 import { fetchSearchResults, fetchExport } from './search-client.js'
 
@@ -91,6 +92,26 @@ describe('#search backend-response pipeline (EQ-442)', () => {
     )
     expect(exportLink.text()).toContain('Export')
     expect($('#search').val()).toBe('PPP-1A2-B3C')
+  })
+
+  test('hides the Export link from an officer without registration:export', async () => {
+    const searchOnly = await signInCaseOfficer(server, {
+      actions: [STAFF_ACTION.SEARCH]
+    })
+    vi.mocked(fetchSearchResults).mockResolvedValueOnce(
+      searchResponse([greenOne])
+    )
+
+    const { statusCode, result } = await server.inject({
+      method: 'GET',
+      url: withLanguage('/search?search=PPP-1A2-B3C', 'en'),
+      headers: { cookie: searchOnly }
+    })
+    const $ = load(result)
+
+    expect(statusCode).toBe(statusCodes.ok)
+    expect($('.govuk-summary-card')).toHaveLength(1)
+    expect($('a[href*="/search/export"]')).toHaveLength(0)
   })
 
   test('several matches show as a table with a count, one row each', async () => {
@@ -238,7 +259,7 @@ describe('#search backend-response pipeline (EQ-442)', () => {
     )
   })
 
-  test('a backend 403 shows a permission error summary', async () => {
+  test('a backend 403 shows the not-found page', async () => {
     vi.mocked(fetchSearchResults).mockRejectedValueOnce(
       backendError(statusCodes.forbidden)
     )
@@ -246,10 +267,9 @@ describe('#search backend-response pipeline (EQ-442)', () => {
     const { statusCode, result } = await searchText()
     const $ = load(result)
 
-    expect(statusCode).toBe(statusCodes.ok)
-    expect($('.govuk-error-summary').text()).toContain(
-      'You do not have permission to search the register'
-    )
+    expect(statusCode).toBe(statusCodes.notFound)
+    expect($('title').text()).toContain('Page not found')
+    expect($('.govuk-error-summary')).toHaveLength(0)
   })
 
   test('a backend upstream failure shows an error summary with a 502 status', async () => {

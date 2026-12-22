@@ -40,7 +40,6 @@
     "tooLong": "Search must be {limit} characters or fewer",
     "wildcardOnly": "Search must include more than just *",
     "tooManyWildcards": "Search must use * no more than {limit} times",
-    "invalidReference": "Enter a reference in the correct format, like {example}",
-    "forbidden": "You do not have permission to search the register"
+    "invalidReference": "Enter a reference in the correct format, like {example}"
   }
 }

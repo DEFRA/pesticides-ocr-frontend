@@ -1,7 +1,8 @@
 import Joi from 'joi'
-import { requireAuthorised } from '@defra/hapi-oidc-auth'
 
+import { STAFF_ACTION } from '#/server/common/constants/staff-actions.js'
 import { getTranslator } from '#/server/common/helpers/i18n.js'
+import { requireAction } from '#/server/common/helpers/staff-actions.js'
 import { viewFailAction } from '#/server/common/helpers/view-fail-action.js'
 import { exampleReference } from './reference.js'
 
@@ -33,11 +34,11 @@ const renderErrors = viewFailAction('search/index', (request) => {
 })
 
 // Hapi runs query validation (and its failAction) BEFORE route `pre` handlers,
-// i.e. before `requireAuthorised`. So the failAction runs the same guard itself
+// i.e. before `requireAction`. So the failAction runs the same guard itself
 // first: an unauthorised visitor gets the guard's sign-in redirect / 404, never
 // the rendered page.
 function guardedFailAction(request, h, error) {
-  const guard = requireAuthorised(request, h)
+  const guard = requireAction(STAFF_ACTION.SEARCH)(request, h)
   return guard === h.continue ? renderErrors(request, h, error) : guard
 }
 
@@ -85,7 +86,7 @@ export const validateExport = {
   }),
   options: { stripUnknown: true },
   failAction: (request, h) => {
-    const guard = requireAuthorised(request, h)
+    const guard = requireAction(STAFF_ACTION.EXPORT)(request, h)
     return guard === h.continue ? h.redirect('/search').takeover() : guard
   }
 }

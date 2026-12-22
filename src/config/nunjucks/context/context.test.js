@@ -57,6 +57,15 @@ describe('context and cache', () => {
       test('Should provide expected context', () => {
         expect(contextResult).toEqual({
           showLanguageLabel: true,
+          staffCan: {
+            READ: false,
+            UPDATE: false,
+            DELETE: false,
+            SEARCH: false,
+            EXPORT: false,
+            HISTORY: false,
+            METRICS: false
+          },
           assetPath: '/public/assets',
           account: null,
           analyticsEnabled: false,
@@ -163,6 +172,15 @@ describe('context and cache', () => {
       test('Should provide expected context', () => {
         expect(contextResult).toEqual({
           showLanguageLabel: true,
+          staffCan: {
+            READ: false,
+            UPDATE: false,
+            DELETE: false,
+            SEARCH: false,
+            EXPORT: false,
+            HISTORY: false,
+            METRICS: false
+          },
           assetPath: '/public/assets',
           account: null,
           analyticsEnabled: false,

@@ -5,6 +5,7 @@ import { buildAccount } from '@defra/hapi-oidc-auth'
 
 import { config } from '#/config/config.js'
 import { isCaseOfficerPage } from '#/server/common/helpers/case-officer-pages.js'
+import { staffCan } from '#/server/common/helpers/staff-actions.js'
 import { buildNavigation } from './build-navigation.js'
 import { textHtml } from './text-html.js'
 import { dateText } from '#/server/common/helpers/date-text.js'
@@ -80,6 +81,7 @@ export function context(request) {
     navigation: buildNavigation(request),
     // { <flagName>: boolean } - use as `{% if featureFlags.registerSearch %}`.
     featureFlags: request?.featureFlags?.all() ?? {},
+    staffCan: staffCan(request),
     pageTitle: request?.route?.settings?.app?.pageTitle,
     items: translateItems(request?.route?.settings?.app?.items, t),
     backLink: langUrl(getBackLink(request)),

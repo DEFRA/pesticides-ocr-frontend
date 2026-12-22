@@ -11,3 +11,5 @@ export const USING_PPPS_KEY = 'usingPPPs'
 // The /start choice: register for the first time or update a registration. It
 // isn't an answer for the backend, so it's kept out of `formSession`.
 export const REGISTRATION_CHOICE_KEY = 'registrationChoice'
+
+export const STAFF_ACTIONS_KEY = 'staffActions'
