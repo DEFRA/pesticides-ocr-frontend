@@ -4,7 +4,7 @@ import { createServer } from '#/server/server.js'
 import { answerStep, completeJourney, revisitStep } from '#/test-helpers/journey-helpers.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { withLanguage } from '#/server/common/helpers/language-path.js'
-import { findAddresses } from '#/server/common/helpers/address-lookup.js'
+import { findAddresses } from '#/server/common/helpers/address-service.js'
 import { mockEmailVerification } from '#/test-helpers/email-verification-helpers.js'
 
 // The journey confirms the email address with the backend, which these tests don't call.
@@ -12,8 +12,8 @@ vi.mock(import('#/server/common/helpers/email-verification-client.js'))
 
 // The real lookup finds nothing, so these tests use made-up addresses unless a
 // test says otherwise.
-vi.mock('#/server/common/helpers/address-lookup.js', async () => {
-  const { findTestAddresses } = await import('#/test-helpers/address-lookup-helpers.js')
+vi.mock('#/server/common/helpers/address-service.js', async () => {
+  const { findTestAddresses } = await import('#/test-helpers/address-service-helpers.js')
 
   return { findAddresses: vi.fn(findTestAddresses) }
 })
@@ -64,6 +64,17 @@ describe('#businessAddressSelectController', () => {
 
       expect(result).toEqual(expect.stringContaining('Select Address |'))
       expect(statusCode).toBe(statusCodes.ok)
+    })
+
+    test('Should search with the postcode and building, passing the request on for the journey token and flags', async () => {
+      const cookie = await searchFor({ addressPostcode: 'AA3 1AB', addressBuilding: 'Barn' })
+
+      await server.inject({ method: 'GET', url: en(url), headers: { cookie } })
+
+      expect(findAddresses).toHaveBeenCalledWith(
+        { postcode: 'AA3 1AB', building: 'Barn' },
+        expect.objectContaining({ yar: expect.anything(), featureFlags: expect.anything() })
+      )
     })
 
     test('Should list the addresses found in a dropdown, each on one line', async () => {

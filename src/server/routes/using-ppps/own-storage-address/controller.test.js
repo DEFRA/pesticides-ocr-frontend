@@ -5,8 +5,8 @@ import { withLanguage } from '#/server/common/helpers/language-path.js'
 import { getSessionCookie } from '#/test-helpers/session-helpers.js'
 
 // The real lookup finds nothing, so these tests use made-up addresses.
-vi.mock('#/server/common/helpers/address-lookup.js', async () => {
-  const { findTestAddresses } = await import('#/test-helpers/address-lookup-helpers.js')
+vi.mock('#/server/common/helpers/address-service.js', async () => {
+  const { findTestAddresses } = await import('#/test-helpers/address-service-helpers.js')
 
   return { findAddresses: vi.fn(findTestAddresses) }
 })
