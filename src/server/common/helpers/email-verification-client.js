@@ -4,7 +4,7 @@
 
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { getJourneyToken, TOKEN_HEADER } from './journey-beacon.js'
-import { backendBaseUrl, backendError, errorBody, parseJson } from './ocr-backend-client.js'
+import { BACKEND_TIMEOUT_MS, backendBaseUrl, backendError, errorBody, parseJson } from './ocr-backend-client.js'
 
 // Errors the applicant can act on, so the page shows a message for them. The
 // backend's `code` is stable; its `message` is not, so never branch on that.
@@ -74,7 +74,8 @@ async function callBackend(request, path, options = {}, { journeyTokenOptional =
         accept: 'application/json',
         ...(token && { [TOKEN_HEADER]: token }),
         ...options.headers
-      }
+      },
+      signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS)
     })
   } catch (cause) {
     throw backendError(

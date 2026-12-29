@@ -4,7 +4,7 @@
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=DEFRA_pesticides-ocr-frontend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DEFRA_pesticides-ocr-frontend)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=DEFRA_pesticides-ocr-frontend&metric=coverage)](https://sonarcloud.io/summary/new_code?id=DEFRA_pesticides-ocr-frontend)
 
-Core delivery platform Node.js Frontend Template.
+Hapi/Nunjucks frontend for the pesticides OCR service: the applicant registration journey (English and Welsh) and the case-officer dashboard and search, backed by `pesticides-ocr-backend`. Built from the CDP Node.js frontend template.
 
 - [Requirements](#requirements)
   - [Node.js](#nodejs)

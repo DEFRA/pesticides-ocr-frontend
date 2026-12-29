@@ -11,7 +11,7 @@ import {
   removeSkippedAnswers
 } from '#/server/common/helpers/journey.js'
 import { getJourneyToken, TOKEN_HEADER } from '#/server/common/helpers/journey-beacon.js'
-import { backendError, errorBody } from '#/server/common/helpers/ocr-backend-client.js'
+import { BACKEND_TIMEOUT_MS, backendError, errorBody } from '#/server/common/helpers/ocr-backend-client.js'
 import {
   EMAIL_NOT_VERIFIED_FLASH,
   EMAIL_PAGE,
@@ -103,7 +103,8 @@ export const post = {
         'Content-Type': 'application/json',
         ...(journeyToken && { [TOKEN_HEADER]: journeyToken })
       },
-      body: JSON.stringify(answers)
+      body: JSON.stringify(answers),
+      signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS)
     }
 
     let response

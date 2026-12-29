@@ -5,6 +5,9 @@
 import { config } from '#/config/config.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 
+// Bounds every backend call so a stalled backend can't pile up requests.
+export const BACKEND_TIMEOUT_MS = 10000
+
 // An Error carrying the status the page should act on. An unreachable backend
 // or unreadable body is a 502, never an empty result shown as live truth.
 export function backendError(statusCode, message) {
@@ -73,7 +76,8 @@ export async function backendGet(pathAndQuery, token, accept = 'application/json
       headers: {
         authorization: `Bearer ${token}`,
         accept
-      }
+      },
+      signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS)
     })
   } catch (cause) {
     throw backendError(
